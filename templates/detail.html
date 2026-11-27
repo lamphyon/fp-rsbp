@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}{{ ev.scheme_name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="{{ url_for('catalog') }}">← Katalog</a></p>
+<h1>{{ ev.scheme_name }}</h1>
+<p class="lead">{{ ev.scheme_description }} {{ ev.provider }}.</p>
+
+{{ m.changes_box(changes if changes else none) }}
+
+<div class="card verdict v-{{ ev.eligibility.status }}">
+  <div>
+    <div class="muted small">Kesimpulan untuk {{ current_student.name }}</div>
+    <div class="big">{{ S[ev.eligibility.status] }}</div>
+  </div>
+  <div class="small" style="flex:1; min-width:240px">
+    {{ ev.eligibility.explanation }}
+    <div class="rule">Aturan yang dijalankan: <code>{{ ev.eligibility.rule_id }}</code></div>
+  </div>
+</div>
+
+<div class="grid cols-2" style="margin-top:14px">
+  <div class="card">
+    <h3>Periode dan dasar pemeriksaan</h3>
+    <dl class="kv">
+      <dt>Periode</dt><dd>{{ ev.period.name }}</dd>
+      <dt>Pendaftaran</dt><dd>{{ fmt_date(ev.period.registration_start) }} – {{ fmt_date(ev.period.registration_end) }} <span class="badge b-neutral">{{ ev.period.registration_status }}</span></dd>
+      <dt>Manfaat</dt><dd>{{ ev.benefit }}</dd>
+      <dt>Sumber</dt>
+      <dd>{% for sid in ev.source_ids %}{{ m.source_link(sid) }}{{ ', ' if not loop.last }}{% endfor %}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h3>Yang masih dibutuhkan</h3>
+    {% if ev.missing_fields %}
+      <p class="small">Lengkapi data berikut untuk memastikan kelayakan:</p>
+      <ul class="small">{% for f in ev.missing_fields %}<li>{{ f.label }}</li>{% endfor %}</ul>
+      <a class="btn primary" href="{{ url_for('profile') }}">Lengkapi profil</a>
+    {% else %}
+      <p class="small muted">Semua data untuk kriteria wajib sudah tersedia.</p>
+    {% endif %}
+    {% if ev.derivations %}
+    <details class="small" style="margin-top:10px"><summary>Fakta turunan (forward chaining)</summary>
+      <ul class="trace">{% for d in ev.derivations %}<li><code>{{ d.rule_id }}</code> {{ d.description }} → <b>{{ d.derived }} = {{ d.value }}</b></li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+  </div>
+</div>
+
+<h2>Pemeriksaan kriteria</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Kriteria</th><th>Hasil</th><th>Penjelasan</th><th class="hide-sm">Sumber</th></tr></thead>
+    <tbody>
+    {% for c in ev.criteria %}
+      <tr>
+        <td><b>{{ c.label }}</b>{% if not c.mandatory %} <span class="badge b-neutral">tidak wajib</span>{% endif %}
+          <div class="rule mono">{{ c.id }}</div></td>
+        <td>{{ m.badge(c.status) }}</td>
+        <td class="small">{{ c.message }}
+          {% if c.parts %}<ul class="parts">{% for p in c.parts %}<li>{{ m.badge(p.status) }} {{ p.message }}</li>{% endfor %}</ul>{% endif %}
+          {% if c.note %}<div class="rule">Catatan: {{ c.note }}</div>{% endif %}
+          <div class="rule mono">{{ c.rule }} &nbsp;·&nbsp; aturan {{ c.fired }}</div>
+        </td>
+        <td class="small hide-sm">{% for sid in c.source_ids %}{{ m.source_link(sid) }}{{ ', ' if not loop.last }}{% endfor %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2 id="dokumen">Dokumen per tahap seleksi {{ m.badge(ev.documents.status) }}</h2>
+<p class="small muted">Status dokumen hanya menunjukkan ketersediaan berkas, bukan keabsahan isinya.</p>
+{% for st in ev.documents.stages %}
+<div class="stage">
+  <div class="s-head">
+    <div><b>Tahap {{ st.order }}: {{ st.name }}</b>
+      <div class="small muted">{% if st.start %}{{ fmt_date(st.start) }}{% if st.end and st.end != st.start %} – {{ fmt_date(st.end) }}{% endif %}{% endif %} {{ st.description }}</div>
+    </div>
+    {% if st['items'] %}{{ m.badge(st.status) }}{% endif %}
+  </div>
+  {% for i in st['items'] %}
+  <div class="doc-row">
+    <div>
+      {{ m.badge(i.status) }} <b>{{ i.name }}</b>{% if not i.mandatory %} <span class="badge b-neutral">opsional</span>{% endif %}
+      <div class="small muted">{{ i.description }}{% if i.file %} · berkas: <a href="{{ url_for('uploaded', sid=current_id, filename=i.file) }}" target="_blank">{{ i.file }}</a>{% endif %}</div>
+    </div>
+    <div class="doc-actions">
+      <form class="inline" method="post" action="{{ url_for('documents') }}">
+        <input type="hidden" name="document_id" value="{{ i.document_id }}">
+        <input type="hidden" name="action" value="{{ 'unavailable' if i.status == 'AVAILABLE' else 'available' }}">
+        <button>{{ 'Tandai belum tersedia' if i.status == 'AVAILABLE' else 'Tandai tersedia' }}</button>
+      </form>
+      <form class="inline" method="post" action="{{ url_for('documents') }}" enctype="multipart/form-data">
+        <input type="hidden" name="document_id" value="{{ i.document_id }}">
+        <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" onchange="this.form.submit()" aria-label="Unggah {{ i.name }}">
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <div class="small muted" style="padding-top:6px">Pengumuman tidak mencantumkan dokumen untuk tahap ini.</div>
+  {% endfor %}
+</div>
+{% endfor %}
+
+<h2>Semantic network skema ini</h2>
+<p class="small muted">Node dan relasi diambil dari knowledge graph; warna kriteria dan dokumen mengikuti hasil inferensi untuk profil aktif. Arahkan kursor ke node untuk menyorot relasinya.</p>
+<div class="net-legend">
+  <span><i style="background:var(--pass)"></i>Terpenuhi / tersedia</span>
+  <span><i style="background:var(--fail)"></i>Gagal / perlu disiapkan</span>
+  <span><i style="background:var(--unknown)"></i>Belum diketahui</span>
+  <span><i style="background:var(--na)"></i>Tidak berlaku / konsep</span>
+</div>
+<div class="net-wrap"><svg class="net" id="net" role="img" aria-label="Semantic network {{ ev.scheme_name }}"></svg></div>
+<script id="net-data" type="application/json">{{ net|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='network.js') }}"></script>{% endblock %}

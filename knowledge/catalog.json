@@ -1,0 +1,18 @@
+{
+  "_comment": "Instans bersama: perguruan tinggi dan katalog dokumen. Dokumen dirujuk oleh kebutuhan dokumen per tahap pada file program.",
+  "institutions": [
+    {"id": "ITS", "name": "Institut Teknologi Sepuluh Nopember", "jenis": "PTN", "source_ids": []}
+  ],
+  "documents": [
+    {"id": "DOK-SKTM", "name": "Surat Keterangan Tidak Mampu (SKTM)", "description": "Dari kelurahan sesuai daerah asal pada KTP (softcopy)."},
+    {"id": "DOK-LISTRIK", "name": "Tagihan rekening listrik 2 bulan terakhir", "description": "Sesuai alamat rumah pada KTP (softcopy)."},
+    {"id": "DOK-SK-FAKULTAS", "name": "Surat keterangan fakultas: tidak menerima beasiswa lain", "description": "Diterbitkan fakultas (softcopy)."},
+    {"id": "DOK-KARYA-TULIS", "name": "Karya tulis sesuai tema Sobat Bumi", "description": "Mengikuti ketentuan penulisan karya tulis dari penyelenggara."},
+    {"id": "DOK-TOEFL", "name": "Sertifikat TOEFL", "description": "Nilai tambah bila skor ≥ 500; tidak wajib."},
+    {"id": "DOK-ORGANISASI", "name": "Dokumen kegiatan organisasi/kepanitiaan", "description": "Misalnya sertifikat kepanitiaan atau SK organisasi."},
+    {"id": "DOK-REKOM-FINANSIAL", "name": "Surat rekomendasi terkendala finansial", "description": "Minimal dari RT/RW domisili asal, format bebas."},
+    {"id": "DOK-PRESTASI-AKADEMIS", "name": "Sertifikat prestasi/penghargaan akademis", "description": "Misalnya sertifikat lomba ilmiah."},
+    {"id": "DOK-PRESTASI-NONAKADEMIS", "name": "Sertifikat prestasi non-akademis (min. tingkat provinsi)", "description": "Piagam/sertifikat 3 tahun terakhir."},
+    {"id": "DOK-VIDEO-BAKAT", "name": "Video keahlian/bakat (maks. 30 detik)", "description": "Dikumpulkan sebagai tautan YouTube/Google Drive."}
+  ]
+}

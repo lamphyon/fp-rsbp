@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Basis pengetahuan{% endblock %}
+{% block content %}
+<h1>Basis pengetahuan</h1>
+<p class="lead">Fakta statis (program, periode, kriteria, tahap, dokumen, sumber) disimpan sebagai JSON terstruktur yang mengikuti ontologi ringan, lalu diekspor sebagai knowledge graph RDF. Aturan produksi dievaluasi oleh mesin inferensi Python.</p>
+
+<div class="grid cols-3">
+  <div class="card"><div class="muted small">Total fakta/instans</div><div style="font-size:28px;font-weight:700">{{ stats.total }}</div><div class="small muted">target proposal: ≥ 50</div></div>
+  <div class="card"><div class="muted small">Triple knowledge graph</div><div style="font-size:28px;font-weight:700">{{ triple_count }}</div>
+    <div class="small"><a href="{{ url_for('graph_ttl') }}">graph.ttl</a> · <a href="{{ url_for('ontology_ttl') }}">ontology.ttl</a></div></div>
+  <div class="card"><div class="muted small">Pemeriksaan konsistensi</div>
+    {% if validation %}<div>{{ m.badge('FAIL') }}</div><ul class="small">{% for e in validation %}<li>{{ e }}</li>{% endfor %}</ul>
+    {% else %}<div style="margin-top:6px">{{ m.badge('PASS') }}</div><div class="small muted">Semua rujukan antar-instans dan sumber valid.</div>{% endif %}
+  </div>
+</div>
+
+<h2>Jumlah instans per kelas</h2>
+<div class="card table-wrap"><table>
+  <thead><tr><th>Kelas ontologi</th><th>Jumlah</th></tr></thead>
+  <tbody>{% for k, v in stats.items() if k != 'total' %}<tr><td><code>bs:{{ k }}</code></td><td>{{ v }}</td></tr>{% endfor %}</tbody>
+</table></div>
+
+<h2>Sumber pengetahuan</h2>
+<div class="card table-wrap"><table>
+  <thead><tr><th>Sumber</th><th>Terbit</th><th>Status</th><th class="hide-sm">Catatan</th></tr></thead>
+  <tbody>{% for s in kb.sources.values() %}
+  <tr><td><b>{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}</b><div class="small muted">{{ s.publisher }} · <code>{{ s.id }}</code></div></td>
+      <td class="small">{{ s.published }}</td>
+      <td>{{ m.badge('PASS' if s.verification == 'terverifikasi' else 'UNKNOWN') }}<div class="small muted">{{ s.verification|replace('_', ' ') }}</div></td>
+      <td class="small hide-sm">{{ s.note }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+
+<h2>Aturan produksi</h2>
+<div class="grid cols-2">
+  <div class="card">
+    <h3>Derivasi (forward chaining)</h3>
+    <ul class="small trace">{% for r in kb.rules.derivation_rules %}<li><code>{{ r.id }}</code> {{ r.description }}</li>{% endfor %}</ul>
+    <h3 style="margin-top:12px">Evaluasi kriteria</h3>
+    <ul class="small trace">{% for r in kb.rules.criterion_rules %}<li><code>{{ r.id }}</code> IF {{ r['if'] }} THEN <b>{{ r.then }}</b></li>{% endfor %}</ul>
+  </div>
+  <div class="card">
+    <h3>Kesimpulan kelayakan (prioritas)</h3>
+    <ul class="small trace">{% for r in kb.rules.eligibility_rules %}<li><code>{{ r.id }}</code> {{ r.explanation }} → {{ m.badge(r.then) }}</li>{% endfor %}</ul>
+    <h3 style="margin-top:12px">Dokumen</h3>
+    <ul class="small trace">{% for r in kb.rules.document_rules %}<li><code>{{ r.id }}</code> IF {{ r['if'] }} THEN <b>{{ r.then }}</b></li>{% endfor %}</ul>
+  </div>
+</div>
+
+<h2>Kriteria sebagai aturan IF–THEN</h2>
+{% for p in kb.programs %}
+<details class="card" style="margin-bottom:10px" {{ 'open' if loop.first }}>
+  <summary>{{ p.name }} — {{ p.period.name }} ({{ p.criteria|length }} kriteria)</summary>
+  <div class="table-wrap"><table style="margin-top:8px">
+    <thead><tr><th>ID</th><th>Aturan</th><th class="hide-sm">Kelas</th></tr></thead>
+    <tbody>{% for c in p.criteria %}
+      <tr><td class="small"><code>{{ c.id }}</code>{% if not c.mandatory %}<div class="muted">tidak wajib</div>{% endif %}</td>
+          <td class="small mono">{{ rule_text(c, kb) }}</td>
+          <td class="small hide-sm"><code>bs:{{ c.type }}</code></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</details>
+{% endfor %}
+
+<h2>Normalisasi konsep (atribut profil)</h2>
+<div class="card table-wrap"><table>
+  <thead><tr><th>Atribut</th><th>Konsep</th><th>Istilah dalam pengumuman</th></tr></thead>
+  <tbody>{% for a in kb.attributes.values() if a.aliases %}
+    <tr><td class="small"><code>{{ a.id }}</code><div class="muted">{{ a.label }}</div></td><td class="small"><code>{{ a.concept }}</code></td><td class="small">{{ a.aliases|join(' · ') }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

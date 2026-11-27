@@ -1,0 +1,75 @@
+{
+  "_comment": "Sumber pengetahuan (OfficialSource). Setiap kriteria, tahap, dan dokumen merujuk ke salah satu id di sini. verification: 'terverifikasi' = dibaca langsung dari halaman resmi/kampus untuk siklus yang sama; 'perlu_verifikasi' = berasal dari siklus lain atau belum dicek ke halaman penyelenggara.",
+  "sources": [
+    {
+      "id": "SRC-SB-ITB",
+      "title": "Beasiswa Pertamina Sobat Bumi Tahun 2025 — Pengumuman Kemahasiswaan ITB",
+      "publisher": "Direktorat Kemahasiswaan ITB (meneruskan pengumuman Pertamina Foundation)",
+      "url": "https://kemahasiswaan.itb.ac.id/beasiswa-pertamina-sobat-bumi-tahun-2025",
+      "published": "2025-02-04",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "note": "Sumber terinci untuk syarat Sobat Bumi 2025. Daftar dokumen dan tahap seleksi tidak dicantumkan pada teks halaman."
+    },
+    {
+      "id": "SRC-SB-ITS",
+      "title": "Pengumuman Beasiswa Pertamina Sobat Bumi 2025 — Direktorat Kemahasiswaan ITS",
+      "publisher": "Direktorat Kemahasiswaan ITS",
+      "url": "",
+      "published": "2025",
+      "kind": "pengumuman kampus",
+      "verification": "perlu_verifikasi",
+      "note": "Disebut di proposal sebagai sumber awal. Tautan belum diisi; tim perlu melengkapi URL pengumuman ITS. Dipakai sebagai dasar fakta 'ITS adalah kampus mitra'."
+    },
+    {
+      "id": "SRC-BF-OFFICIAL",
+      "title": "Pendaftaran Beasiswa BCA Finance Peduli 2026 Dibuka",
+      "publisher": "PT BCA Finance",
+      "url": "https://bcafinance.co.id/Pendaftaran-Beasiswa-BCA-Finance-Peduli-2026-Dibuka",
+      "published": "2026-05-12",
+      "kind": "pengumuman resmi",
+      "verification": "terverifikasi",
+      "note": "Sumber utama syarat, ambang IPK/IPS PTN/PTS, dan dokumen yang dikirim setelah lolos Tahap 1."
+    },
+    {
+      "id": "SRC-BF-ITK",
+      "title": "Pendaftaran Beasiswa BCA Finance Peduli 2026 Resmi Dibuka — Humas ITK",
+      "publisher": "Institut Teknologi Kalimantan",
+      "url": "https://itk.ac.id/berita/pendaftaran-beasiswa-bca-finance-peduli-2026-resmi-dibuka",
+      "published": "2026-05-19",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "note": "Sumber pendukung; menegaskan dokumen pendukung diminta setelah lolos Seleksi Tahap 1."
+    },
+    {
+      "id": "SRC-BB-UNISMA",
+      "title": "Pendaftaran Beasiswa Bakti BCA 2026 — Kemahasiswaan UNISMA",
+      "publisher": "Kemahasiswaan Universitas Islam Malang",
+      "url": "https://kemahasiswaan.unisma.ac.id/pendaftaran-beasiswa-bakti-bca-2026/",
+      "published": "2026-08-01",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "note": "Sumber siklus pendaftaran 2026: kriteria umum, kategori, dan jadwal seleksi. Tidak memuat ambang IPK per kategori."
+    },
+    {
+      "id": "SRC-BB-USU",
+      "title": "Penawaran Beasiswa Bakti BCA 2026 — Ditmawalumni USU",
+      "publisher": "Direktorat Kemahasiswaan dan Alumni USU",
+      "url": "https://ditmawalumni.usu.ac.id/id/pengumuman/penawaran-beasiswa-bakti-bca-2026",
+      "published": "2025-08-25",
+      "kind": "pengumuman kampus",
+      "verification": "perlu_verifikasi",
+      "note": "Diterbitkan untuk siklus pendaftaran 2025. Satu-satunya sumber yang memuat ambang IPK dan dokumen per kategori; perlu dicocokkan dengan panduan resmi BCA 2026."
+    },
+    {
+      "id": "SRC-BB-OFFICIAL",
+      "title": "Beasiswa Bakti BCA — Panduan Resmi",
+      "publisher": "PT Bank Central Asia Tbk",
+      "url": "https://www.bca.co.id/id/tentang-bca/CSR/Bakti-BCA/bakti-pendidikan/beasiswa-bakti-bca",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "perlu_verifikasi",
+      "note": "Rujukan panduan resmi penyelenggara. Belum dibaca langsung; dipakai untuk mencocokkan data dari halaman kampus."
+    }
+  ]
+}

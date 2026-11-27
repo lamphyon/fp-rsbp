@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Katalog{% endblock %}
+{% block content %}
+<h1>Katalog beasiswa</h1>
+<p class="lead">Hasil pemeriksaan untuk <b>{{ current_student.name }}</b>. Setiap kartu menunjukkan kesimpulan aturan produksi atas kriteria wajib, data yang masih dibutuhkan, dan kelengkapan dokumen per tahap.</p>
+
+{{ m.changes_box(changes) }}
+
+<div class="filters" role="group" aria-label="Saring berdasarkan hasil">
+  <a class="chip {{ 'active' if not only }}" href="{{ url_for('catalog') }}">Semua ({{ all_evals|length }})</a>
+  {% for st in ['ELIGIBLE', 'UNDETERMINED', 'NOT_ELIGIBLE'] %}
+  {% set n = all_evals|selectattr('eligibility.status', 'equalto', st)|list|length %}
+  <a class="chip {{ 'active' if only == st }}" href="{{ url_for('catalog', filter=st) }}">{{ S[st] }} ({{ n }})</a>
+  {% endfor %}
+</div>
+
+<div class="grid cols-2">
+{% for e in evals %}
+  {% set mand = e.criteria|selectattr('mandatory')|rejectattr('status', 'equalto', 'NOT_APPLICABLE')|list %}
+  {% set npass = mand|selectattr('status', 'equalto', 'PASS')|list|length %}
+  {% set nfail = e.failed|length %}
+  {% set nunk = e.unknown|length %}
+  {% set total = mand|length or 1 %}
+  <article class="card scheme-card">
+    <div class="head">
+      <div>
+        <h3><a href="{{ url_for('detail', scheme_id=e.scheme_id) }}">{{ e.scheme_name }}</a></h3>
+        <div class="provider">{{ e.provider }} · {{ e.period.name }} · pendaftaran {{ e.period.registration_status|lower }}</div>
+      </div>
+      {{ m.badge(e.eligibility.status) }}
+    </div>
+    <div class="meter" aria-hidden="true">
+      <span class="m-pass" style="width: {{ 100 * npass / total }}%"></span>
+      <span class="m-fail" style="width: {{ 100 * nfail / total }}%"></span>
+      <span class="m-unknown" style="width: {{ 100 * nunk / total }}%"></span>
+    </div>
+    <div class="counts">
+      <span><b>{{ npass }}</b> terpenuhi</span>
+      <span><b>{{ nfail }}</b> gagal</span>
+      <span><b>{{ nunk }}</b> belum diketahui</span>
+      <span>dari {{ mand|length }} kriteria wajib</span>
+    </div>
+    {% if e.failed %}
+    <div class="small"><b>Gagal:</b>
+      <ul>{% for c in e.failed[:3] %}<li>{{ c.message }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% if e.missing_fields %}
+    <div class="small"><b>Data yang masih dibutuhkan:</b> {{ e.missing_fields|map(attribute='label')|join(', ') }}</div>
+    {% endif %}
+    <div class="foot">
+      <span>Dokumen: {{ m.badge(e.documents.status, 'soft' if e.eligibility.status != 'NOT_ELIGIBLE' else '') }}
+        <span class="muted">{{ e.documents.required_count - e.documents.missing_count }}/{{ e.documents.required_count }} wajib tersedia</span></span>
+      <a href="{{ url_for('detail', scheme_id=e.scheme_id) }}">Lihat penjelasan →</a>
+    </div>
+  </article>
+{% else %}
+  <p class="muted">Tidak ada beasiswa dengan hasil ini.</p>
+{% endfor %}
+</div>
+{% endblock %}

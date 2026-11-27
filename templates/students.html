@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "_macros.html" as m with context %}
+{% block title %}Mahasiswa{% endblock %}
+{% block content %}
+<h1>Profil mahasiswa</h1>
+<p class="lead">Profil tersimpan sebagai fakta dinamis di <code>data/students.json</code>. Profil contoh disiapkan untuk skenario demonstrasi pada proposal.</p>
+
+<div class="grid cols-3">
+{% for sid, st in students.items() %}
+  <div class="card">
+    <h3>{{ st.name }} {% if sid == current_id %}<span class="badge b-neutral">aktif</span>{% endif %}</h3>
+    <div class="small muted">
+      Semester {{ st.profile.semester or '—' }} · IPK {{ st.profile.ipk or '—' }} · IPS {{ st.profile.ips_terakhir or '—' }}
+    </div>
+    <div class="counts" style="margin:8px 0">
+      <span><b>{{ summaries[sid].ELIGIBLE }}</b> memenuhi</span>
+      <span><b>{{ summaries[sid].UNDETERMINED }}</b> belum pasti</span>
+      <span><b>{{ summaries[sid].NOT_ELIGIBLE }}</b> tidak memenuhi</span>
+    </div>
+    <div class="doc-actions">
+      <form class="inline" method="post">
+        <input type="hidden" name="action" value="switch"><input type="hidden" name="student_id" value="{{ sid }}">
+        <button class="primary">Gunakan</button>
+      </form>
+      {% if students|length > 1 %}
+      <form class="inline" method="post" onsubmit="return confirm('Hapus profil {{ st.name }}?')">
+        <input type="hidden" name="action" value="delete"><input type="hidden" name="student_id" value="{{ sid }}">
+        <input type="hidden" name="next" value="{{ url_for('students') }}">
+        <button>Hapus</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
+  <form class="card" method="post">
+    <h3>Profil baru</h3>
+    <input type="hidden" name="action" value="create">
+    <label class="field">Nama<input type="text" name="name" placeholder="mis. Mahasiswa A" required></label>
+    <div style="margin-top:10px"><button class="primary">Buat dan isi profil</button></div>
+  </form>
+</div>
+{% endblock %}

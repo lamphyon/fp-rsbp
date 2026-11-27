@@ -1,0 +1,41 @@
+{
+  "id": "PRG-SB",
+  "name": "Beasiswa Pertamina Sobat Bumi",
+  "provider": "Pertamina Foundation",
+  "description": "Beasiswa bagi mahasiswa kampus mitra Pertamina Foundation yang aktif dalam kegiatan sosial atau lingkungan hidup.",
+  "benefit": "Tidak dicantumkan pada teks pengumuman yang dibaca; cek poster/pengumuman penyelenggara.",
+  "source_ids": ["SRC-SB-ITB", "SRC-SB-ITS"],
+  "period": {
+    "id": "PER-SB-2025",
+    "name": "Periode 2025",
+    "registration_start": "2025-02-04",
+    "registration_end": "2025-03-04",
+    "source_ids": ["SRC-SB-ITB"]
+  },
+  "stages": [
+    {"id": "STG-SB-1", "order": 1, "name": "Pendaftaran daring (pertaminafoundation.org)", "start": "2025-02-04", "end": "2025-03-04", "description": "Tahap seleksi berikutnya tidak dicantumkan pada pengumuman yang dibaca.", "source_ids": ["SRC-SB-ITB"]}
+  ],
+  "schemes": [
+    {"id": "SCH-SB-2025", "name": "Sobat Bumi 2025", "description": "Satu skema untuk mahasiswa kampus mitra."}
+  ],
+  "criteria": [
+    {"id": "K-SB-01", "label": "Warga Negara Indonesia", "type": "PersonalCriterion", "field": "wni", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
+    {"id": "K-SB-02", "label": "Kuliah di kampus mitra Pertamina Foundation", "type": "InstitutionCriterion", "field": "kampus", "operator": "in_known_list", "value": ["ITS"], "mandatory": true, "source_ids": ["SRC-SB-ITB", "SRC-SB-ITS"], "note": "Daftar kampus mitra di basis pengetahuan tidak lengkap (open-world): kampus di luar daftar menghasilkan BELUM DIKETAHUI, bukan GAGAL."},
+    {"id": "K-SB-03", "label": "Mahasiswa aktif (tidak sedang cuti)", "type": "AdministrativeCriterion", "field": "status_aktif", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
+    {"id": "K-SB-04", "label": "Jenjang sarjana", "type": "AdministrativeCriterion", "field": "jenjang", "operator": "in", "value": ["S1"], "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
+    {"id": "K-SB-05", "label": "Semester 2 s.d. 6", "type": "SemesterCriterion", "field": "semester", "operator": "between", "value": [2, 6], "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
+    {"id": "K-SB-06", "label": "IP dan/atau IPK terakhir minimal 3,00", "type": "AcademicCriterion", "operator": "any_of", "mandatory": true, "source_ids": ["SRC-SB-ITB"],
+     "parts": [
+       {"id": "K-SB-06a", "label": "IPK minimal 3,00", "field": "ipk", "operator": "gte", "value": 3.00},
+       {"id": "K-SB-06b", "label": "IPS terakhir minimal 3,00", "field": "ips_terakhir", "operator": "gte", "value": 3.00}
+     ]},
+    {"id": "K-SB-07", "label": "Aktif berorganisasi / kegiatan sosial / lingkungan hidup", "type": "PersonalCriterion", "field": "aktif_organisasi", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
+    {"id": "K-SB-08", "label": "Tidak menerima beasiswa lain (Januari 2025 – Desember 2026)", "type": "ExclusivityCriterion", "field": "periode_beasiswa_lain", "operator": "no_overlap", "value": {"start": "2025-01", "end": "2026-12"}, "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
+    {"id": "K-SB-09", "label": "Tidak pernah terlibat narkoba/tindak kriminal", "type": "PersonalCriterion", "field": "bebas_pidana_napza", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
+    {"id": "K-SB-10", "label": "TOEFL ≥ 500 (nilai tambah)", "type": "AcademicCriterion", "field": "toefl", "operator": "gte", "value": 500, "mandatory": false, "source_ids": ["SRC-SB-ITB"], "note": "Bukan syarat wajib; tidak memengaruhi kesimpulan kelayakan."}
+  ],
+  "document_requirements": [
+    {"id": "REQ-SB-KARYA", "document_id": "DOK-KARYA-TULIS", "stage_id": "STG-SB-1", "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
+    {"id": "REQ-SB-TOEFL", "document_id": "DOK-TOEFL", "stage_id": "STG-SB-1", "mandatory": false, "source_ids": ["SRC-SB-ITB"]}
+  ]
+}

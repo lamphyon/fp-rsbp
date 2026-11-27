@@ -1,0 +1,28 @@
+{
+  "_comment": "Atribut profil mahasiswa (data property pada ontologi). 'aliases' menormalkan istilah berbeda dari pengumuman ke satu konsep. 'derived' = diisi oleh aturan derivasi, bukan oleh formulir.",
+  "levels": {
+    "prestasi": ["tidak_ada", "kampus", "kabupaten_kota", "provinsi", "nasional", "internasional"]
+  },
+  "attributes": [
+    {"id": "kampus", "label": "Perguruan tinggi", "type": "enum", "options": ["ITS", "LAINNYA"], "aliases": ["kampus", "perguruan tinggi", "institusi"], "concept": "Institution"},
+    {"id": "jenis_pt", "label": "Jenis perguruan tinggi", "type": "enum", "options": ["PTN", "PTS"], "aliases": ["PTN/PTS", "jenis perguruan tinggi"], "concept": "InstitutionType", "help": "Kosongkan untuk ITS; sistem menurunkannya dari data kampus."},
+    {"id": "jenjang", "label": "Jenjang studi", "type": "enum", "options": ["S1", "D4", "D3"], "aliases": ["jenjang", "program studi", "strata"], "concept": "StudyLevel"},
+    {"id": "status_aktif", "label": "Mahasiswa aktif (tidak cuti)", "type": "bool", "aliases": ["mahasiswa aktif", "status aktif", "tidak sedang cuti"], "concept": "ActiveStatus"},
+    {"id": "semester", "label": "Semester saat ini", "type": "int", "min": 1, "max": 14, "aliases": ["semester", "semester berjalan"], "concept": "Semester"},
+    {"id": "ipk", "label": "IPK", "type": "float", "min": 0, "max": 4, "aliases": ["IPK", "Indeks Prestasi Kumulatif", "GPA", "Minimum GPA", "Grade Point Average"], "concept": "GPA"},
+    {"id": "ips_terakhir", "label": "IPS terakhir", "type": "float", "min": 0, "max": 4, "aliases": ["IPS", "IPS terakhir", "IP semester", "IP terakhir"], "concept": "SemesterGPA"},
+    {"id": "wni", "label": "Warga Negara Indonesia", "type": "bool", "aliases": ["WNI", "kewarganegaraan"], "concept": "Citizenship"},
+    {"id": "tanggal_lahir", "label": "Tanggal lahir", "type": "date", "aliases": ["usia", "umur", "tanggal lahir"], "concept": "Age"},
+    {"id": "belum_menikah", "label": "Belum menikah", "type": "bool", "aliases": ["status pernikahan", "belum menikah"], "concept": "MaritalStatus"},
+    {"id": "aktif_organisasi", "label": "Aktif berorganisasi / kepanitiaan / kegiatan sosial", "type": "bool", "aliases": ["aktif berorganisasi", "kepanitiaan", "kegiatan sosial kemasyarakatan"], "concept": "OrganizationActivity"},
+    {"id": "bebas_pidana_napza", "label": "Tidak pernah terlibat pidana/perdata/NAPZA", "type": "bool", "aliases": ["narkoba", "NAPZA", "tindak kriminal", "kasus pidana"], "concept": "CleanRecord"},
+    {"id": "bekerja_full_time", "label": "Sedang bekerja full-time / terikat dinas", "type": "bool", "aliases": ["bekerja full-time", "terikat dinas"], "concept": "Employment"},
+    {"id": "bersedia_program_pengembangan", "label": "Bersedia mengikuti program pengembangan 1 tahun", "type": "bool", "aliases": ["komitmen 100%", "program pengembangan"], "concept": "ProgramCommitment"},
+    {"id": "prestasi_non_akademis", "label": "Tingkat prestasi non-akademis tertinggi (3 tahun terakhir)", "type": "level", "scale": "prestasi", "aliases": ["prestasi non-akademis", "prestasi olahraga/seni/budaya"], "concept": "NonAcademicAchievement"},
+    {"id": "toefl", "label": "Skor TOEFL", "type": "int", "min": 0, "max": 677, "aliases": ["TOEFL", "skor bahasa Inggris"], "concept": "EnglishScore"},
+    {"id": "menerima_beasiswa_lain", "label": "Sedang/pernah menerima beasiswa lain", "type": "bool", "aliases": ["beasiswa lain", "tidak sedang menerima beasiswa"], "concept": "OtherScholarship"},
+    {"id": "beasiswa_lain_mulai", "label": "Beasiswa lain: mulai (bulan)", "type": "month", "aliases": [], "concept": "OtherScholarship"},
+    {"id": "beasiswa_lain_selesai", "label": "Beasiswa lain: selesai (bulan, kosongkan bila masih berjalan)", "type": "month", "aliases": [], "concept": "OtherScholarship"},
+    {"id": "periode_beasiswa_lain", "label": "Periode penerimaan beasiswa lain", "type": "periods", "derived": true, "derived_from": ["menerima_beasiswa_lain", "beasiswa_lain_mulai"], "aliases": [], "concept": "OtherScholarship"}
+  ]
+}

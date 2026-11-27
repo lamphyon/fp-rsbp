@@ -1,0 +1,67 @@
+{
+  "_comment": "Basis aturan produksi IF–THEN. Aturan derivasi dijalankan dengan forward chaining sampai tidak ada fakta baru. Aturan kriteria dan kesimpulan dievaluasi menurut prioritas (angka kecil lebih dulu); aturan pertama yang kondisinya terpenuhi menang (conflict resolution by priority).",
+
+  "derivation_rules": [
+    {
+      "id": "R-D1",
+      "description": "Jenis perguruan tinggi diturunkan dari data kampus di basis pengetahuan bila belum diisi.",
+      "if": [
+        {"field": "jenis_pt", "operator": "is_missing"},
+        {"field": "kampus", "operator": "is_known"}
+      ],
+      "then": {"set": "jenis_pt", "lookup": {"collection": "institutions", "key_field": "kampus", "attribute": "jenis"}}
+    },
+    {
+      "id": "R-D2",
+      "description": "Mahasiswa yang tidak menerima beasiswa lain memiliki daftar periode beasiswa lain yang kosong.",
+      "if": [
+        {"field": "menerima_beasiswa_lain", "operator": "is_false"}
+      ],
+      "then": {"set": "periode_beasiswa_lain", "value": []}
+    },
+    {
+      "id": "R-D3",
+      "description": "Beasiswa lain dengan bulan mulai dan selesai membentuk satu periode penerimaan.",
+      "if": [
+        {"field": "menerima_beasiswa_lain", "operator": "is_true"},
+        {"field": "beasiswa_lain_mulai", "operator": "is_known"},
+        {"field": "beasiswa_lain_selesai", "operator": "is_known"}
+      ],
+      "then": {"set": "periode_beasiswa_lain", "template": [{"start": "$beasiswa_lain_mulai", "end": "$beasiswa_lain_selesai"}]}
+    },
+    {
+      "id": "R-D4",
+      "description": "Beasiswa lain tanpa bulan selesai dianggap masih berjalan.",
+      "if": [
+        {"field": "menerima_beasiswa_lain", "operator": "is_true"},
+        {"field": "beasiswa_lain_mulai", "operator": "is_known"},
+        {"field": "beasiswa_lain_selesai", "operator": "is_missing"}
+      ],
+      "then": {"set": "periode_beasiswa_lain", "template": [{"start": "$beasiswa_lain_mulai", "end": "9999-12"}]}
+    }
+  ],
+
+  "criterion_rules": [
+    {"id": "R-C1", "priority": 1, "if": "syarat keberlakuan kriteria (applies_when) diketahui tidak terpenuhi", "then": "NOT_APPLICABLE", "explanation": "Kriteria tidak berlaku untuk profil ini."},
+    {"id": "R-C2", "priority": 2, "if": "data untuk syarat keberlakuan atau untuk kriteria belum diisi", "then": "UNKNOWN", "explanation": "Data belum tersedia sehingga kriteria belum dapat diperiksa."},
+    {"id": "R-C3", "priority": 3, "if": "nilai profil memenuhi operator dan ambang kriteria", "then": "PASS", "explanation": "Nilai profil memenuhi ambang kriteria."},
+    {"id": "R-C4", "priority": 4, "if": "nilai profil tidak memenuhi operator dan ambang kriteria", "then": "FAIL", "explanation": "Nilai profil tidak memenuhi ambang kriteria."},
+    {"id": "R-C5", "priority": 5, "if": "kriteria gabungan (any_of): minimal satu bagian PASS → PASS; semua bagian FAIL → FAIL; selain itu UNKNOWN", "then": "PASS | FAIL | UNKNOWN", "explanation": "Logika tiga nilai (Kleene) untuk syarat 'dan/atau'."}
+  ],
+
+  "eligibility_rules": [
+    {"id": "R-E1", "priority": 1, "if": {"any_mandatory": "FAIL"}, "then": "NOT_ELIGIBLE",
+     "explanation": "Minimal satu kriteria wajib diketahui gagal, sehingga profil tidak memenuhi kriteria program."},
+    {"id": "R-E2", "priority": 2, "if": {"no_mandatory": "FAIL", "any_mandatory": "UNKNOWN"}, "then": "UNDETERMINED",
+     "explanation": "Belum ada kriteria wajib yang gagal, tetapi masih ada kriteria wajib dengan data kosong, sehingga hasil belum dapat dipastikan."},
+    {"id": "R-E3", "priority": 3, "if": {"all_mandatory_in": ["PASS", "NOT_APPLICABLE"]}, "then": "ELIGIBLE",
+     "explanation": "Seluruh kriteria wajib yang berlaku terpenuhi, sehingga profil memenuhi kriteria yang diperiksa."}
+  ],
+
+  "document_rules": [
+    {"id": "R-DOC1", "if": "dokumen dibutuhkan pada tahap T dan mahasiswa menandai/mengunggah dokumen tersebut", "then": "AVAILABLE"},
+    {"id": "R-DOC2", "if": "dokumen dibutuhkan pada tahap T dan mahasiswa belum memilikinya", "then": "MISSING"},
+    {"id": "R-DOC3", "if": "seluruh dokumen wajib pada tahap T berstatus AVAILABLE", "then": "stage COMPLETE, selain itu INCOMPLETE"},
+    {"id": "R-DOC4", "if": "seluruh tahap COMPLETE", "then": "dokumen program COMPLETE, selain itu INCOMPLETE"}
+  ]
+}

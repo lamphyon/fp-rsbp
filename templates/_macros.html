@@ -1,0 +1,43 @@
+{% macro badge(status, extra='') -%}
+<span class="badge b-{{ status }} {{ extra }}">{{ S[status] }}</span>
+{%- endmacro %}
+
+{% macro changes_box(changes) -%}
+{% if changes %}
+<div class="card changes" id="perubahan" style="margin-bottom:16px">
+  <h3>Perubahan hasil setelah pembaruan terakhir</h3>
+  <ul class="small">
+    {% for c in changes %}
+    <li>
+      <a href="{{ url_for('detail', scheme_id=c.scheme_id) }}"><b>{{ c.scheme_name }}</b></a>:
+      {% if c.before != c.after %}
+        {{ badge(c.before) }} <span class="arrow">→</span> {{ badge(c.after) }}
+      {% else %}
+        kesimpulan tetap {{ badge(c.after) }}
+      {% endif %}
+      {% if c.criteria or c.documents %}
+      <ul>
+        {% for k in c.criteria %}
+        <li>{{ k.label }}: {{ S[k.before] if k.before else '—' }} → <b>{{ S[k.after] }}</b></li>
+        {% endfor %}
+        {% for d in c.documents %}
+        <li>Dokumen “{{ d.name }}” ({{ d.stage }}): {{ S[d.before] if d.before else '—' }} → <b>{{ S[d.after] }}</b></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
+    {% else %}
+    <li>Tidak ada perubahan hasil.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% elif changes is not none %}
+<div class="card changes" style="margin-bottom:16px"><span class="small">Pembaruan disimpan; tidak ada hasil pemeriksaan yang berubah.</span></div>
+{% endif %}
+{%- endmacro %}
+
+{% macro source_link(sid) -%}
+{% set s = kb.sources[sid] %}
+{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener" title="{{ s.title }}">{{ s.publisher }}</a>{% else %}<span title="{{ s.note }}">{{ s.publisher }}</span>{% endif %}
+{%- if s.verification != 'terverifikasi' %} <span class="badge b-UNKNOWN" title="{{ s.note }}">perlu verifikasi</span>{% endif %}
+{%- endmacro %}
