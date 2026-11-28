@@ -1,4 +1,6 @@
-"""12 kasus uji dari Rencana Validasi proposal (Bagian 6).
+"""Kasus uji kelayakan dari Rencana Validasi proposal (Bagian 6).
+
+Kasus 10 dan 11 (kelengkapan dokumen) dihapus karena fitur dokumen tidak lagi dipakai.
 
 Pada uji yang mengubah satu kondisi, kriteria lain diasumsikan terpenuhi:
 setiap kasus berangkat dari profil dasar yang memenuhi seluruh kriteria
@@ -8,8 +10,8 @@ from datetime import date
 
 import pytest
 
-from beasiswa.engine import (AVAILABLE, COMPLETE, ELIGIBLE, FAIL, MISSING, NOT_ELIGIBLE, PASS,
-                             UNDETERMINED, UNKNOWN, evaluate_scheme)
+from beasiswa.engine import (ELIGIBLE, FAIL, NOT_ELIGIBLE, PASS, UNDETERMINED, UNKNOWN,
+                             evaluate_scheme)
 from beasiswa.kb import get_kb
 
 KB = get_kb()
@@ -19,16 +21,12 @@ BCAF, SB, BB_FIN = "SCH-BCAF-2026", "SCH-SB-2025", "SCH-BB-FIN"
 BASE = {
     "kampus": "ITS", "jenjang": "S1", "status_aktif": True, "semester": 4,
     "ipk": 3.50, "ips_terakhir": 3.50, "wni": True, "aktif_organisasi": True,
-    "bebas_pidana_napza": True, "menerima_beasiswa_lain": False,
-    "tanggal_lahir": "2006-05-01", "belum_menikah": True, "bekerja_full_time": False,
-    "bersedia_program_pengembangan": True,
+    "menerima_beasiswa_lain": False, "tanggal_lahir": "2006-05-01",
 }
-ALL_DOCS = {d: {"available": True} for d in KB.documents}
 
 
-def run(scheme_id, documents=None, **changes):
-    profile = {**BASE, **changes, "documents": documents or {}}
-    profile = {k: v for k, v in profile.items() if v is not None or k == "documents"}
+def run(scheme_id, **changes):
+    profile = {k: v for k, v in {**BASE, **changes}.items() if v is not None}
     return evaluate_scheme(KB.schemes[scheme_id], profile, KB, TODAY)
 
 
@@ -36,10 +34,9 @@ def crit(ev, cid):
     return next(c for c in ev["criteria"] if c["id"] == cid)
 
 
-def test_01_semua_kriteria_dan_dokumen_lengkap():
-    ev = run(BCAF, documents=ALL_DOCS)
+def test_01_semua_kriteria_terpenuhi():
+    ev = run(BCAF)
     assert ev["eligibility"]["status"] == ELIGIBLE
-    assert ev["documents"]["status"] == COMPLETE
 
 
 def test_02_ipk_tepat_pada_ambang_minimum():
@@ -94,27 +91,6 @@ def test_09_menerima_beasiswa_lain_pada_periode_terlarang():
     ev2 = run(BCAF, menerima_beasiswa_lain=True,
               beasiswa_lain_mulai="2025-09", beasiswa_lain_selesai="2026-02")
     assert crit(ev2, "K-BCAF-08")["status"] == PASS
-
-
-def test_10_dokumen_tahap_lanjutan_belum_tersedia():
-    docs = {**ALL_DOCS, "DOK-SKTM": {"available": False}}
-    ev = run(BCAF, documents=docs)
-    stage2 = next(s for s in ev["documents"]["stages"] if s["id"] == "STG-BCAF-2")
-    sktm = next(i for i in stage2["items"] if i["document_id"] == "DOK-SKTM")
-    assert sktm["status"] == MISSING
-    assert "Surat Keterangan Tidak Mampu (SKTM)" in stage2["missing"]
-    assert ev["eligibility"]["status"] == ELIGIBLE   # dokumen tidak memengaruhi kelayakan profil
-
-
-def test_11_status_dokumen_diperbarui_menjadi_tersedia():
-    docs = {"DOK-SKTM": {"available": False}}
-    before = run(BCAF, documents=docs)
-    docs["DOK-SKTM"] = {"available": True}
-    after = run(BCAF, documents=docs)
-    get = lambda ev: next(i for s in ev["documents"]["stages"] for i in s["items"]
-                          if i["document_id"] == "DOK-SKTM")
-    assert get(before)["status"] == MISSING
-    assert get(after)["status"] == AVAILABLE
 
 
 def test_12_ipk_315_sobat_bumi_vs_bca_finance_ptn():

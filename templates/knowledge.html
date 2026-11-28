@@ -3,12 +3,12 @@
 {% block title %}Basis pengetahuan{% endblock %}
 {% block content %}
 <h1>Basis pengetahuan</h1>
-<p class="lead">Fakta statis (program, periode, kriteria, tahap, dokumen, sumber) disimpan sebagai JSON terstruktur yang mengikuti ontologi ringan, lalu diekspor sebagai knowledge graph RDF. Aturan produksi dievaluasi oleh mesin inferensi Python.</p>
+<p class="lead">Fakta statis (program, periode, kriteria, sumber) disimpan sebagai JSON terstruktur yang mengikuti ontologi ringan, lalu disusun menjadi knowledge graph (triple) di memori. Aturan produksi dievaluasi oleh mesin inferensi Python.</p>
 
 <div class="grid cols-3">
   <div class="card"><div class="muted small">Total fakta/instans</div><div style="font-size:28px;font-weight:700">{{ stats.total }}</div><div class="small muted">target proposal: ≥ 50</div></div>
   <div class="card"><div class="muted small">Triple knowledge graph</div><div style="font-size:28px;font-weight:700">{{ triple_count }}</div>
-    <div class="small"><a href="{{ url_for('graph_ttl') }}">graph.ttl</a> · <a href="{{ url_for('ontology_ttl') }}">ontology.ttl</a></div></div>
+    <div class="small muted">subjek–predikat–objek, disusun di memori dari JSON</div></div>
   <div class="card"><div class="muted small">Pemeriksaan konsistensi</div>
     {% if validation %}<div>{{ m.badge('FAIL') }}</div><ul class="small">{% for e in validation %}<li>{{ e }}</li>{% endfor %}</ul>
     {% else %}<div style="margin-top:6px">{{ m.badge('PASS') }}</div><div class="small muted">Semua rujukan antar-instans dan sumber valid.</div>{% endif %}
@@ -43,8 +43,6 @@
   <div class="card">
     <h3>Kesimpulan kelayakan (prioritas)</h3>
     <ul class="small trace">{% for r in kb.rules.eligibility_rules %}<li><code>{{ r.id }}</code> {{ r.explanation }} → {{ m.badge(r.then) }}</li>{% endfor %}</ul>
-    <h3 style="margin-top:12px">Dokumen</h3>
-    <ul class="small trace">{% for r in kb.rules.document_rules %}<li><code>{{ r.id }}</code> IF {{ r['if'] }} THEN <b>{{ r.then }}</b></li>{% endfor %}</ul>
   </div>
 </div>
 

@@ -3,7 +3,7 @@
 {% block title %}Katalog{% endblock %}
 {% block content %}
 <h1>Katalog beasiswa</h1>
-<p class="lead">Hasil pemeriksaan untuk <b>{{ current_student.name }}</b>. Setiap kartu menunjukkan kesimpulan aturan produksi atas kriteria wajib, data yang masih dibutuhkan, dan kelengkapan dokumen per tahap.</p>
+<p class="lead">Hasil pemeriksaan untuk <b>{{ current_student.name }}</b>. Setiap kartu menunjukkan kesimpulan aturan produksi atas kriteria wajib dan data yang masih dibutuhkan.</p>
 
 {{ m.changes_box(changes) }}
 
@@ -50,8 +50,7 @@
     <div class="small"><b>Data yang masih dibutuhkan:</b> {{ e.missing_fields|map(attribute='label')|join(', ') }}</div>
     {% endif %}
     <div class="foot">
-      <span>Dokumen: {{ m.badge(e.documents.status, 'soft' if e.eligibility.status != 'NOT_ELIGIBLE' else '') }}
-        <span class="muted">{{ e.documents.required_count - e.documents.missing_count }}/{{ e.documents.required_count }} wajib tersedia</span></span>
+      <span></span>
       <a href="{{ url_for('detail', scheme_id=e.scheme_id) }}">Lihat penjelasan →</a>
     </div>
   </article>

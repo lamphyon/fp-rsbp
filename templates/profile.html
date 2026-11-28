@@ -36,8 +36,8 @@
 {%- endmacro %}
 
 {% block content %}
-<h1>Profil &amp; dokumen</h1>
-<p class="lead">Isi profil sekali; semua beasiswa diperiksa ulang setiap kali profil atau status dokumen diperbarui. Kolom yang dibiarkan kosong diperlakukan sebagai <b>belum diketahui</b>, bukan gagal.</p>
+<h1>Profil</h1>
+<p class="lead">Isi profil sekali; semua beasiswa diperiksa ulang setiap kali profil diperbarui. Kolom yang dibiarkan kosong diperlakukan sebagai <b>belum diketahui</b>, bukan gagal.</p>
 
 <form method="post">
   <fieldset>
@@ -46,7 +46,7 @@
       <label class="field">Nama profil
         <input type="text" name="_name" value="{{ current_student.name }}">
       </label>
-      {{ field('wni') }}{{ field('tanggal_lahir') }}{{ field('belum_menikah') }}
+      {{ field('wni') }}{{ field('tanggal_lahir') }}
     </div>
   </fieldset>
   <fieldset>
@@ -57,10 +57,9 @@
     </div>
   </fieldset>
   <fieldset>
-    <legend>Kegiatan dan pernyataan</legend>
+    <legend>Kegiatan dan prestasi</legend>
     <div class="form-grid">
-      {{ field('aktif_organisasi') }}{{ field('prestasi_non_akademis') }}{{ field('bebas_pidana_napza') }}
-      {{ field('bekerja_full_time') }}{{ field('bersedia_program_pengembangan') }}
+      {{ field('aktif_organisasi') }}{{ field('prestasi_non_akademis') }}
     </div>
   </fieldset>
   <fieldset>
@@ -73,38 +72,4 @@
   <div class="sticky-actions"><button class="primary">Simpan dan periksa ulang</button></div>
 </form>
 
-<h2 id="dokumen">Dokumen</h2>
-<p class="small muted">Tandai dokumen yang sudah tersedia atau unggah berkas contoh (PDF/PNG/JPG, maks. 5 MB). Kolom “Dibutuhkan oleh” diambil dari kebutuhan dokumen per tahap di basis pengetahuan.</p>
-<div class="card table-wrap">
-  <table>
-    <thead><tr><th>Dokumen</th><th>Status</th><th class="hide-sm">Dibutuhkan oleh</th><th>Aksi</th></tr></thead>
-    <tbody>
-    {% for d in kb.documents.values() %}
-      {% set own = documents.get(d.id) or {} %}
-      <tr>
-        <td><b>{{ d.name }}</b><div class="small muted">{{ d.description }}{% if own.file %} · <a href="{{ url_for('uploaded', sid=current_id, filename=own.file) }}" target="_blank">{{ own.file }}</a>{% endif %}</div></td>
-        <td>{{ m.badge('AVAILABLE' if own.available else 'MISSING') }}</td>
-        <td class="small hide-sm">
-          {% for sch in kb.schemes.values() %}{% for r in sch.document_requirements if r.document_id == d.id %}
-            <div>{{ sch.name }} — {{ kb.stage(sch, r.stage_id).name }}{{ ' (opsional)' if not r.mandatory }}</div>
-          {% endfor %}{% endfor %}
-        </td>
-        <td>
-          <div class="doc-actions">
-            <form class="inline" method="post" action="{{ url_for('documents') }}">
-              <input type="hidden" name="document_id" value="{{ d.id }}">
-              <input type="hidden" name="action" value="{{ 'unavailable' if own.available else 'available' }}">
-              <button>{{ 'Tandai belum tersedia' if own.available else 'Tandai tersedia' }}</button>
-            </form>
-            <form class="inline" method="post" action="{{ url_for('documents') }}" enctype="multipart/form-data">
-              <input type="hidden" name="document_id" value="{{ d.id }}">
-              <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" onchange="this.form.submit()" aria-label="Unggah {{ d.name }}">
-            </form>
-          </div>
-        </td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</div>
 {% endblock %}

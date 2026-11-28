@@ -2,7 +2,7 @@
 
 Basis pengetahuan disimpan sebagai JSON terstruktur. Modul ini memuatnya ke
 objek KnowledgeBase, menyelesaikan rujukan antar-instans (skema -> kriteria,
-tahap -> dokumen, fakta -> sumber), dan memeriksa konsistensinya terhadap
+fakta -> sumber), dan memeriksa konsistensinya terhadap
 skema ontologi ringan (kelas kriteria dan atribut profil yang dikenal).
 """
 from __future__ import annotations
@@ -41,15 +41,10 @@ class Scheme:
     description: str
     program: dict
     criteria: list[dict] = field(default_factory=list)
-    document_requirements: list[dict] = field(default_factory=list)
 
     @property
     def period(self) -> dict:
         return self.program["period"]
-
-    @property
-    def stages(self) -> list[dict]:
-        return sorted(self.program["stages"], key=lambda s: s["order"])
 
 
 class KnowledgeBase:
@@ -63,7 +58,6 @@ class KnowledgeBase:
 
         catalog = _load(self.directory / "catalog.json")
         self.institutions = {i["id"]: i for i in catalog["institutions"]}
-        self.documents = {d["id"]: d for d in catalog["documents"]}
 
         self.rules = _load(self.directory / "rules.json")
 
@@ -78,16 +72,9 @@ class KnowledgeBase:
                     c for c in program["criteria"]
                     if "schemes" not in c or sch["id"] in c["schemes"]
                 ]
-                scheme.document_requirements = [
-                    r for r in program["document_requirements"]
-                    if "schemes" not in r or sch["id"] in r["schemes"]
-                ]
                 self.schemes[sch["id"]] = scheme
 
     # ------------------------------------------------------------------ lookups
-    def stage(self, scheme: Scheme, stage_id: str) -> dict:
-        return next(s for s in scheme.stages if s["id"] == stage_id)
-
     def program_of(self, scheme_id: str) -> dict:
         return self.schemes[scheme_id].program
 
@@ -114,8 +101,6 @@ class KnowledgeBase:
 
         for sid in self.sources:
             unique("OfficialSource", sid)
-        for did in self.documents:
-            unique("Document", did)
         for iid in self.institutions:
             unique("Institution", iid)
 
@@ -129,11 +114,6 @@ class KnowledgeBase:
             if period["registration_start"] > period["registration_end"]:
                 errors.append(f"{period['id']}: tanggal mulai setelah tanggal selesai")
 
-            stage_ids = set()
-            for st in program["stages"]:
-                unique("SelectionStage", st["id"])
-                stage_ids.add(st["id"])
-                check_sources(st["id"], st.get("source_ids", []))
             scheme_ids = {s["id"] for s in program["schemes"]}
             for s in program["schemes"]:
                 unique("ScholarshipScheme", s["id"])
@@ -154,16 +134,6 @@ class KnowledgeBase:
                 if crit["operator"] == "any_of" and not crit.get("parts"):
                     errors.append(f"{cid}: any_of tanpa bagian")
 
-            for req in program["document_requirements"]:
-                unique("DocumentRequirement", req["id"])
-                check_sources(req["id"], req.get("source_ids", []))
-                if req["document_id"] not in self.documents:
-                    errors.append(f"{req['id']}: dokumen tidak dikenal {req['document_id']}")
-                if req["stage_id"] not in stage_ids:
-                    errors.append(f"{req['id']}: tahap tidak dikenal {req['stage_id']}")
-                for sch in req.get("schemes", []):
-                    if sch not in scheme_ids:
-                        errors.append(f"{req['id']}: skema tidak dikenal {sch}")
 
         for rule in self.rules["derivation_rules"]:
             for cond in rule["if"]:
@@ -200,19 +170,16 @@ class KnowledgeBase:
             "ScholarshipProgram": len(self.programs),
             "ScholarshipScheme": len(self.schemes),
             "ScholarshipPeriod": len(self.programs),
-            "SelectionStage": sum(len(p["stages"]) for p in self.programs),
             "EligibilityCriterion": sum(
                 len(p["criteria"]) + sum(len(c.get("parts", [])) for c in p["criteria"])
                 for p in self.programs
             ),
-            "DocumentRequirement": sum(len(p["document_requirements"]) for p in self.programs),
-            "Document": len(self.documents),
             "OfficialSource": len(self.sources),
             "Institution": len(self.institutions),
             "ProfileAttribute": len(self.attributes),
             "ProductionRule": sum(
                 len(self.rules[k]) for k in
-                ("derivation_rules", "criterion_rules", "eligibility_rules", "document_rules")
+                ("derivation_rules", "criterion_rules", "eligibility_rules")
             ),
         }
         counts["total"] = sum(counts.values())

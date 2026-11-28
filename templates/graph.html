@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Graph{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+<h1>Graph pengetahuan</h1>
+<p class="lead">Property graph untuk <b>{{ current_student.name }}</b>: mahasiswa → atribut profil → kriteria → skema → program. Relasi putus-putus adalah hasil inferensi (kesimpulan kelayakan atau fakta turunan), bukan fakta yang tersimpan. Jalankan query Cypher sederhana, klik node untuk melihat propertinya, klik dua kali untuk membuka tetangganya.</p>
+
+<div class="gx">
+  <form class="gx-editor" id="gx-form">
+    <span class="gx-prompt" aria-hidden="true">$</span>
+    <textarea id="gx-query" rows="1" spellcheck="false" aria-label="Query Cypher"></textarea>
+    <button class="primary" title="Jalankan (Ctrl+Enter)">▶ Jalankan</button>
+  </form>
+  <div class="gx-favs" id="gx-favs" role="group" aria-label="Contoh query"></div>
+
+  <section class="gx-frame">
+    <div class="gx-frame-head"><code id="gx-shown"></code></div>
+    <div class="gx-body">
+      <div class="gx-canvas-wrap">
+        <svg id="gx-svg" class="gx-svg" role="img" aria-label="Graph mahasiswa dan beasiswa"></svg>
+        <div class="gx-error" id="gx-error" hidden></div>
+        <div class="gx-zoom">
+          <button type="button" data-zoom="1.25" aria-label="Perbesar">+</button>
+          <button type="button" data-zoom="0.8" aria-label="Perkecil">−</button>
+          <button type="button" data-fit aria-label="Sesuaikan ke layar">⤢</button>
+        </div>
+      </div>
+      <aside class="gx-panel" id="gx-panel"></aside>
+    </div>
+    <div class="gx-status" id="gx-status"></div>
+  </section>
+</div>
+<script id="gx-data" type="application/json">{{ graph|tojson }}</script>
+<script id="gx-initial" type="application/json">{{ initial_query|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='graph.js') }}"></script>{% endblock %}

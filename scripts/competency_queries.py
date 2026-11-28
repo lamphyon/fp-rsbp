@@ -23,7 +23,7 @@ def main(student_id="contoh-proposal", scheme_id="SCH-BCAF-2026"):
     if not path.exists():
         path = ROOT / "data" / "seed_students.json"
     student = json.loads(path.read_text())["students"][student_id]
-    facts = {**student["profile"], "documents": student.get("documents", {})}
+    facts = student["profile"]
     today = date.today()
     evals = engine.evaluate_all(facts, kb, today)
     ev = engine.evaluate_scheme(kb.schemes[scheme_id], facts, kb, today)
@@ -41,13 +41,7 @@ def main(student_id="contoh-proposal", scheme_id="SCH-BCAF-2026"):
     print("\nCQ4. Informasi yang masih dibutuhkan:")
     for f in ev["missing_fields"] or [{"label": "(tidak ada)"}]:
         print(f"   - {f['label']}")
-    print("\nCQ5 & CQ6. Dokumen per tahap seleksi:")
-    for st in ev["documents"]["stages"]:
-        print(f"   Tahap {st['order']}: {st['name']}")
-        for i in st["items"] or [{"name": "(tidak ada dokumen dipersyaratkan)", "status": None, "mandatory": True}]:
-            tag = S[i["status"]] if i["status"] else ""
-            print(f"     - {i['name']}{'' if i['mandatory'] else ' (opsional)'} {tag}")
-    print("\nCQ7. Ubah profil/dokumen di aplikasi web; perubahan hasil ditampilkan otomatis"
+    print("\nCQ7. Ubah profil di aplikasi web; perubahan hasil ditampilkan otomatis"
           " (lihat engine.diff_evaluations).")
     print("\nCQ8. Dasar pemeriksaan:")
     p = ev["period"]

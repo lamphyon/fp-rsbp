@@ -15,7 +15,8 @@
   </div>
   <div class="small" style="flex:1; min-width:240px">
     {{ ev.eligibility.explanation }}
-    <div class="rule">Aturan yang dijalankan: <code>{{ ev.eligibility.rule_id }}</code></div>
+    <div class="rule">Aturan yang dijalankan: <code>{{ ev.eligibility.rule_id }}</code> ·
+      <a href="{{ url_for('graph', q="MATCH (m:Mahasiswa)-[r]->(s:Skema {id: '" ~ ev.scheme_id ~ "'})-[c:PUNYA_KRITERIA]->(k:Kriteria)-[e]->(a:Atribut) RETURN m, r, s, k, a") }}">lihat di graph →</a></div>
   </div>
 </div>
 
@@ -69,49 +70,4 @@
   </table>
 </div>
 
-<h2 id="dokumen">Dokumen per tahap seleksi {{ m.badge(ev.documents.status) }}</h2>
-<p class="small muted">Status dokumen hanya menunjukkan ketersediaan berkas, bukan keabsahan isinya.</p>
-{% for st in ev.documents.stages %}
-<div class="stage">
-  <div class="s-head">
-    <div><b>Tahap {{ st.order }}: {{ st.name }}</b>
-      <div class="small muted">{% if st.start %}{{ fmt_date(st.start) }}{% if st.end and st.end != st.start %} – {{ fmt_date(st.end) }}{% endif %}{% endif %} {{ st.description }}</div>
-    </div>
-    {% if st['items'] %}{{ m.badge(st.status) }}{% endif %}
-  </div>
-  {% for i in st['items'] %}
-  <div class="doc-row">
-    <div>
-      {{ m.badge(i.status) }} <b>{{ i.name }}</b>{% if not i.mandatory %} <span class="badge b-neutral">opsional</span>{% endif %}
-      <div class="small muted">{{ i.description }}{% if i.file %} · berkas: <a href="{{ url_for('uploaded', sid=current_id, filename=i.file) }}" target="_blank">{{ i.file }}</a>{% endif %}</div>
-    </div>
-    <div class="doc-actions">
-      <form class="inline" method="post" action="{{ url_for('documents') }}">
-        <input type="hidden" name="document_id" value="{{ i.document_id }}">
-        <input type="hidden" name="action" value="{{ 'unavailable' if i.status == 'AVAILABLE' else 'available' }}">
-        <button>{{ 'Tandai belum tersedia' if i.status == 'AVAILABLE' else 'Tandai tersedia' }}</button>
-      </form>
-      <form class="inline" method="post" action="{{ url_for('documents') }}" enctype="multipart/form-data">
-        <input type="hidden" name="document_id" value="{{ i.document_id }}">
-        <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" onchange="this.form.submit()" aria-label="Unggah {{ i.name }}">
-      </form>
-    </div>
-  </div>
-  {% else %}
-  <div class="small muted" style="padding-top:6px">Pengumuman tidak mencantumkan dokumen untuk tahap ini.</div>
-  {% endfor %}
-</div>
-{% endfor %}
-
-<h2>Semantic network skema ini</h2>
-<p class="small muted">Node dan relasi diambil dari knowledge graph; warna kriteria dan dokumen mengikuti hasil inferensi untuk profil aktif. Arahkan kursor ke node untuk menyorot relasinya.</p>
-<div class="net-legend">
-  <span><i style="background:var(--pass)"></i>Terpenuhi / tersedia</span>
-  <span><i style="background:var(--fail)"></i>Gagal / perlu disiapkan</span>
-  <span><i style="background:var(--unknown)"></i>Belum diketahui</span>
-  <span><i style="background:var(--na)"></i>Tidak berlaku / konsep</span>
-</div>
-<div class="net-wrap"><svg class="net" id="net" role="img" aria-label="Semantic network {{ ev.scheme_name }}"></svg></div>
-<script id="net-data" type="application/json">{{ net|tojson }}</script>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='network.js') }}"></script>{% endblock %}

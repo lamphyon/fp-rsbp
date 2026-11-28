@@ -3,18 +3,14 @@ from __future__ import annotations
 
 import os
 from datetime import date
-from pathlib import Path
 
-from flask import (Flask, Response, abort, flash, jsonify, redirect, render_template,
-                   request, send_from_directory, session, url_for)
-from werkzeug.utils import secure_filename
+from flask import (Flask, abort, flash, jsonify, redirect, render_template,
+                   request, session, url_for)
 
 from . import engine
-from .graph import semantic_network, to_turtle, triples
+from .graph import student_graph, triples
 from .kb import get_kb
 from .store import ROOT, StudentStore
-
-ALLOWED_UPLOADS = {".pdf", ".png", ".jpg", ".jpeg"}
 
 
 def create_app(config: dict | None = None) -> Flask:
@@ -22,8 +18,6 @@ def create_app(config: dict | None = None) -> Flask:
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-rsbp-beasiswa"),
         STUDENTS_FILE=ROOT / "data" / "students.json",
-        UPLOAD_DIR=ROOT / "data" / "uploads",
-        MAX_CONTENT_LENGTH=5 * 1024 * 1024,
         TODAY=None,
     )
     app.config.update(config or {})
@@ -36,7 +30,7 @@ def create_app(config: dict | None = None) -> Flask:
         return date.fromisoformat(t) if isinstance(t, str) else (t or date.today())
 
     def facts_of(student: dict) -> dict:
-        return {**student.get("profile", {}), "documents": student.get("documents", {})}
+        return student.get("profile", {})
 
     def current() -> tuple[str, dict]:
         students = store.all()
@@ -45,7 +39,7 @@ def create_app(config: dict | None = None) -> Flask:
             sid = next(iter(students), None)
             if sid is None:
                 sid = "mahasiswa-baru"
-                store.save(sid, {"name": "Mahasiswa Baru", "profile": {"kampus": "ITS"}, "documents": {}})
+                store.save(sid, {"name": "Mahasiswa Baru", "profile": {"kampus": "ITS"}})
                 students = store.all()
             session["student_id"] = sid
         return sid, students[sid]
@@ -87,9 +81,8 @@ def create_app(config: dict | None = None) -> Flask:
             abort(404)
         sid, student = current()
         ev = engine.evaluate_scheme(kb.schemes[scheme_id], facts_of(student), kb, today())
-        net = semantic_network(kb, scheme_id, ev)
         changes = [c for c in (session.pop("changes", None) or []) if c["scheme_id"] == scheme_id]
-        return render_template("detail.html", ev=ev, net=net, changes=changes)
+        return render_template("detail.html", ev=ev, changes=changes)
 
     @app.route("/profil", methods=["GET", "POST"])
     def profile():
@@ -113,80 +106,32 @@ def create_app(config: dict | None = None) -> Flask:
             remember_changes(before, evaluate(student))
             flash("Profil disimpan. Hasil pemeriksaan dihitung ulang.")
             return redirect(url_for("catalog"))
-        return render_template("profile.html", profile=student.get("profile", {}),
-                               documents=student.get("documents", {}))
+        return render_template("profile.html", profile=student.get("profile", {}))
 
-    @app.post("/dokumen")
-    def documents():
-        sid, student = current()
-        before = evaluate(student)
-        doc_id = request.form.get("document_id", "")
-        if doc_id not in kb.documents:
-            abort(400)
-        docs = student.setdefault("documents", {})
-        entry = docs.get(doc_id) or {}
-        action = request.form.get("action", "toggle")
-        upload = request.files.get("file")
-        if upload and upload.filename:
-            ext = Path(upload.filename).suffix.lower()
-            if ext not in ALLOWED_UPLOADS:
-                flash("Format berkas harus PDF, PNG, atau JPG.")
-                return redirect(request.referrer or url_for("profile"))
-            folder = Path(app.config["UPLOAD_DIR"]) / sid
-            folder.mkdir(parents=True, exist_ok=True)
-            fname = f"{doc_id}-{secure_filename(upload.filename)}"
-            upload.save(folder / fname)
-            entry = {"available": True, "file": fname}
-        elif action == "available":
-            entry["available"] = True
-        elif action == "unavailable":
-            entry = {"available": False}
-        else:
-            entry["available"] = not entry.get("available", False)
-        docs[doc_id] = entry
-        store.save(sid, student)
-        remember_changes(before, evaluate(student))
-        return redirect((request.referrer or url_for("profile")) + "#dokumen")
-
-    @app.get("/berkas/<sid>/<path:filename>")
-    def uploaded(sid, filename):
-        return send_from_directory(Path(app.config["UPLOAD_DIR"]) / secure_filename(sid), filename)
-
-    @app.route("/mahasiswa", methods=["GET", "POST"])
+    @app.post("/mahasiswa")
     def students():
-        if request.method == "POST":
-            action = request.form.get("action")
-            if action == "switch" and request.form.get("student_id") in store.all():
-                session["student_id"] = request.form["student_id"]
-                session.pop("changes", None)
-            elif action == "create":
-                name = request.form.get("name", "").strip() or "Mahasiswa Baru"
-                sid = store.new_id(name)
-                store.save(sid, {"name": name, "profile": {"kampus": "ITS"}, "documents": {}})
-                session["student_id"] = sid
-                return redirect(url_for("profile"))
-            elif action == "delete":
-                store.delete(request.form.get("student_id", ""))
-            return redirect(request.form.get("next") or url_for("catalog"))
-        summaries = {}
-        for sid, st in store.all().items():
-            evs = evaluate(st)
-            summaries[sid] = {k: sum(1 for e in evs if e["eligibility"]["status"] == k)
-                              for k in (engine.ELIGIBLE, engine.UNDETERMINED, engine.NOT_ELIGIBLE)}
-        return render_template("students.html", summaries=summaries)
+        """Ganti profil aktif dari dropdown navbar, atau buat profil baru."""
+        sid = request.form.get("student_id", "")
+        if sid == "__new__":
+            sid = store.new_id("Mahasiswa Baru")
+            store.save(sid, {"name": "Mahasiswa Baru", "profile": {"kampus": "ITS"}})
+            session["student_id"] = sid
+            return redirect(url_for("profile"))
+        if sid in store.all():
+            session["student_id"] = sid
+            session.pop("changes", None)
+        return redirect(request.form.get("next") or url_for("catalog"))
+
+    @app.get("/graph")
+    def graph():
+        sid, student = current()
+        return render_template("graph.html", graph=student_graph(kb, student, evaluate(student)),
+                               initial_query=request.args.get("q", ""))
 
     @app.get("/pengetahuan")
     def knowledge():
         return render_template("knowledge.html", stats=kb.stats(), triple_count=len(triples(kb)),
                                rule_text=engine.rule_text, validation=kb.validate())
-
-    @app.get("/pengetahuan/ontology.ttl")
-    def ontology_ttl():
-        return send_from_directory(kb.directory, "ontology.ttl", mimetype="text/turtle")
-
-    @app.get("/pengetahuan/graph.ttl")
-    def graph_ttl():
-        return Response(to_turtle(kb), mimetype="text/turtle")
 
     # ----------------------------------------------------------------- API
     @app.get("/api/students")
@@ -203,7 +148,7 @@ def create_app(config: dict | None = None) -> Flask:
     @app.post("/api/evaluate")
     def api_evaluate():
         payload = request.get_json(force=True) or {}
-        facts = {**payload.get("profile", {}), "documents": payload.get("documents", {})}
+        facts = payload.get("profile", {})
         scheme_id = payload.get("scheme_id")
         if scheme_id:
             if scheme_id not in kb.schemes:
@@ -211,13 +156,12 @@ def create_app(config: dict | None = None) -> Flask:
             return jsonify(engine.evaluate_scheme(kb.schemes[scheme_id], facts, kb, today()))
         return jsonify(engine.evaluate_all(facts, kb, today()))
 
-    @app.get("/api/schemes/<scheme_id>/network")
-    def api_network(scheme_id):
-        if scheme_id not in kb.schemes:
+    @app.get("/api/students/<sid>/graph")
+    def api_student_graph(sid):
+        st = store.get(sid)
+        if not st:
             abort(404)
-        st = store.get(request.args.get("student", "")) if request.args.get("student") else None
-        ev = engine.evaluate_scheme(kb.schemes[scheme_id], facts_of(st), kb, today()) if st else None
-        return jsonify(semantic_network(kb, scheme_id, ev))
+        return jsonify(student_graph(kb, st, evaluate(st)))
 
     @app.get("/api/kb")
     def api_kb():
