@@ -19,23 +19,19 @@ def crit(e, cid):
 
 
 PROPOSAL_51 = dict(kampus="ITS", jenjang="S1", status_aktif=True, semester=4, ipk=3.30,
-                   wni=True, aktif_organisasi=True, bebas_pidana_napza=True,
-                   menerima_beasiswa_lain=False)
+                   wni=True, aktif_organisasi=True, menerima_beasiswa_lain=False)
 
 
 def test_contoh_inferensi_51():
-    """PTN semester 4, IPK 3,30, IPS kosong -> belum dapat dipastikan; SKTM pada tahap setelah Tahap 1."""
+    """PTN semester 4, IPK 3,30, IPS kosong -> belum dapat dipastikan; setelah IPS diisi -> memenuhi."""
     e = ev("SCH-BCAF-2026", **PROPOSAL_51)
     assert crit(e, "K-BCAF-03")["status"] == PASS
     assert crit(e, "K-BCAF-04")["status"] == PASS
     assert crit(e, "K-BCAF-05")["status"] == UNKNOWN
     assert e["eligibility"]["status"] == UNDETERMINED
     assert e["eligibility"]["rule_id"] == "R-E2"
-    # Setelah IPS diisi: profil terpenuhi tetapi SKTM masih perlu disiapkan setelah lolos Tahap 1
     e2 = ev("SCH-BCAF-2026", **PROPOSAL_51, ips_terakhir=3.40)
     assert e2["eligibility"]["status"] == ELIGIBLE
-    stage = next(s for s in e2["documents"]["stages"] if s["name"].startswith("Setelah lolos"))
-    assert "Surat Keterangan Tidak Mampu (SKTM)" in stage["missing"]
 
 
 def test_skenario_2_profil_sama_dua_program_ambang_berbeda():
@@ -88,23 +84,22 @@ def test_any_of_logika_tiga_nilai():
 
 def test_kriteria_tidak_wajib_tidak_memengaruhi_kesimpulan():
     e = ev("SCH-SB-2025", **{**PROPOSAL_51, "toefl": 450})
-    assert crit(e, "K-SB-10")["status"] == FAIL
+    assert crit(e, "K-SB-09")["status"] == FAIL
     assert e["eligibility"]["status"] == ELIGIBLE
 
 
 def test_usia_dan_tingkat_prestasi_bakti_bca():
-    p = dict(PROPOSAL_51, semester=3, ipk=3.10, tanggal_lahir="2005-12-31", belum_menikah=True,
-             bekerja_full_time=False, bersedia_program_pengembangan=True,
+    p = dict(PROPOSAL_51, semester=3, ipk=3.10, tanggal_lahir="2005-12-31",
              prestasi_non_akademis="provinsi")
     fin, akd, non = ev("SCH-BB-FIN", **p), ev("SCH-BB-AKD", **p), ev("SCH-BB-NON", **p)
-    assert crit(fin, "K-BB-03")["status"] == PASS          # 21 tahun tepat pada 31-12-2026
+    assert crit(fin, "K-BB-02")["status"] == PASS          # 21 tahun tepat pada 31-12-2026
     assert fin["eligibility"]["status"] == ELIGIBLE
     assert akd["eligibility"]["status"] == NOT_ELIGIBLE     # IPK 3,10 < 3,25
     assert non["eligibility"]["status"] == ELIGIBLE         # tanpa syarat IPK
     oldest_ok = ev("SCH-BB-FIN", **{**p, "tanggal_lahir": "2005-01-01"})
-    assert crit(oldest_ok, "K-BB-03")["status"] == PASS     # masih 21 tahun per 31-12-2026
+    assert crit(oldest_ok, "K-BB-02")["status"] == PASS     # masih 21 tahun per 31-12-2026
     older = ev("SCH-BB-FIN", **{**p, "tanggal_lahir": "2004-12-31"})
-    assert crit(older, "K-BB-03")["status"] == FAIL         # sudah 22 tahun per 31-12-2026
+    assert crit(older, "K-BB-02")["status"] == FAIL         # sudah 22 tahun per 31-12-2026
     low = ev("SCH-BB-NON", **{**p, "prestasi_non_akademis": "kabupaten_kota"})
     assert low["eligibility"]["status"] == NOT_ELIGIBLE
 

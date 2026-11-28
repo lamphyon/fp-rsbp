@@ -12,10 +12,6 @@
     "registration_end": "2026-06-21",
     "source_ids": ["SRC-BF-OFFICIAL"]
   },
-  "stages": [
-    {"id": "STG-BCAF-1", "order": 1, "name": "Seleksi Tahap 1 (pendaftaran daring)", "start": "2026-05-16", "end": "2026-06-21", "description": "Pendaftaran melalui situs BCA Finance. Pengumuman tidak mensyaratkan lampiran pada tahap ini.", "source_ids": ["SRC-BF-OFFICIAL"]},
-    {"id": "STG-BCAF-2", "order": 2, "name": "Setelah lolos Seleksi Tahap 1", "start": null, "end": null, "description": "Lampiran dikirim hanya bila peserta lolos Seleksi Tahap 1.", "source_ids": ["SRC-BF-OFFICIAL", "SRC-BF-ITK"]}
-  ],
   "schemes": [
     {"id": "SCH-BCAF-2026", "name": "BCA Finance Peduli 2026", "description": "Satu skema untuk seluruh pendaftar."}
   ],
@@ -28,12 +24,6 @@
     {"id": "K-BCAF-06", "label": "IPK minimum PTS", "type": "AcademicCriterion", "field": "ipk", "operator": "gte", "value": 3.50, "mandatory": true, "applies_when": {"field": "jenis_pt", "operator": "eq", "value": "PTS"}, "source_ids": ["SRC-BF-OFFICIAL"]},
     {"id": "K-BCAF-07", "label": "IPS terakhir minimum PTS", "type": "AcademicCriterion", "field": "ips_terakhir", "operator": "gte", "value": 3.30, "mandatory": true, "applies_when": {"field": "jenis_pt", "operator": "eq", "value": "PTS"}, "source_ids": ["SRC-BF-OFFICIAL"]},
     {"id": "K-BCAF-08", "label": "Tidak sedang menerima beasiswa lain saat pendaftaran", "type": "ExclusivityCriterion", "field": "periode_beasiswa_lain", "operator": "no_overlap", "value": {"start": "2026-05", "end": "2026-06"}, "mandatory": true, "source_ids": ["SRC-BF-OFFICIAL"], "note": "'Tidak sedang menerima' ditafsirkan sebagai tidak menerima beasiswa lain selama masa pendaftaran."},
-    {"id": "K-BCAF-09", "label": "Aktif berorganisasi", "type": "PersonalCriterion", "field": "aktif_organisasi", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BF-OFFICIAL"]},
-    {"id": "K-BCAF-10", "label": "Tidak pernah terlibat pidana/perdata/NAPZA", "type": "PersonalCriterion", "field": "bebas_pidana_napza", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BF-OFFICIAL"]}
-  ],
-  "document_requirements": [
-    {"id": "REQ-BCAF-SKTM", "document_id": "DOK-SKTM", "stage_id": "STG-BCAF-2", "mandatory": true, "source_ids": ["SRC-BF-OFFICIAL"]},
-    {"id": "REQ-BCAF-LISTRIK", "document_id": "DOK-LISTRIK", "stage_id": "STG-BCAF-2", "mandatory": true, "source_ids": ["SRC-BF-OFFICIAL"]},
-    {"id": "REQ-BCAF-SKFAK", "document_id": "DOK-SK-FAKULTAS", "stage_id": "STG-BCAF-2", "mandatory": true, "source_ids": ["SRC-BF-OFFICIAL"]}
+    {"id": "K-BCAF-09", "label": "Aktif berorganisasi", "type": "PersonalCriterion", "field": "aktif_organisasi", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BF-OFFICIAL"]}
   ]
 }

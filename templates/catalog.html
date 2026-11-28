@@ -3,9 +3,41 @@
 {% block title %}Katalog{% endblock %}
 {% block content %}
 <h1>Katalog beasiswa</h1>
-<p class="lead">Hasil pemeriksaan untuk <b>{{ current_student.name }}</b>. Setiap kartu menunjukkan kesimpulan aturan produksi atas kriteria wajib, data yang masih dibutuhkan, dan kelengkapan dokumen per tahap.</p>
+<p class="lead">Hasil pemeriksaan untuk <b>{{ current_student.name }}</b>. Setiap kartu menunjukkan kesimpulan aturan produksi atas kriteria wajib dan data yang masih dibutuhkan.</p>
 
 {{ m.changes_box(changes) }}
+
+{% if graph and graph.error %}{{ m.graph_error(graph) }}
+{% elif graph and (graph.hampir_cocok or graph.data_berpengaruh) %}
+<div class="card kg">
+  <div class="kg-head"><h3>Dari knowledge graph</h3><span class="badge b-neutral">Neo4j</span></div>
+  <div class="grid cols-2">
+    {% if graph.data_berpengaruh %}
+    <div>
+      <div class="kg-title">Data yang paling berpengaruh</div>
+      <ul class="small kg-list">
+      {% for d in graph.data_berpengaruh %}
+        <li><b>{{ d.data }}</b> menentukan {{ d.beasiswa|length }} beasiswa yang belum pasti:
+          {% for b in d.beasiswa %}<a href="{{ url_for('detail', scheme_id=b.id) }}">{{ b.nama }}</a>{{ ', ' if not loop.last }}{% endfor %}</li>
+      {% endfor %}
+      </ul>
+      <a class="btn primary" href="{{ url_for('profile') }}">Lengkapi profil</a>
+    </div>
+    {% endif %}
+    {% if graph.hampir_cocok %}
+    <div>
+      <div class="kg-title">Gagal hanya karena satu syarat</div>
+      <ul class="small kg-list">
+      {% for h in graph.hampir_cocok %}
+        <li><a href="{{ url_for('detail', scheme_id=h.id) }}"><b>{{ h.nama }}</b></a>: {{ h.syarat }}
+          <div class="muted">{{ h.karena }}</div></li>
+      {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
 
 <div class="filters" role="group" aria-label="Saring berdasarkan hasil">
   <a class="chip {{ 'active' if not only }}" href="{{ url_for('catalog') }}">Semua ({{ all_evals|length }})</a>
@@ -50,8 +82,7 @@
     <div class="small"><b>Data yang masih dibutuhkan:</b> {{ e.missing_fields|map(attribute='label')|join(', ') }}</div>
     {% endif %}
     <div class="foot">
-      <span>Dokumen: {{ m.badge(e.documents.status, 'soft' if e.eligibility.status != 'NOT_ELIGIBLE' else '') }}
-        <span class="muted">{{ e.documents.required_count - e.documents.missing_count }}/{{ e.documents.required_count }} wajib tersedia</span></span>
+      <span></span>
       <a href="{{ url_for('detail', scheme_id=e.scheme_id) }}">Lihat penjelasan →</a>
     </div>
   </article>

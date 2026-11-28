@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -222,11 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-=======
-.venv/
-__pycache__/
-.pytest_cache/
+
+# Proyek ini: profil mahasiswa yang berubah saat aplikasi dipakai
 data/students.json
-data/uploads/
-knowledge/graph.ttl
->>>>>>> e0d2f20 (init)

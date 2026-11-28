@@ -4,49 +4,63 @@
     "contoh-proposal": {
       "name": "Contoh Proposal 5.1 (IPS kosong)",
       "profile": {
-        "kampus": "ITS", "jenjang": "S1", "status_aktif": true, "semester": 4, "ipk": 3.30,
-        "wni": true, "aktif_organisasi": true, "bebas_pidana_napza": true,
+        "kampus": "ITS",
+        "jenjang": "S1",
+        "status_aktif": true,
+        "semester": 4,
+        "ipk": 3.3,
+        "wni": true,
+        "aktif_organisasi": true,
         "menerima_beasiswa_lain": false
-      },
-      "documents": {}
+      }
     },
     "profil-lengkap": {
       "name": "Profil Lengkap (semester 4)",
       "profile": {
-        "kampus": "ITS", "jenjang": "S1", "status_aktif": true, "semester": 4,
-        "ipk": 3.52, "ips_terakhir": 3.60, "wni": true, "tanggal_lahir": "2005-03-14",
-        "belum_menikah": true, "aktif_organisasi": true, "bebas_pidana_napza": true,
-        "bekerja_full_time": false, "bersedia_program_pengembangan": true,
-        "prestasi_non_akademis": "kabupaten_kota", "toefl": 520,
+        "kampus": "ITS",
+        "jenjang": "S1",
+        "status_aktif": true,
+        "semester": 4,
+        "ipk": 3.52,
+        "ips_terakhir": 3.6,
+        "wni": true,
+        "tanggal_lahir": "2005-03-14",
+        "aktif_organisasi": true,
+        "prestasi_non_akademis": "kabupaten_kota",
+        "toefl": 520,
         "menerima_beasiswa_lain": false
-      },
-      "documents": {
-        "DOK-SKTM": {"available": true}, "DOK-LISTRIK": {"available": true},
-        "DOK-SK-FAKULTAS": {"available": true}, "DOK-KARYA-TULIS": {"available": true},
-        "DOK-TOEFL": {"available": true}
       }
     },
     "ipk-315": {
       "name": "IPK 3,15 (uji kasus 12)",
       "profile": {
-        "kampus": "ITS", "jenjang": "S1", "status_aktif": true, "semester": 4,
-        "ipk": 3.15, "ips_terakhir": 3.20, "wni": true, "aktif_organisasi": true,
-        "bebas_pidana_napza": true, "menerima_beasiswa_lain": false
-      },
-      "documents": {}
+        "kampus": "ITS",
+        "jenjang": "S1",
+        "status_aktif": true,
+        "semester": 4,
+        "ipk": 3.15,
+        "ips_terakhir": 3.2,
+        "wni": true,
+        "aktif_organisasi": true,
+        "menerima_beasiswa_lain": false
+      }
     },
     "semester-3-prestasi": {
       "name": "Semester 3 dengan prestasi provinsi",
       "profile": {
-        "kampus": "ITS", "jenjang": "S1", "status_aktif": true, "semester": 3,
-        "ipk": 3.12, "ips_terakhir": 3.30, "wni": true, "tanggal_lahir": "2006-07-01",
-        "belum_menikah": true, "aktif_organisasi": true, "bebas_pidana_napza": true,
-        "bekerja_full_time": false, "bersedia_program_pengembangan": true,
-        "prestasi_non_akademis": "provinsi", "menerima_beasiswa_lain": true,
-        "beasiswa_lain_mulai": "2025-09", "beasiswa_lain_selesai": "2026-02"
-      },
-      "documents": {
-        "DOK-ORGANISASI": {"available": true}, "DOK-PRESTASI-NONAKADEMIS": {"available": true}
+        "kampus": "ITS",
+        "jenjang": "S1",
+        "status_aktif": true,
+        "semester": 3,
+        "ipk": 3.12,
+        "ips_terakhir": 3.3,
+        "wni": true,
+        "tanggal_lahir": "2006-07-01",
+        "aktif_organisasi": true,
+        "prestasi_non_akademis": "provinsi",
+        "menerima_beasiswa_lain": true,
+        "beasiswa_lain_mulai": "2025-09",
+        "beasiswa_lain_selesai": "2026-02"
       }
     }
   }

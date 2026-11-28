@@ -9,22 +9,21 @@
 <body>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="{{ url_for('catalog') }}">SBP Beasiswa ITS<small>Pemeriksaan kelayakan &amp; kelengkapan dokumen</small></a>
+    <a class="brand" href="{{ url_for('catalog') }}">SBP Beasiswa ITS<small>Pemeriksaan kelayakan beasiswa</small></a>
     <nav class="main">
       {% set ep = request.endpoint %}
       <a href="{{ url_for('catalog') }}" class="{{ 'active' if ep in ('catalog','detail') }}">Katalog</a>
-      <a href="{{ url_for('profile') }}" class="{{ 'active' if ep == 'profile' }}">Profil &amp; Dokumen</a>
-      <a href="{{ url_for('students') }}" class="{{ 'active' if ep == 'students' }}">Mahasiswa</a>
+      <a href="{{ url_for('profile') }}" class="{{ 'active' if ep == 'profile' }}">Profil</a>
       <a href="{{ url_for('knowledge') }}" class="{{ 'active' if ep == 'knowledge' }}">Basis Pengetahuan</a>
     </nav>
     <form class="who" method="post" action="{{ url_for('students') }}">
-      <input type="hidden" name="action" value="switch">
       <input type="hidden" name="next" value="{{ request.path }}">
       <span>Profil aktif:</span>
       <select name="student_id" onchange="this.form.submit()" aria-label="Pilih profil mahasiswa">
         {% for sid, st in students.items() %}
         <option value="{{ sid }}" {{ 'selected' if sid == current_id }}>{{ st.name }}</option>
         {% endfor %}
+        <option value="__new__">+ Profil baru…</option>
       </select>
       <noscript><button>Ganti</button></noscript>
     </form>

@@ -12,12 +12,6 @@
     "registration_end": "2026-09-30",
     "source_ids": ["SRC-BB-UNISMA"]
   },
-  "stages": [
-    {"id": "STG-BB-1", "order": 1, "name": "Pendaftaran daring & seleksi administrasi", "start": "2026-08-03", "end": "2026-09-30", "description": "Hasil seleksi administrasi diumumkan 13 Oktober 2026. Dokumen kategori diunggah saat pendaftaran.", "source_ids": ["SRC-BB-UNISMA", "SRC-BB-USU"]},
-    {"id": "STG-BB-2", "order": 2, "name": "Asesmen daring", "start": "2026-10-14", "end": "2026-10-18", "description": "Hasil diumumkan 26 Oktober 2026.", "source_ids": ["SRC-BB-UNISMA"]},
-    {"id": "STG-BB-3", "order": 3, "name": "Asesmen tahap II & wawancara", "start": "2026-10-27", "end": "2026-11-01", "description": "", "source_ids": ["SRC-BB-UNISMA"]},
-    {"id": "STG-BB-4", "order": 4, "name": "Pengumuman penerima", "start": "2026-11-25", "end": "2026-11-25", "description": "", "source_ids": ["SRC-BB-UNISMA"]}
-  ],
   "schemes": [
     {"id": "SCH-BB-FIN", "name": "Bakti BCA 2026 — Bantuan Finansial", "description": "Untuk mahasiswa berpotensi yang membutuhkan dukungan ekonomi/finansial."},
     {"id": "SCH-BB-AKD", "name": "Bakti BCA 2026 — Prestasi Akademis", "description": "Untuk mahasiswa dengan prestasi akademik."},
@@ -25,25 +19,14 @@
   ],
   "criteria": [
     {"id": "K-BB-01", "label": "Warga Negara Indonesia", "type": "PersonalCriterion", "field": "wni", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
-    {"id": "K-BB-02", "label": "Belum menikah", "type": "PersonalCriterion", "field": "belum_menikah", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
-    {"id": "K-BB-03", "label": "Usia maksimal 21 tahun per 31 Desember 2026", "type": "PersonalCriterion", "field": "tanggal_lahir", "operator": "age_lte", "value": {"max": 21, "reference_date": "2026-12-31"}, "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
-    {"id": "K-BB-04", "label": "Program S1 non-vokasi", "type": "AdministrativeCriterion", "field": "jenjang", "operator": "in", "value": ["S1"], "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
-    {"id": "K-BB-05", "label": "Mahasiswa aktif", "type": "AdministrativeCriterion", "field": "status_aktif", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
-    {"id": "K-BB-06", "label": "Sedang menempuh semester 3 saat pendaftaran", "type": "SemesterCriterion", "field": "semester", "operator": "between", "value": [3, 3], "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
-    {"id": "K-BB-07", "label": "Tidak sedang menerima beasiswa lain saat pendaftaran", "type": "ExclusivityCriterion", "field": "periode_beasiswa_lain", "operator": "no_overlap", "value": {"start": "2026-08", "end": "2026-09"}, "mandatory": true, "source_ids": ["SRC-BB-UNISMA"], "note": "'Tidak sedang menerima' ditafsirkan sebagai tidak menerima beasiswa lain selama masa pendaftaran."},
-    {"id": "K-BB-08", "label": "Aktif berorganisasi / kepanitiaan", "type": "PersonalCriterion", "field": "aktif_organisasi", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
-    {"id": "K-BB-09", "label": "Tidak bekerja full-time / terikat dinas", "type": "PersonalCriterion", "field": "bekerja_full_time", "operator": "is_false", "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
-    {"id": "K-BB-10", "label": "Berkomitmen mengikuti program pengembangan 1 tahun", "type": "PersonalCriterion", "field": "bersedia_program_pengembangan", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
+    {"id": "K-BB-02", "label": "Usia maksimal 21 tahun per 31 Desember 2026", "type": "PersonalCriterion", "field": "tanggal_lahir", "operator": "age_lte", "value": {"max": 21, "reference_date": "2026-12-31"}, "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
+    {"id": "K-BB-03", "label": "Program S1 non-vokasi", "type": "AdministrativeCriterion", "field": "jenjang", "operator": "in", "value": ["S1"], "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
+    {"id": "K-BB-04", "label": "Mahasiswa aktif", "type": "AdministrativeCriterion", "field": "status_aktif", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
+    {"id": "K-BB-05", "label": "Sedang menempuh semester 3 saat pendaftaran", "type": "SemesterCriterion", "field": "semester", "operator": "between", "value": [3, 3], "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
+    {"id": "K-BB-06", "label": "Tidak sedang menerima beasiswa lain saat pendaftaran", "type": "ExclusivityCriterion", "field": "periode_beasiswa_lain", "operator": "no_overlap", "value": {"start": "2026-08", "end": "2026-09"}, "mandatory": true, "source_ids": ["SRC-BB-UNISMA"], "note": "'Tidak sedang menerima' ditafsirkan sebagai tidak menerima beasiswa lain selama masa pendaftaran."},
+    {"id": "K-BB-07", "label": "Aktif berorganisasi / kepanitiaan", "type": "PersonalCriterion", "field": "aktif_organisasi", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BB-UNISMA"]},
     {"id": "K-BB-FIN-01", "label": "IPK minimal 3,00 (kategori Bantuan Finansial)", "type": "AcademicCriterion", "field": "ipk", "operator": "gte", "value": 3.00, "mandatory": true, "schemes": ["SCH-BB-FIN"], "source_ids": ["SRC-BB-USU"], "note": "Ambang diambil dari pengumuman siklus 2025; cocokkan dengan panduan resmi 2026."},
     {"id": "K-BB-AKD-01", "label": "IPK minimal 3,25 (kategori Prestasi Akademis)", "type": "AcademicCriterion", "field": "ipk", "operator": "gte", "value": 3.25, "mandatory": true, "schemes": ["SCH-BB-AKD"], "source_ids": ["SRC-BB-USU"], "note": "Ambang diambil dari pengumuman siklus 2025; cocokkan dengan panduan resmi 2026."},
     {"id": "K-BB-NON-01", "label": "Prestasi non-akademis minimal tingkat provinsi (3 tahun terakhir)", "type": "AchievementCriterion", "field": "prestasi_non_akademis", "operator": "level_gte", "value": "provinsi", "mandatory": true, "schemes": ["SCH-BB-NON"], "source_ids": ["SRC-BB-UNISMA", "SRC-BB-USU"], "note": "Kategori ini tidak mensyaratkan IPK."}
-  ],
-  "document_requirements": [
-    {"id": "REQ-BB-FIN-REKOM", "document_id": "DOK-REKOM-FINANSIAL", "stage_id": "STG-BB-1", "mandatory": true, "schemes": ["SCH-BB-FIN"], "source_ids": ["SRC-BB-USU"]},
-    {"id": "REQ-BB-FIN-ORG", "document_id": "DOK-ORGANISASI", "stage_id": "STG-BB-1", "mandatory": true, "schemes": ["SCH-BB-FIN"], "source_ids": ["SRC-BB-USU"]},
-    {"id": "REQ-BB-AKD-ORG", "document_id": "DOK-ORGANISASI", "stage_id": "STG-BB-1", "mandatory": true, "schemes": ["SCH-BB-AKD"], "source_ids": ["SRC-BB-USU"]},
-    {"id": "REQ-BB-AKD-SERT", "document_id": "DOK-PRESTASI-AKADEMIS", "stage_id": "STG-BB-1", "mandatory": true, "schemes": ["SCH-BB-AKD"], "source_ids": ["SRC-BB-USU"]},
-    {"id": "REQ-BB-NON-SERT", "document_id": "DOK-PRESTASI-NONAKADEMIS", "stage_id": "STG-BB-1", "mandatory": true, "schemes": ["SCH-BB-NON"], "source_ids": ["SRC-BB-USU"]},
-    {"id": "REQ-BB-NON-VIDEO", "document_id": "DOK-VIDEO-BAKAT", "stage_id": "STG-BB-1", "mandatory": true, "schemes": ["SCH-BB-NON"], "source_ids": ["SRC-BB-USU"]}
   ]
 }

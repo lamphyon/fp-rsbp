@@ -15,13 +15,10 @@
       {% else %}
         kesimpulan tetap {{ badge(c.after) }}
       {% endif %}
-      {% if c.criteria or c.documents %}
+      {% if c.criteria %}
       <ul>
         {% for k in c.criteria %}
         <li>{{ k.label }}: {{ S[k.before] if k.before else '—' }} → <b>{{ S[k.after] }}</b></li>
-        {% endfor %}
-        {% for d in c.documents %}
-        <li>Dokumen “{{ d.name }}” ({{ d.stage }}): {{ S[d.before] if d.before else '—' }} → <b>{{ S[d.after] }}</b></li>
         {% endfor %}
       </ul>
       {% endif %}
@@ -40,4 +37,10 @@
 {% set s = kb.sources[sid] %}
 {% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener" title="{{ s.title }}">{{ s.publisher }}</a>{% else %}<span title="{{ s.note }}">{{ s.publisher }}</span>{% endif %}
 {%- if s.verification != 'terverifikasi' %} <span class="badge b-UNKNOWN" title="{{ s.note }}">perlu verifikasi</span>{% endif %}
+{%- endmacro %}
+
+{% macro graph_error(graph) -%}
+<div class="card kg"><div class="kg-head"><h3>Dari knowledge graph</h3><span class="badge b-neutral">Neo4j</span></div>
+  <p class="small muted" style="margin:0">Knowledge graph sedang tidak dapat dihubungi, jadi bagian ini disembunyikan. Hasil kelayakan di bawah tetap dihitung oleh mesin inferensi.</p>
+</div>
 {%- endmacro %}
