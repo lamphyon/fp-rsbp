@@ -3,12 +3,12 @@
 {% block title %}Basis pengetahuan{% endblock %}
 {% block content %}
 <h1>Basis pengetahuan</h1>
-<p class="lead">Fakta statis (program, periode, kriteria, sumber) disimpan sebagai JSON terstruktur yang mengikuti ontologi ringan. Hasil inferensi untuk setiap mahasiswa disinkronkan ke knowledge graph Neo4j. Aturan produksi dievaluasi oleh mesin inferensi Python.</p>
+<p class="lead">Fakta statis (program, periode, kriteria, dokumen, sumber) disimpan sebagai JSON terstruktur yang mengikuti ontologi ringan. Hasil inferensi untuk setiap mahasiswa disinkronkan ke knowledge graph Neo4j. Aturan produksi dievaluasi oleh mesin inferensi Python.</p>
 
 <div class="grid cols-3">
   <div class="card"><div class="muted small">Total fakta/instans</div><div style="font-size:28px;font-weight:700">{{ stats.total }}</div><div class="small muted">target proposal: ≥ 50</div></div>
   <div class="card"><div class="muted small">Knowledge graph Neo4j</div><div style="font-size:28px;font-weight:700">{{ graph.nodes }} node · {{ graph.relationships }} relasi</div>
-    <div class="small muted">{{ graph.beasiswa }} beasiswa, {{ graph.syarat }} syarat, {{ graph.mahasiswa }} mahasiswa ·
+    <div class="small muted">{{ graph.beasiswa }} beasiswa, {{ graph.syarat }} syarat, {{ graph.dokumen }} dokumen, {{ graph.mahasiswa }} mahasiswa ·
       {% if neo4j_on %}sinkronisasi aktif{% else %}Neo4j belum dikonfigurasi (.env){% endif %}</div></div>
   <div class="card"><div class="muted small">Pemeriksaan konsistensi</div>
     {% if validation %}<div>{{ m.badge('FAIL') }}</div><ul class="small">{% for e in validation %}<li>{{ e }}</li>{% endfor %}</ul>
@@ -44,6 +44,8 @@
   <div class="card">
     <h3>Kesimpulan kelayakan (prioritas)</h3>
     <ul class="small trace">{% for r in kb.rules.eligibility_rules %}<li><code>{{ r.id }}</code> {{ r.explanation }} → {{ m.badge(r.then) }}</li>{% endfor %}</ul>
+    <h3 style="margin-top:12px">Checklist dokumen</h3>
+    <ul class="small trace">{% for r in kb.rules.document_rules %}<li><code>{{ r.id }}</code> IF {{ r['if'] }} THEN <b>{{ r.then }}</b></li>{% endfor %}</ul>
   </div>
 </div>
 

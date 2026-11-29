@@ -56,5 +56,11 @@
      "explanation": "Belum ada kriteria wajib yang gagal, tetapi masih ada kriteria wajib dengan data kosong, sehingga hasil belum dapat dipastikan."},
     {"id": "R-E3", "priority": 3, "if": {"all_mandatory_in": ["PASS", "NOT_APPLICABLE"]}, "then": "ELIGIBLE",
      "explanation": "Seluruh kriteria wajib yang berlaku terpenuhi, sehingga profil memenuhi kriteria yang diperiksa."}
+  ],
+
+  "document_rules": [
+    {"id": "R-DOC1", "if": "dokumen dibutuhkan beasiswa B pada tahap T dan mahasiswa mencentangnya sebagai sudah dimiliki", "then": "AVAILABLE"},
+    {"id": "R-DOC2", "if": "dokumen dibutuhkan beasiswa B pada tahap T dan mahasiswa belum mencentangnya", "then": "MISSING"},
+    {"id": "R-DOC3", "if": "seluruh dokumen wajib pada setiap tahap beasiswa B berstatus AVAILABLE", "then": "dokumen COMPLETE, selain itu INCOMPLETE (tidak memengaruhi kelayakan)"}
   ]
 }

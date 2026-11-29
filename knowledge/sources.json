@@ -1,5 +1,5 @@
 {
-  "_comment": "Sumber pengetahuan (OfficialSource). Setiap kriteria merujuk ke salah satu id di sini. verification: 'terverifikasi' = dibaca langsung dari halaman resmi/kampus untuk siklus yang sama; 'perlu_verifikasi' = berasal dari siklus lain atau belum dicek ke halaman penyelenggara.",
+  "_comment": "Sumber pengetahuan (OfficialSource). Setiap kriteria, tahap, dan dokumen merujuk ke salah satu id di sini. verification: 'terverifikasi' = dibaca langsung dari halaman resmi/kampus untuk siklus yang sama; 'perlu_verifikasi' = berasal dari siklus lain atau belum dicek ke halaman penyelenggara.",
   "sources": [
     {
       "id": "SRC-SB-ITB",

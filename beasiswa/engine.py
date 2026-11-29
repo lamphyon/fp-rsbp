@@ -6,6 +6,7 @@ Alur untuk satu mahasiswa dan satu skema beasiswa:
 2. derive             : forward chaining aturan derivasi (R-D*) sampai tidak ada fakta baru
 3. evaluate_criterion : aturan kriteria (R-C*) -> PASS / FAIL / UNKNOWN / NOT_APPLICABLE
 4. conclude           : aturan kesimpulan (R-E*) dengan resolusi konflik berdasarkan prioritas
+5. evaluate_documents : aturan dokumen (R-DOC*) -> checklist dokumen per tahap seleksi
 
 Setiap langkah mencatat aturan yang dijalankan sehingga hasil dapat dijelaskan
 dan ditelusuri ke sumber pengumuman resmi.
@@ -19,6 +20,8 @@ from .kb import KnowledgeBase, Scheme
 
 PASS, FAIL, UNKNOWN, NA = "PASS", "FAIL", "UNKNOWN", "NOT_APPLICABLE"
 ELIGIBLE, NOT_ELIGIBLE, UNDETERMINED = "ELIGIBLE", "NOT_ELIGIBLE", "UNDETERMINED"
+AVAILABLE, MISSING = "AVAILABLE", "MISSING"
+COMPLETE, INCOMPLETE = "COMPLETE", "INCOMPLETE"
 
 STATUS_LABEL = {
     PASS: "Terpenuhi",
@@ -28,6 +31,10 @@ STATUS_LABEL = {
     ELIGIBLE: "Memenuhi kriteria",
     NOT_ELIGIBLE: "Tidak memenuhi kriteria",
     UNDETERMINED: "Belum dapat dipastikan",
+    AVAILABLE: "Sudah ada",
+    MISSING: "Perlu disiapkan",
+    COMPLETE: "Lengkap",
+    INCOMPLETE: "Belum lengkap",
 }
 
 MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
@@ -397,6 +404,44 @@ def conclude(results: list[dict], kb: KnowledgeBase) -> dict:
     raise RuntimeError("tidak ada aturan kesimpulan yang cocok")
 
 
+# -------------------------------------------------------------- 5. dokumen
+def evaluate_documents(scheme: Scheme, documents: dict, kb: KnowledgeBase) -> dict:
+    """Checklist dokumen per tahap seleksi. `documents` = {id dokumen: True bila sudah punya}.
+
+    Status hanya menunjukkan pengakuan mahasiswa bahwa dokumen sudah ada; isi dan
+    keabsahannya tidak diperiksa. Dokumen tidak memengaruhi kesimpulan kelayakan.
+    """
+    groups = []
+    for st in scheme.stages:
+        items = []
+        for req in scheme.document_requirements:
+            if req["stage_id"] != st["id"]:
+                continue
+            doc = kb.documents[req["document_id"]]
+            status = AVAILABLE if documents.get(doc["id"]) else MISSING
+            items.append({
+                "requirement_id": req["id"], "document_id": doc["id"], "name": doc["name"],
+                "description": doc.get("description", ""), "mandatory": req.get("mandatory", True),
+                "status": status, "fired": "R-DOC1" if status == AVAILABLE else "R-DOC2",
+                "source_ids": req.get("source_ids", []),
+            })
+        missing = [i["name"] for i in items if i["mandatory"] and i["status"] == MISSING]
+        groups.append({
+            "id": st["id"], "order": st["order"], "kapan": st["name"], "start": st.get("start"),
+            "end": st.get("end"), "description": st.get("description", ""),
+            "source_ids": st.get("source_ids", []), "items": items, "missing": missing,
+            "status": INCOMPLETE if missing else COMPLETE,
+        })
+    mandatory = [i for g in groups for i in g["items"] if i["mandatory"]]
+    missing = [i for i in mandatory if i["status"] == MISSING]
+    return {"groups": groups, "status": INCOMPLETE if missing else COMPLETE,
+            "fired": "R-DOC3", "required_count": len(mandatory), "missing_count": len(missing)}
+
+
+def documents_of(profile: dict) -> dict:
+    return profile.get("documents") or {}
+
+
 # ---------------------------------------------------------- orkestrasi
 def registration_status(period: dict, today: date) -> str:
     start = date.fromisoformat(period["registration_start"])
@@ -415,6 +460,7 @@ def evaluate_scheme(scheme: Scheme, profile: dict, kb: KnowledgeBase,
     facts, derivations = derive(facts, kb)
     results = [evaluate_criterion(c, facts, kb) for c in scheme.criteria]
     conclusion = conclude(results, kb)
+    docs = evaluate_documents(scheme, documents_of(profile), kb)
 
     missing: list[str] = []
     for r in results:
@@ -446,6 +492,7 @@ def evaluate_scheme(scheme: Scheme, profile: dict, kb: KnowledgeBase,
         "failed": [r for r in by(FAIL) if r["mandatory"]],
         "unknown": [r for r in by(UNKNOWN) if r["mandatory"]],
         "missing_fields": [{"field": m, "label": label_of(kb, m)} for m in missing],
+        "documents": docs,
         "derivations": derivations,
         "source_ids": source_ids,
     }
@@ -461,7 +508,7 @@ def evaluate_all(profile: dict, kb: KnowledgeBase, today: date | None = None) ->
 
 
 def diff_evaluations(before: list[dict], after: list[dict]) -> list[dict]:
-    """Bandingkan hasil sebelum dan sesudah profil diperbarui (CQ7)."""
+    """Bandingkan hasil sebelum dan sesudah profil atau checklist dokumen diperbarui (CQ7)."""
     prev = {e["scheme_id"]: e for e in before}
     changes = []
     for e in after:
@@ -473,10 +520,18 @@ def diff_evaluations(before: list[dict], after: list[dict]) -> list[dict]:
             {"id": c["id"], "label": c["label"], "before": crit_before.get(c["id"]), "after": c["status"]}
             for c in e["criteria"] if crit_before.get(c["id"]) != c["status"]
         ]
-        if (b["eligibility"]["status"] != e["eligibility"]["status"] or crit_changes):
+        doc_before = {i["requirement_id"]: i["status"]
+                      for g in b["documents"]["groups"] for i in g["items"]}
+        doc_changes = [
+            {"name": i["name"], "kapan": g["kapan"], "before": doc_before.get(i["requirement_id"]),
+             "after": i["status"]}
+            for g in e["documents"]["groups"] for i in g["items"]
+            if doc_before.get(i["requirement_id"]) != i["status"]
+        ]
+        if (b["eligibility"]["status"] != e["eligibility"]["status"] or crit_changes or doc_changes):
             changes.append({
                 "scheme_id": e["scheme_id"], "scheme_name": e["scheme_name"],
                 "before": b["eligibility"]["status"], "after": e["eligibility"]["status"],
-                "criteria": crit_changes,
+                "criteria": crit_changes, "documents": doc_changes,
             })
     return changes

@@ -86,4 +86,30 @@
   </table>
 </div>
 
+<h2 id="dokumen">Tahap seleksi dan dokumen {{ m.badge(ev.documents.status) }}</h2>
+<p class="small muted">Centang dokumen yang sudah kamu punya. Tidak perlu diunggah; status hanya menunjukkan bahwa dokumen sudah ada, bukan keabsahan isinya. Dokumen tidak memengaruhi kesimpulan kelayakan.</p>
+{% for g in ev.documents.groups %}
+<div class="card doc-group">
+  <div class="doc-group-head">
+    <div><b>Tahap {{ g.order }}: {{ g.kapan }}</b>
+      <div class="small muted">{% if g.start %}{{ fmt_date(g.start) }}{% if g.end and g.end != g.start %} – {{ fmt_date(g.end) }}{% endif %}{% if g.description %} · {% endif %}{% endif %}{{ g.description }}</div>
+    </div>
+    {% if g['items'] %}<span class="small muted">{{ g.missing|length ~ ' wajib belum siap' if g.missing else 'semua wajib siap' }}</span>{% endif %}
+  </div>
+  {% for i in g['items'] %}
+  <form class="doc-row" method="post" action="{{ url_for('documents') }}">
+    <input type="hidden" name="document_id" value="{{ i.document_id }}">
+    <label class="doc-check">
+      <input type="checkbox" name="punya" value="1" {{ 'checked' if i.status == 'AVAILABLE' }} onchange="this.form.submit()">
+      <span><b>{{ i.name }}</b>{% if not i.mandatory %} <span class="badge b-neutral">opsional</span>{% endif %}
+        <span class="small muted">{{ i.description }}</span></span>
+    </label>
+    {{ m.badge(i.status) }}
+    <noscript><button>Simpan</button></noscript>
+  </form>
+  {% else %}
+  <div class="small muted doc-none">Tidak ada dokumen yang diminta pada tahap ini.</div>
+  {% endfor %}
+</div>
+{% endfor %}
 {% endblock %}

@@ -19,11 +19,12 @@ def crit(e, cid):
 
 
 PROPOSAL_51 = dict(kampus="ITS", jenjang="S1", status_aktif=True, semester=4, ipk=3.30,
-                   wni=True, aktif_organisasi=True, menerima_beasiswa_lain=False)
+                   wni=True, aktif_organisasi=True, bebas_pidana_napza=True,
+                   menerima_beasiswa_lain=False)
 
 
 def test_contoh_inferensi_51():
-    """PTN semester 4, IPK 3,30, IPS kosong -> belum dapat dipastikan; setelah IPS diisi -> memenuhi."""
+    """PTN semester 4, IPK 3,30, IPS kosong -> belum dapat dipastikan; SKTM disiapkan setelah lolos Tahap 1."""
     e = ev("SCH-BCAF-2026", **PROPOSAL_51)
     assert crit(e, "K-BCAF-03")["status"] == PASS
     assert crit(e, "K-BCAF-04")["status"] == PASS
@@ -32,6 +33,8 @@ def test_contoh_inferensi_51():
     assert e["eligibility"]["rule_id"] == "R-E2"
     e2 = ev("SCH-BCAF-2026", **PROPOSAL_51, ips_terakhir=3.40)
     assert e2["eligibility"]["status"] == ELIGIBLE
+    group = next(g for g in e2["documents"]["groups"] if g["kapan"] == "Setelah lolos Seleksi Tahap 1")
+    assert "Surat Keterangan Tidak Mampu (SKTM)" in group["missing"]
 
 
 def test_skenario_2_profil_sama_dua_program_ambang_berbeda():
@@ -48,6 +51,12 @@ def test_skenario_4_hitung_ulang_setelah_profil_diperbarui():
     assert changes["SCH-BCAF-2026"]["before"] == UNDETERMINED
     assert changes["SCH-BCAF-2026"]["after"] == ELIGIBLE
     assert any(k["id"] == "K-BCAF-05" for k in changes["SCH-BCAF-2026"]["criteria"])
+    # skenario 4: kekurangan dokumen ikut berubah setelah checklist diperbarui
+    after_doc = evaluate_all({**PROPOSAL_51, "ips_terakhir": 3.40, "documents": {"DOK-SKTM": True}}, KB, TODAY)
+    dchanges = {c["scheme_id"]: c for c in diff_evaluations(after, after_doc)}
+    assert dchanges["SCH-BCAF-2026"]["documents"] == [
+        {"name": "Surat Keterangan Tidak Mampu (SKTM)", "kapan": "Setelah lolos Seleksi Tahap 1",
+         "before": "MISSING", "after": "AVAILABLE"}]
 
 
 def test_ambang_bergantung_jenis_pt():
@@ -84,12 +93,13 @@ def test_any_of_logika_tiga_nilai():
 
 def test_kriteria_tidak_wajib_tidak_memengaruhi_kesimpulan():
     e = ev("SCH-SB-2025", **{**PROPOSAL_51, "toefl": 450})
-    assert crit(e, "K-SB-09")["status"] == FAIL
+    assert crit(e, "K-SB-10")["status"] == FAIL
     assert e["eligibility"]["status"] == ELIGIBLE
 
 
 def test_usia_dan_tingkat_prestasi_bakti_bca():
-    p = dict(PROPOSAL_51, semester=3, ipk=3.10, tanggal_lahir="2005-12-31",
+    p = dict(PROPOSAL_51, semester=3, ipk=3.10, tanggal_lahir="2005-12-31", belum_menikah=True,
+             bekerja_full_time=False, bersedia_program_pengembangan=True,
              prestasi_non_akademis="provinsi")
     fin, akd, non = ev("SCH-BB-FIN", **p), ev("SCH-BB-AKD", **p), ev("SCH-BB-NON", **p)
     assert crit(fin, "K-BB-02")["status"] == PASS          # 21 tahun tepat pada 31-12-2026
@@ -126,3 +136,25 @@ def test_rule_text_dan_sumber():
     e = ev("SCH-BCAF-2026", **PROPOSAL_51)
     assert "SRC-BF-OFFICIAL" in e["source_ids"]
     assert e["period"]["registration_status"] == "Ditutup"
+
+
+def test_kriteria_umum_bakti_bca():
+    p = dict(PROPOSAL_51, semester=3, ipk=3.10, tanggal_lahir="2006-01-01", belum_menikah=True,
+             bekerja_full_time=False, bersedia_program_pengembangan=True)
+    assert ev("SCH-BB-FIN", **p)["eligibility"]["status"] == ELIGIBLE
+    menikah = ev("SCH-BB-FIN", **{**p, "belum_menikah": False})
+    assert crit(menikah, "K-BB-08")["status"] == FAIL and menikah["eligibility"]["status"] == NOT_ELIGIBLE
+    kerja = ev("SCH-BB-FIN", **{**p, "bekerja_full_time": True})
+    assert crit(kerja, "K-BB-09")["status"] == FAIL
+    pidana = ev("SCH-BCAF-2026", **{**PROPOSAL_51, "ips_terakhir": 3.5, "bebas_pidana_napza": False})
+    assert crit(pidana, "K-BCAF-10")["status"] == FAIL
+
+
+def test_dokumen_dikelompokkan_per_tahap_seleksi():
+    e = ev("SCH-BB-NON", **PROPOSAL_51)
+    assert [g["kapan"] for g in e["documents"]["groups"]] == [
+        "Pendaftaran daring & seleksi administrasi", "Asesmen daring",
+        "Asesmen tahap II & wawancara", "Pengumuman penerima"]
+    assert [i["document_id"] for i in e["documents"]["groups"][0]["items"]] == [
+        "DOK-PRESTASI-NONAKADEMIS", "DOK-VIDEO-BAKAT"]
+    assert e["documents"]["groups"][1]["items"] == []          # tahap tanpa dokumen tetap tampil

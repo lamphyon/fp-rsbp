@@ -37,7 +37,7 @@
 
 {% block content %}
 <h1>Profil</h1>
-<p class="lead">Isi profil sekali; semua beasiswa diperiksa ulang setiap kali profil diperbarui. Kolom yang dibiarkan kosong diperlakukan sebagai <b>belum diketahui</b>, bukan gagal.</p>
+<p class="lead">Isi profil sekali; semua beasiswa diperiksa ulang setiap kali profil atau checklist dokumen diperbarui. Kolom yang dibiarkan kosong diperlakukan sebagai <b>belum diketahui</b>, bukan gagal.</p>
 
 <form method="post">
   <fieldset>
@@ -46,7 +46,7 @@
       <label class="field">Nama profil
         <input type="text" name="_name" value="{{ current_student.name }}">
       </label>
-      {{ field('wni') }}{{ field('tanggal_lahir') }}
+      {{ field('wni') }}{{ field('tanggal_lahir') }}{{ field('belum_menikah') }}
     </div>
   </fieldset>
   <fieldset>
@@ -57,9 +57,10 @@
     </div>
   </fieldset>
   <fieldset>
-    <legend>Kegiatan dan prestasi</legend>
+    <legend>Kegiatan dan pernyataan</legend>
     <div class="form-grid">
-      {{ field('aktif_organisasi') }}{{ field('prestasi_non_akademis') }}
+      {{ field('aktif_organisasi') }}{{ field('prestasi_non_akademis') }}{{ field('bebas_pidana_napza') }}
+      {{ field('bekerja_full_time') }}{{ field('bersedia_program_pengembangan') }}
     </div>
   </fieldset>
   <fieldset>
@@ -68,6 +69,23 @@
       {{ field('menerima_beasiswa_lain') }}{{ field('beasiswa_lain_mulai') }}{{ field('beasiswa_lain_selesai') }}
     </div>
     <p class="small muted" style="margin:10px 0 0">Periode ini dibandingkan dengan periode larangan tiap program (mis. Sobat Bumi: Januari 2025 – Desember 2026).</p>
+  </fieldset>
+  <fieldset id="dokumen">
+    <legend>Dokumen yang sudah kamu punya</legend>
+    <p class="small muted" style="margin:0 0 10px">Cukup centang dokumen yang sudah siap; tidak perlu diunggah. Sistem tidak memeriksa isi atau keabsahannya.</p>
+    <div class="doc-checks">
+    {% for d in kb.documents.values() %}
+      <label class="doc-check">
+        <input type="checkbox" name="doc_{{ d.id }}" value="1" {{ 'checked' if documents.get(d.id) }}>
+        <span><b>{{ d.name }}</b>
+          <span class="small muted">{{ d.description }}</span>
+          <span class="small muted">Dibutuhkan:
+            {%- for sch in kb.schemes.values() %}{% for r in sch.document_requirements if r.document_id == d.id %}
+            {% set st = sch.stages|selectattr('id', 'equalto', r.stage_id)|first %}{{ sch.name }} ({{ st.name|lower }}{{ ', opsional' if not r.mandatory }}){{ ';' }}{% endfor %}{% endfor %}</span>
+        </span>
+      </label>
+    {% endfor %}
+    </div>
   </fieldset>
   <div class="sticky-actions"><button class="primary">Simpan dan periksa ulang</button></div>
 </form>

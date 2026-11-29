@@ -37,7 +37,7 @@ def create_app(config: dict | None = None) -> Flask:
         return date.fromisoformat(t) if isinstance(t, str) else (t or date.today())
 
     def facts_of(student: dict) -> dict:
-        return student.get("profile", {})
+        return {**student.get("profile", {}), "documents": student.get("documents", {})}
 
     def current() -> tuple[str, dict]:
         students = store.all()
@@ -160,6 +160,7 @@ def create_app(config: dict | None = None) -> Flask:
             facts = engine.normalize_profile(new_profile, kb)
             student["profile"] = {k: v for k, v in facts.items()
                                   if v is not None and not kb.attributes[k].get("derived")}
+            student["documents"] = {d: True for d in kb.documents if request.form.get("doc_" + d)}
             name = request.form.get("_name", "").strip()
             if name:
                 student["name"] = name
@@ -168,7 +169,26 @@ def create_app(config: dict | None = None) -> Flask:
             remember_changes(before, evaluate(student))
             flash("Profil disimpan. Hasil pemeriksaan dihitung ulang.")
             return redirect(url_for("catalog"))
-        return render_template("profile.html", profile=student.get("profile", {}))
+        return render_template("profile.html", profile=student.get("profile", {}),
+                               documents=student.get("documents", {}))
+
+    @app.post("/dokumen")
+    def documents():
+        """Centang/hapus centang satu dokumen dari halaman detail (tanpa unggah berkas)."""
+        sid, student = current()
+        doc_id = request.form.get("document_id", "")
+        if doc_id not in kb.documents:
+            abort(400)
+        before = evaluate(student)
+        docs = student.setdefault("documents", {})
+        if request.form.get("punya") == "1":
+            docs[doc_id] = True
+        else:
+            docs.pop(doc_id, None)
+        store.save(sid, student)
+        sync_neo4j(sid, student)
+        remember_changes(before, evaluate(student))
+        return redirect((request.referrer or url_for("profile")).split("#")[0] + "#dokumen")
 
     @app.post("/mahasiswa")
     def students():

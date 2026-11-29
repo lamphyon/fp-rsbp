@@ -1,15 +1,18 @@
 """Knowledge graph di Neo4j: model sederhana untuk dibaca manusia.
 
-Hanya tiga label node:
+Empat label node:
 
     (:Mahasiswa)  profil mahasiswa; nilai profil disimpan sebagai properti
     (:Beasiswa)   satu skema beasiswa (program + kategori digabung)
     (:Syarat)     satu syarat dalam kalimat biasa, mis. "IPK minimal 3,30 (PTN)";
                   syarat yang sama persis di beberapa beasiswa digabung jadi satu node
+    (:Dokumen)    dokumen yang perlu disiapkan, mis. "Surat Keterangan Tidak Mampu (SKTM)"
 
 dan relasi:
 
     (:Beasiswa)-[:MEMBUTUHKAN {wajib}]->(:Syarat)
+    (:Beasiswa)-[:MEMERLUKAN_DOKUMEN {wajib, kapan, tahap}]->(:Dokumen)   (kapan = nama tahap seleksi)
+    (:Mahasiswa)-[:SUDAH_PUNYA]->(:Dokumen)            (dicentang sendiri oleh mahasiswa)
     (:Mahasiswa)-[:LOLOS | GAGAL | BELUM_DIISI | BELUM_DIKETAHUI {karena}]->(:Syarat)
     (:Mahasiswa)-[:COCOK | BELUM_PASTI | TIDAK_COCOK {penjelasan, aturan}]->(:Beasiswa)
 
@@ -35,7 +38,8 @@ from .kb import KnowledgeBase
 
 SCHEME_REL = {engine.ELIGIBLE: "COCOK", engine.UNDETERMINED: "BELUM_PASTI",
               engine.NOT_ELIGIBLE: "TIDAK_COCOK"}
-RESULT_REL_TYPES = ["LOLOS", "GAGAL", "BELUM_DIISI", "BELUM_DIKETAHUI", *SCHEME_REL.values()]
+RESULT_REL_TYPES = ["LOLOS", "GAGAL", "BELUM_DIISI", "BELUM_DIKETAHUI", *SCHEME_REL.values(),
+                    "SUDAH_PUNYA"]
 
 
 # --------------------------------------------------------------- kalimat syarat
@@ -73,7 +77,7 @@ def _condition_caption(cond: dict, kb: KnowledgeBase) -> str:
 def criterion_caption(crit: dict, kb: KnowledgeBase) -> str:
     if crit["operator"] == "any_of":
         text = " atau ".join(_condition_caption(p, kb) for p in crit["parts"])
-    elif crit["operator"] in ("in_known_list", "level_gte"):
+    elif crit["operator"] in ("in_known_list", "level_gte", "is_false"):
         text = crit["label"]
     else:
         text = _condition_caption(crit, kb)
@@ -128,7 +132,7 @@ def knowledge_graph(kb: KnowledgeBase) -> dict:
             if url not in syarat[sid]["sumber"]:
                 syarat[sid]["sumber"].append(url)
 
-    beasiswa, membutuhkan = [], []
+    beasiswa, membutuhkan, memerlukan = [], [], []
     for scheme in kb.schemes.values():
         prog, per = scheme.program, scheme.period
         beasiswa.append(_clean({
@@ -136,13 +140,22 @@ def knowledge_graph(kb: KnowledgeBase) -> dict:
             "penyelenggara": prog["provider"], "manfaat": prog.get("benefit"),
             "keterangan": scheme.description,
             "pendaftaran_mulai": per["registration_start"], "pendaftaran_selesai": per["registration_end"],
+            "tahapan": [f"{st['order']}. {st['name']}" for st in scheme.stages],
             "sumber": [kb.sources[s].get("url") or kb.sources[s]["title"] for s in prog.get("source_ids", [])],
         }))
         for crit in scheme.criteria:
             membutuhkan.append({"beasiswa": scheme.id, "syarat": crit_to_syarat[crit["id"]],
                                 "wajib": bool(crit.get("mandatory", True))})
-    return {"beasiswa": beasiswa, "syarat": [_clean(s) for s in syarat.values()],
-            "membutuhkan": membutuhkan, "crit_to_syarat": crit_to_syarat}
+        stage = {st["id"]: st for st in scheme.stages}
+        for req in scheme.document_requirements:
+            st = stage[req["stage_id"]]
+            memerlukan.append({"beasiswa": scheme.id, "dokumen": req["document_id"],
+                               "wajib": bool(req.get("mandatory", True)), "kapan": st["name"],
+                               "tahap": st["order"]})
+    dokumen = [_clean({"id": d["id"], "nama": d["name"], "keterangan": d.get("description")})
+               for d in kb.documents.values()]
+    return {"beasiswa": beasiswa, "syarat": [_clean(s) for s in syarat.values()], "dokumen": dokumen,
+            "membutuhkan": membutuhkan, "memerlukan": memerlukan, "crit_to_syarat": crit_to_syarat}
 
 
 def student_graph(kb: KnowledgeBase, sid: str, student: dict, today: date | None = None,
@@ -150,6 +163,7 @@ def student_graph(kb: KnowledgeBase, sid: str, student: dict, today: date | None
     """Bagian dinamis satu mahasiswa: node Mahasiswa dan relasi hasil inferensi."""
     static = static or knowledge_graph(kb)
     profile = student.get("profile", {})
+    documents = student.get("documents") or {}
     evals = engine.evaluate_all(profile, kb, today)
     node = _clean({"id": sid, "nama": student.get("name", sid),
                    **{k: v for k, v in profile.items() if k in kb.attributes}})
@@ -180,6 +194,8 @@ def student_graph(kb: KnowledgeBase, sid: str, student: dict, today: date | None
                 "karena": c["message"], "aturan": c.get("fired"),
                 "data": [engine.label_of(kb, m) for m in c["missing"]],
             })})
+    rels["SUDAH_PUNYA"] = [{"to": did, "props": {}} for did, ok in documents.items()
+                           if ok and did in kb.documents]
     return {"mahasiswa": node, "rels": rels}
 
 
@@ -191,10 +207,11 @@ def build_graph(kb: KnowledgeBase, students: dict[str, dict], today: date | None
 
 def graph_stats(graph: dict) -> dict:
     s = graph["static"]
-    rels = len(s["membutuhkan"]) + sum(len(v) for st in graph["students"] for v in st["rels"].values())
-    return {"nodes": len(s["beasiswa"]) + len(s["syarat"]) + len(graph["students"]),
+    rels = (len(s["membutuhkan"]) + len(s["memerlukan"])
+            + sum(len(v) for st in graph["students"] for v in st["rels"].values()))
+    return {"nodes": len(s["beasiswa"]) + len(s["syarat"]) + len(s["dokumen"]) + len(graph["students"]),
             "relationships": rels, "beasiswa": len(s["beasiswa"]), "syarat": len(s["syarat"]),
-            "mahasiswa": len(graph["students"])}
+            "dokumen": len(s["dokumen"]), "mahasiswa": len(graph["students"])}
 
 
 # ------------------------------------------------------------------------ Neo4j
@@ -202,6 +219,7 @@ CONSTRAINTS = [
     "CREATE CONSTRAINT beasiswa_id IF NOT EXISTS FOR (n:Beasiswa) REQUIRE n.id IS UNIQUE",
     "CREATE CONSTRAINT syarat_id IF NOT EXISTS FOR (n:Syarat) REQUIRE n.id IS UNIQUE",
     "CREATE CONSTRAINT mahasiswa_id IF NOT EXISTS FOR (n:Mahasiswa) REQUIRE n.id IS UNIQUE",
+    "CREATE CONSTRAINT dokumen_id IF NOT EXISTS FOR (n:Dokumen) REQUIRE n.id IS UNIQUE",
 ]
 
 Q_BEASISWA = "UNWIND $rows AS row MERGE (b:Beasiswa {id: row.id}) SET b = row"
@@ -210,8 +228,13 @@ Q_MEMBUTUHKAN_RESET = "MATCH (:Beasiswa)-[r:MEMBUTUHKAN]->(:Syarat) DELETE r"
 Q_MEMBUTUHKAN = """UNWIND $rows AS row
 MATCH (b:Beasiswa {id: row.beasiswa}), (s:Syarat {id: row.syarat})
 MERGE (b)-[r:MEMBUTUHKAN]->(s) SET r.wajib = row.wajib"""
+Q_DOKUMEN = "UNWIND $rows AS row MERGE (d:Dokumen {id: row.id}) SET d = row"
+Q_MEMERLUKAN_RESET = "MATCH (:Beasiswa)-[r:MEMERLUKAN_DOKUMEN]->(:Dokumen) DELETE r"
+Q_MEMERLUKAN = """UNWIND $rows AS row
+MATCH (b:Beasiswa {id: row.beasiswa}), (d:Dokumen {id: row.dokumen})
+MERGE (b)-[r:MEMERLUKAN_DOKUMEN]->(d) SET r.wajib = row.wajib, r.kapan = row.kapan, r.tahap = row.tahap"""
 Q_PRUNE_STATIC = """MATCH (n) WHERE (n:Beasiswa AND NOT n.id IN $beasiswa)
-   OR (n:Syarat AND NOT n.id IN $syarat) DETACH DELETE n"""
+   OR (n:Syarat AND NOT n.id IN $syarat) OR (n:Dokumen AND NOT n.id IN $dokumen) DETACH DELETE n"""
 Q_MAHASISWA = "MERGE (m:Mahasiswa {id: $node.id}) SET m = $node"
 Q_RESULTS_RESET = "MATCH (m:Mahasiswa {id: $id})-[r]->() DELETE r"
 Q_PRUNE_STUDENTS = "MATCH (m:Mahasiswa) WHERE NOT m.id IN $ids DETACH DELETE m"
@@ -220,7 +243,7 @@ Q_PRUNE_STUDENTS = "MATCH (m:Mahasiswa) WHERE NOT m.id IN $ids DETACH DELETE m"
 def _q_result(rtype: str) -> str:
     assert rtype in RESULT_REL_TYPES  # tipe relasi tidak bisa jadi parameter Cypher
     return (f"UNWIND $rows AS row MATCH (m:Mahasiswa {{id: $id}}), (x {{id: row.to}}) "
-            f"WHERE x:Syarat OR x:Beasiswa CREATE (m)-[r:{rtype}]->(x) SET r = row.props")
+            f"WHERE x:Syarat OR x:Beasiswa OR x:Dokumen CREATE (m)-[r:{rtype}]->(x) SET r = row.props")
 
 
 def _write_static(session, static: dict):
@@ -230,8 +253,11 @@ def _write_static(session, static: dict):
     session.run(Q_SYARAT, rows=static["syarat"])
     session.run(Q_MEMBUTUHKAN_RESET)
     session.run(Q_MEMBUTUHKAN, rows=static["membutuhkan"])
+    session.run(Q_DOKUMEN, rows=static["dokumen"])
+    session.run(Q_MEMERLUKAN_RESET)
+    session.run(Q_MEMERLUKAN, rows=static["memerlukan"])
     session.run(Q_PRUNE_STATIC, beasiswa=[b["id"] for b in static["beasiswa"]],
-                syarat=[s["id"] for s in static["syarat"]])
+                syarat=[s["id"] for s in static["syarat"]], dokumen=[d["id"] for d in static["dokumen"]])
 
 
 def _write_student(session, sg: dict):

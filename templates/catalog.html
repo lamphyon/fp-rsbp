@@ -82,7 +82,8 @@
     <div class="small"><b>Data yang masih dibutuhkan:</b> {{ e.missing_fields|map(attribute='label')|join(', ') }}</div>
     {% endif %}
     <div class="foot">
-      <span></span>
+      <span>Dokumen: {{ m.badge(e.documents.status) }}
+        <span class="muted">{{ e.documents.required_count - e.documents.missing_count }}/{{ e.documents.required_count }} wajib siap</span></span>
       <a href="{{ url_for('detail', scheme_id=e.scheme_id) }}">Lihat penjelasan →</a>
     </div>
   </article>

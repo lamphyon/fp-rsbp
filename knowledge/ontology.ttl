@@ -10,7 +10,7 @@
 
 <http://example.org/beasiswa> a owl:Ontology ;
     rdfs:label "Ontologi Beasiswa Mahasiswa ITS"@id ;
-    rdfs:comment "Skema pengetahuan untuk pemeriksaan kelayakan beasiswa."@id .
+    rdfs:comment "Skema pengetahuan untuk pemeriksaan kelayakan dan kelengkapan dokumen beasiswa."@id .
 
 # ------------------------------------------------------------------ Kelas
 bs:Student            a owl:Class ; rdfs:label "Mahasiswa"@id .
@@ -19,6 +19,10 @@ bs:ScholarshipProgram a owl:Class ; rdfs:label "Program beasiswa"@id .
 bs:ScholarshipScheme  a owl:Class ; rdfs:label "Skema/kategori beasiswa"@id ;
     rdfs:comment "Satu program dapat memiliki beberapa kategori dengan kriteria berbeda."@id .
 bs:ScholarshipPeriod  a owl:Class ; rdfs:label "Periode beasiswa"@id .
+bs:SelectionStage     a owl:Class ; rdfs:label "Tahap seleksi"@id .
+bs:Document           a owl:Class ; rdfs:label "Dokumen"@id .
+bs:DocumentRequirement a owl:Class ; rdfs:label "Kebutuhan dokumen"@id ;
+    rdfs:comment "Reifikasi relasi: dokumen D wajib/opsional pada tahap T untuk skema S."@id .
 bs:OfficialSource     a owl:Class ; rdfs:label "Sumber resmi"@id .
 bs:ProfileAttribute   a owl:Class ; rdfs:label "Atribut profil"@id ;
     rdfs:comment "Konsep ternormalisasi, mis. GPA untuk 'IPK', 'Minimum GPA', 'Grade Point Average'."@id .
@@ -34,20 +38,26 @@ bs:InstitutionCriterion    a owl:Class ; rdfs:subClassOf bs:EligibilityCriterion
 bs:AchievementCriterion    a owl:Class ; rdfs:subClassOf bs:EligibilityCriterion ; rdfs:label "Kriteria prestasi"@id .
 bs:CriterionPart           a owl:Class ; rdfs:label "Bagian kriteria gabungan"@id .
 
-bs:Student owl:disjointWith bs:Institution , bs:ScholarshipProgram .
+bs:Student owl:disjointWith bs:Institution , bs:ScholarshipProgram , bs:Document .
 bs:ScholarshipProgram owl:disjointWith bs:ScholarshipScheme .
 
 # --------------------------------------------------------- Object property
 bs:hasScheme   a owl:ObjectProperty ; rdfs:domain bs:ScholarshipProgram ; rdfs:range bs:ScholarshipScheme .
 bs:hasPeriod   a owl:ObjectProperty ; rdfs:domain bs:ScholarshipProgram ; rdfs:range bs:ScholarshipPeriod .
+bs:hasStage    a owl:ObjectProperty ; rdfs:domain bs:ScholarshipPeriod ; rdfs:range bs:SelectionStage .
+bs:hasCriterion a owl:ObjectProperty ; rdfs:domain bs:ScholarshipScheme ; rdfs:range bs:EligibilityCriterion .
 bs:hasPart     a owl:ObjectProperty ; rdfs:domain bs:EligibilityCriterion ; rdfs:range bs:CriterionPart .
 bs:evaluates   a owl:ObjectProperty ; rdfs:range bs:ProfileAttribute ;
     rdfs:comment "Atribut profil yang diperiksa oleh kriteria."@id .
 bs:appliesWhen a owl:ObjectProperty ; rdfs:domain bs:EligibilityCriterion ; rdfs:range bs:ProfileAttribute ;
     rdfs:comment "Kriteria hanya berlaku bila atribut ini bernilai tertentu (mis. jenis_pt = PTN)."@id .
+bs:hasDocumentRequirement a owl:ObjectProperty ; rdfs:domain bs:ScholarshipScheme ; rdfs:range bs:DocumentRequirement .
+bs:requiresDocument a owl:ObjectProperty ; rdfs:domain bs:DocumentRequirement ; rdfs:range bs:Document .
+bs:requiredAt  a owl:ObjectProperty ; rdfs:domain bs:DocumentRequirement ; rdfs:range bs:SelectionStage .
 bs:supportedBy a owl:ObjectProperty ; rdfs:range bs:OfficialSource ;
     rdfs:comment "Menghubungkan fakta ke pengumuman/panduan resmi yang menjadi dasarnya."@id .
 bs:studiesAt   a owl:ObjectProperty ; rdfs:domain bs:Student ; rdfs:range bs:Institution .
+bs:hasDocument a owl:ObjectProperty ; rdfs:domain bs:Student ; rdfs:range bs:Document .
 
 # ----------------------------------------------------------- Data property
 bs:name        a owl:DatatypeProperty ; rdfs:range xsd:string .
@@ -55,6 +65,8 @@ bs:provider    a owl:DatatypeProperty ; rdfs:domain bs:ScholarshipProgram ; rdfs
 bs:benefit     a owl:DatatypeProperty ; rdfs:domain bs:ScholarshipProgram ; rdfs:range xsd:string .
 bs:registrationStart a owl:DatatypeProperty ; rdfs:domain bs:ScholarshipPeriod ; rdfs:range xsd:date .
 bs:registrationEnd   a owl:DatatypeProperty ; rdfs:domain bs:ScholarshipPeriod ; rdfs:range xsd:date .
+bs:stageOrder  a owl:DatatypeProperty ; rdfs:domain bs:SelectionStage ; rdfs:range xsd:integer .
+bs:operator    a owl:DatatypeProperty ; rdfs:range xsd:string .
 bs:threshold   a owl:DatatypeProperty ;
     rdfs:comment "Ambang kriteria; tipe bergantung pada operator (angka, rentang, daftar, periode)."@id .
 bs:isMandatory a owl:DatatypeProperty ; rdfs:range xsd:boolean .

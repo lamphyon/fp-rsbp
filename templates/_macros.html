@@ -15,10 +15,13 @@
       {% else %}
         kesimpulan tetap {{ badge(c.after) }}
       {% endif %}
-      {% if c.criteria %}
+      {% if c.criteria or c.documents %}
       <ul>
         {% for k in c.criteria %}
         <li>{{ k.label }}: {{ S[k.before] if k.before else '—' }} → <b>{{ S[k.after] }}</b></li>
+        {% endfor %}
+        {% for d in c.documents %}
+        <li>Dokumen “{{ d.name }}” ({{ d.kapan|lower }}): {{ S[d.before] if d.before else '—' }} → <b>{{ S[d.after] }}</b></li>
         {% endfor %}
       </ul>
       {% endif %}

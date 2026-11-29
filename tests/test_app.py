@@ -28,13 +28,27 @@ def test_simpan_profil_menghitung_ulang_dan_menampilkan_perubahan(client):
     r = client.get("/beasiswa/SCH-BCAF-2026")
     assert "Belum dapat dipastikan" in r.get_data(as_text=True)
     form = {"kampus": "ITS", "jenjang": "S1", "status_aktif": "ya", "semester": "4", "ipk": "3.30",
-            "ips_terakhir": "3.40", "wni": "ya", "aktif_organisasi": "ya", "menerima_beasiswa_lain": "tidak"}
+            "ips_terakhir": "3.40", "wni": "ya", "aktif_organisasi": "ya",
+            "bebas_pidana_napza": "ya", "menerima_beasiswa_lain": "tidak"}
     r = client.post("/profil", data=form, follow_redirects=True)
     html = r.get_data(as_text=True)
     assert "Perubahan hasil setelah pembaruan terakhir" in html
     evals = client.get("/api/students/contoh-proposal/evaluations").get_json()
     bcaf = next(e for e in evals if e["scheme_id"] == "SCH-BCAF-2026")
     assert bcaf["eligibility"]["status"] == "ELIGIBLE"
+
+
+def test_checklist_dokumen_di_profil(client):
+    client.post("/mahasiswa", data={"student_id": "contoh-proposal"})
+    assert "Dokumen yang sudah kamu punya" in client.get("/profil").get_data(as_text=True)
+    form = {"kampus": "ITS", "semester": "4", "doc_DOK-SKTM": "1", "doc_DOK-LISTRIK": "1"}
+    client.post("/profil", data=form)
+    st = client.get("/api/students").get_json()["contoh-proposal"]
+    assert st["documents"] == {"DOK-SKTM": True, "DOK-LISTRIK": True}
+    client.post("/dokumen", data={"document_id": "DOK-LISTRIK"})            # hapus centang
+    st = client.get("/api/students").get_json()["contoh-proposal"]
+    assert st["documents"] == {"DOK-SKTM": True}
+    assert client.post("/dokumen", data={"document_id": "DOK-ASING"}).status_code == 400
 
 
 def test_api_evaluate(client):

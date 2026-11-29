@@ -41,10 +41,15 @@ class Scheme:
     description: str
     program: dict
     criteria: list[dict] = field(default_factory=list)
+    document_requirements: list[dict] = field(default_factory=list)
 
     @property
     def period(self) -> dict:
         return self.program["period"]
+
+    @property
+    def stages(self) -> list[dict]:
+        return sorted(self.program.get("stages", []), key=lambda s: s["order"])
 
 
 class KnowledgeBase:
@@ -58,6 +63,7 @@ class KnowledgeBase:
 
         catalog = _load(self.directory / "catalog.json")
         self.institutions = {i["id"]: i for i in catalog["institutions"]}
+        self.documents = {d["id"]: d for d in catalog.get("documents", [])}
 
         self.rules = _load(self.directory / "rules.json")
 
@@ -71,6 +77,10 @@ class KnowledgeBase:
                 scheme.criteria = [
                     c for c in program["criteria"]
                     if "schemes" not in c or sch["id"] in c["schemes"]
+                ]
+                scheme.document_requirements = [
+                    r for r in program.get("document_requirements", [])
+                    if "schemes" not in r or sch["id"] in r["schemes"]
                 ]
                 self.schemes[sch["id"]] = scheme
 
@@ -103,6 +113,8 @@ class KnowledgeBase:
             unique("OfficialSource", sid)
         for iid in self.institutions:
             unique("Institution", iid)
+        for did in self.documents:
+            unique("Document", did)
 
         for program in self.programs:
             pid = program["id"]
@@ -117,6 +129,12 @@ class KnowledgeBase:
             scheme_ids = {s["id"] for s in program["schemes"]}
             for s in program["schemes"]:
                 unique("ScholarshipScheme", s["id"])
+
+            stage_ids = set()
+            for st in program.get("stages", []):
+                unique("SelectionStage", st["id"])
+                stage_ids.add(st["id"])
+                check_sources(st["id"], st.get("source_ids", []))
 
             for crit in program["criteria"]:
                 cid = crit["id"]
@@ -134,6 +152,17 @@ class KnowledgeBase:
                 if crit["operator"] == "any_of" and not crit.get("parts"):
                     errors.append(f"{cid}: any_of tanpa bagian")
 
+
+            for req in program.get("document_requirements", []):
+                unique("DocumentRequirement", req["id"])
+                check_sources(req["id"], req.get("source_ids", []))
+                if req["document_id"] not in self.documents:
+                    errors.append(f"{req['id']}: dokumen tidak dikenal {req['document_id']}")
+                if req.get("stage_id") not in stage_ids:
+                    errors.append(f"{req['id']}: tahap tidak dikenal {req.get('stage_id')}")
+                for sch in req.get("schemes", []):
+                    if sch not in scheme_ids:
+                        errors.append(f"{req['id']}: skema tidak dikenal {sch}")
 
         for rule in self.rules["derivation_rules"]:
             for cond in rule["if"]:
@@ -176,10 +205,13 @@ class KnowledgeBase:
             ),
             "OfficialSource": len(self.sources),
             "Institution": len(self.institutions),
+            "SelectionStage": sum(len(p.get("stages", [])) for p in self.programs),
+            "Document": len(self.documents),
+            "DocumentRequirement": sum(len(p.get("document_requirements", [])) for p in self.programs),
             "ProfileAttribute": len(self.attributes),
             "ProductionRule": sum(
                 len(self.rules[k]) for k in
-                ("derivation_rules", "criterion_rules", "eligibility_rules")
+                ("derivation_rules", "criterion_rules", "eligibility_rules", "document_rules")
             ),
         }
         counts["total"] = sum(counts.values())

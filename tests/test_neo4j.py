@@ -94,7 +94,8 @@ def test_sync_all_mengirim_query_yang_benar():
     drv = FakeDriver()
     stats = neo4j_sync.sync_all(drv, KB, SEED, TODAY)
     queries = [q for q, _ in drv.log]
-    assert sum(q.startswith("CREATE CONSTRAINT") for q in queries) == 3
+    assert sum(q.startswith("CREATE CONSTRAINT") for q in queries) == 4
+    assert neo4j_sync.Q_DOKUMEN in queries and neo4j_sync.Q_MEMERLUKAN in queries
     assert neo4j_sync.Q_BEASISWA in queries and neo4j_sync.Q_SYARAT in queries
     created = [q for q in queries if "CREATE (m)-[r:" in q]
     assert any("[r:GAGAL]" in q for q in created) and any("[r:COCOK]" in q for q in created)
@@ -212,3 +213,35 @@ def test_neo4j_mati_halaman_tetap_jalan(tmp_path):
     assert r.status_code == 200
     assert "Knowledge graph sedang tidak dapat dihubungi" in html
     assert "Pemeriksaan kriteria" in html          # hasil mesin inferensi tetap tampil
+
+
+def test_dokumen_di_graph():
+    g = neo4j_sync.knowledge_graph(KB)
+    assert {"id": "DOK-SKTM", "nama": "Surat Keterangan Tidak Mampu (SKTM)",
+            "keterangan": "Dari kelurahan sesuai daerah asal pada KTP (softcopy)."} in g["dokumen"]
+    assert {"beasiswa": "SCH-BCAF-2026", "dokumen": "DOK-SKTM", "wajib": True,
+            "kapan": "Setelah lolos Seleksi Tahap 1", "tahap": 2} in g["memerlukan"]
+    st = {"name": "X", "profile": {"kampus": "ITS"}, "documents": {"DOK-SKTM": True, "DOK-HILANG": True}}
+    sg = neo4j_sync.student_graph(KB, "x", st, TODAY)
+    assert sg["rels"]["SUDAH_PUNYA"] == [{"to": "DOK-SKTM", "props": {}}]
+
+
+def test_centang_dokumen_dari_halaman_detail(tmp_path):
+    drv = FakeGraphDriver()
+    client = make_client(tmp_path, drv)
+    html = client.get("/beasiswa/SCH-BCAF-2026").get_data(as_text=True)
+    assert "Setelah lolos Seleksi Tahap 1" in html and "Surat Keterangan Tidak Mampu (SKTM)" in html
+    drv.log.clear()
+    r = client.post("/dokumen", data={"document_id": "DOK-LISTRIK", "punya": "1"},
+                    headers={"Referer": "/beasiswa/SCH-BCAF-2026"})
+    assert r.location.endswith("/beasiswa/SCH-BCAF-2026#dokumen")
+    assert any("[r:SUDAH_PUNYA]" in q for q, _ in drv.log)          # ikut disinkronkan ke Neo4j
+    html = client.get("/beasiswa/SCH-BCAF-2026").get_data(as_text=True)
+    assert "Perubahan hasil setelah pembaruan terakhir" in html and "Sudah ada" in html
+
+
+def test_syarat_napza_bca_finance_dan_sobat_bumi_satu_node():
+    g = neo4j_sync.knowledge_graph(KB)
+    napza = next(s for s in g["syarat"] if "K-BCAF-10" in s["kode"])
+    assert set(napza["kode"]) == {"K-BCAF-10", "K-SB-09"}
+    assert any(s["nama"] == "Tidak bekerja full-time / terikat dinas" for s in g["syarat"])

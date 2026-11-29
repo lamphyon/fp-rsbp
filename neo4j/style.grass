@@ -41,6 +41,15 @@ node.Syarat {
   caption: "{nama}";
 }
 
+node.Dokumen {
+  color: #C990C0;
+  border-color: #B261A5;
+  diameter: 50px;
+  caption: "{nama}";
+}
+
+relationship.SUDAH_PUNYA { color: #57C785; shaft-width: 2px; }
+relationship.MEMERLUKAN_DOKUMEN { color: #A5ABB6; shaft-width: 1px; }
 relationship.COCOK { color: #57C785; shaft-width: 3px; }
 relationship.LOLOS { color: #57C785; shaft-width: 2px; }
 relationship.TIDAK_COCOK { color: #F16667; shaft-width: 3px; }

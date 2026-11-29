@@ -32,7 +32,19 @@ MATCH (m:Mahasiswa {id: $mahasiswa})-[r:BELUM_DIISI]->(s:Syarat)<-[:MEMBUTUHKAN 
 RETURN m, r, s, b;
 
 
-// CQ7. Hasil setelah profil diperbarui: simpan profil di web app (sinkronisasi otomatis
+// CQ5. Dokumen apa yang wajib disiapkan pada setiap tahap seleksi?
+MATCH (b:Beasiswa {id: $beasiswa})-[r:MEMERLUKAN_DOKUMEN]->(d:Dokumen)
+RETURN b, r, d;
+
+
+// CQ6. Dokumen mana yang sudah ada dan mana yang masih perlu disiapkan?
+MATCH (m:Mahasiswa {id: $mahasiswa}), (b:Beasiswa {id: $beasiswa})-[r:MEMERLUKAN_DOKUMEN]->(d:Dokumen)
+RETURN d.nama AS dokumen, r.kapan AS kapan, r.wajib AS wajib,
+       CASE WHEN EXISTS { (m)-[:SUDAH_PUNYA]->(d) } THEN 'sudah ada' ELSE 'perlu disiapkan' END AS status
+ORDER BY r.tahap, wajib DESC;
+
+
+// CQ7. Hasil setelah profil diperbarui: simpan profil atau centang dokumen di web app (sinkronisasi otomatis
 // bila .env terisi) atau jalankan ulang sync, lalu jalankan CQ1 lagi.
 
 

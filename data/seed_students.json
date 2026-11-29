@@ -11,7 +11,12 @@
         "ipk": 3.3,
         "wni": true,
         "aktif_organisasi": true,
-        "menerima_beasiswa_lain": false
+        "menerima_beasiswa_lain": false,
+        "bebas_pidana_napza": true
+      },
+      "documents": {
+        "DOK-LISTRIK": true,
+        "DOK-SK-FAKULTAS": true
       }
     },
     "profil-lengkap": {
@@ -28,7 +33,18 @@
         "aktif_organisasi": true,
         "prestasi_non_akademis": "kabupaten_kota",
         "toefl": 520,
-        "menerima_beasiswa_lain": false
+        "menerima_beasiswa_lain": false,
+        "belum_menikah": true,
+        "bebas_pidana_napza": true,
+        "bekerja_full_time": false,
+        "bersedia_program_pengembangan": true
+      },
+      "documents": {
+        "DOK-SKTM": true,
+        "DOK-LISTRIK": true,
+        "DOK-SK-FAKULTAS": true,
+        "DOK-KARYA-TULIS": true,
+        "DOK-TOEFL": true
       }
     },
     "ipk-315": {
@@ -42,7 +58,13 @@
         "ips_terakhir": 3.2,
         "wni": true,
         "aktif_organisasi": true,
-        "menerima_beasiswa_lain": false
+        "menerima_beasiswa_lain": false,
+        "bebas_pidana_napza": true
+      },
+      "documents": {
+        "DOK-KARYA-TULIS": true,
+        "DOK-ORGANISASI": true,
+        "DOK-SKTM": true
       }
     },
     "semester-3-prestasi": {
@@ -60,7 +82,15 @@
         "prestasi_non_akademis": "provinsi",
         "menerima_beasiswa_lain": true,
         "beasiswa_lain_mulai": "2025-09",
-        "beasiswa_lain_selesai": "2026-02"
+        "beasiswa_lain_selesai": "2026-02",
+        "belum_menikah": true,
+        "bebas_pidana_napza": true,
+        "bekerja_full_time": false,
+        "bersedia_program_pengembangan": true
+      },
+      "documents": {
+        "DOK-ORGANISASI": true,
+        "DOK-PRESTASI-NONAKADEMIS": true
       }
     }
   }

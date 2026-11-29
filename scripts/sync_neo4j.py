@@ -46,7 +46,8 @@ def main(argv):
     finally:
         driver.close()
     print(f"Selesai: {stats['nodes']} node, {stats['relationships']} relasi "
-          f"({stats['beasiswa']} beasiswa, {stats['syarat']} syarat, {stats['mahasiswa']} mahasiswa).")
+          f"({stats['beasiswa']} beasiswa, {stats['syarat']} syarat, {stats['dokumen']} dokumen, "
+          f"{stats['mahasiswa']} mahasiswa).")
     return 0
 
 
