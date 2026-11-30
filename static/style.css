@@ -99,7 +99,9 @@ h3 { font-size: 15px; margin: 0 0 6px; }
   white-space: nowrap;
 }
 .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.b-PASS, .b-ELIGIBLE, .b-AVAILABLE, .b-COMPLETE { color: var(--pass); background: var(--pass-soft); }
+.b-DOCS_INCOMPLETE { color: var(--unknown); background: var(--unknown-soft); }
+.b-NOT_READY { color: var(--na); background: var(--na-soft); }
+.b-PASS, .b-ELIGIBLE, .b-AVAILABLE, .b-COMPLETE, .b-READY { color: var(--pass); background: var(--pass-soft); }
 .b-FAIL, .b-NOT_ELIGIBLE { color: var(--fail); background: var(--fail-soft); }
 .b-UNKNOWN, .b-UNDETERMINED, .b-MISSING, .b-INCOMPLETE { color: var(--unknown); background: var(--unknown-soft); }
 .b-NOT_APPLICABLE, .b-neutral { color: var(--na); background: var(--na-soft); }

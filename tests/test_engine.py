@@ -158,3 +158,23 @@ def test_dokumen_dikelompokkan_per_tahap_seleksi():
     assert [i["document_id"] for i in e["documents"]["groups"][0]["items"]] == [
         "DOK-PRESTASI-NONAKADEMIS", "DOK-VIDEO-BAKAT"]
     assert e["documents"]["groups"][1]["items"] == []          # tahap tanpa dokumen tetap tampil
+
+
+def test_kesiapan_mendaftar_menggabungkan_kelayakan_dan_dokumen():
+    """R-R*: kelayakan tetap dari kriteria; dokumen hanya menentukan kesiapan mendaftar."""
+    layak = dict(PROPOSAL_51, ips_terakhir=3.40)
+    e = ev("SCH-BCAF-2026", **layak)
+    assert e["eligibility"]["status"] == ELIGIBLE
+    assert e["documents"]["status"] == "INCOMPLETE"
+    assert e["readiness"]["status"] == "DOCS_INCOMPLETE"
+    assert e["readiness"]["rule_id"] == "R-R2"
+
+    semua = {r["document_id"]: True for r in KB.schemes["SCH-BCAF-2026"].document_requirements}
+    e2 = ev("SCH-BCAF-2026", **layak, documents=semua)
+    assert e2["eligibility"]["status"] == ELIGIBLE
+    assert e2["readiness"]["status"] == "READY"
+    assert e2["readiness"]["rule_id"] == "R-R1"
+
+    e3 = ev("SCH-BCAF-2026", **PROPOSAL_51, documents=semua)
+    assert e3["eligibility"]["status"] == UNDETERMINED
+    assert e3["readiness"]["status"] == "NOT_READY"

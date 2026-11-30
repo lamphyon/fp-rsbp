@@ -1,5 +1,5 @@
 {
-  "_comment": "Basis aturan produksi IF–THEN. Aturan derivasi dijalankan dengan forward chaining sampai tidak ada fakta baru. Aturan kriteria dan kesimpulan dievaluasi menurut prioritas (angka kecil lebih dulu); aturan pertama yang kondisinya terpenuhi menang (conflict resolution by priority).",
+  "_comment": "Basis aturan produksi IF-THEN. Aturan derivasi dijalankan dengan forward chaining sampai tidak ada fakta baru. Aturan kriteria dan kesimpulan dievaluasi menurut prioritas (angka kecil lebih dulu); aturan pertama yang kondisinya terpenuhi menang (conflict resolution by priority).",
 
   "derivation_rules": [
     {
@@ -41,6 +41,7 @@
     }
   ],
 
+  "_comment_criterion_rules": "Dokumentasi saja: logika R-C* ada di engine.evaluate_criterion; teks di bawah tidak dibaca mesin.",
   "criterion_rules": [
     {"id": "R-C1", "priority": 1, "if": "syarat keberlakuan kriteria (applies_when) diketahui tidak terpenuhi", "then": "NOT_APPLICABLE", "explanation": "Kriteria tidak berlaku untuk profil ini."},
     {"id": "R-C2", "priority": 2, "if": "data untuk syarat keberlakuan atau untuk kriteria belum diisi", "then": "UNKNOWN", "explanation": "Data belum tersedia sehingga kriteria belum dapat diperiksa."},
@@ -58,9 +59,19 @@
      "explanation": "Seluruh kriteria wajib yang berlaku terpenuhi, sehingga profil memenuhi kriteria yang diperiksa."}
   ],
 
+  "_comment_document_rules": "Dokumentasi saja: logika R-DOC* ada di engine.evaluate_documents; teks di bawah tidak dibaca mesin.",
   "document_rules": [
     {"id": "R-DOC1", "if": "dokumen dibutuhkan beasiswa B pada tahap T dan mahasiswa mencentangnya sebagai sudah dimiliki", "then": "AVAILABLE"},
     {"id": "R-DOC2", "if": "dokumen dibutuhkan beasiswa B pada tahap T dan mahasiswa belum mencentangnya", "then": "MISSING"},
     {"id": "R-DOC3", "if": "seluruh dokumen wajib pada setiap tahap beasiswa B berstatus AVAILABLE", "then": "dokumen COMPLETE, selain itu INCOMPLETE (tidak memengaruhi kelayakan)"}
+  ],
+
+  "readiness_rules": [
+    {"id": "R-R1", "priority": 1, "if": {"eligibility": "ELIGIBLE", "documents": "COMPLETE"}, "then": "READY",
+     "explanation": "Kriteria terpenuhi dan seluruh dokumen wajib sudah ada, sehingga siap mendaftar."},
+    {"id": "R-R2", "priority": 2, "if": {"eligibility": "ELIGIBLE", "documents": "INCOMPLETE"}, "then": "DOCS_INCOMPLETE",
+     "explanation": "Kriteria terpenuhi, tetapi masih ada dokumen wajib yang perlu disiapkan sebelum/selama seleksi."},
+    {"id": "R-R3", "priority": 3, "if": {}, "then": "NOT_READY",
+     "explanation": "Kelayakan belum terpenuhi atau belum dapat dipastikan; lihat kesimpulan kelayakan."}
   ]
 }

@@ -1,6 +1,6 @@
 """Menjawab 8 competency questions proposal untuk satu profil mahasiswa.
 
-    python scripts/competency_queries.py                    # profil 'contoh-proposal'
+    python scripts/competency_queries.py      
     python scripts/competency_queries.py ipk-315 SCH-SB-2025
 """
 import json

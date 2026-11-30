@@ -1,11 +1,23 @@
-// Pertanyaan untuk dijalankan di Neo4j Browser setelah `python scripts/sync_neo4j.py`.
-// Jalankan dulu dua baris :param untuk memilih mahasiswa dan beasiswa.
-// Status selalu ada di relasi (LOLOS/GAGAL/...), bukan di node, karena hasilnya
-// bergantung pada mahasiswa. Semua relasi dari Mahasiswa adalah hasil mesin inferensi Python.
-
+// Status selalu ada di relasi (LOLOS/GAGAL/...), bukan di node, karena hasilnya bergantung pada mahasiswa. 
 :param mahasiswa => 'contoh-proposal';
 :param beasiswa => 'SCH-BCAF-2026';
 
+// Syarat apa yang paling sering menggugurkan mahasiswa?
+MATCH (mahasiswa:Mahasiswa)-[:GAGAL]->(syarat:Syarat)
+RETURN syarat.nama             AS `Syarat`,
+       count(mahasiswa)        AS `Jumlah mahasiswa yang gagal`,
+       collect(mahasiswa.nama) AS `Mahasiswa`
+ORDER BY `Jumlah mahasiswa yang gagal` DESC;
+
+
+// Beasiswa dengan syarat paling mirip?
+MATCH (a:Beasiswa)-[:MEMBUTUHKAN]->(syarat:Syarat)<-[:MEMBUTUHKAN]-(b:Beasiswa)
+WHERE a.id < b.id
+RETURN a.nama              AS `Beasiswa`,
+       b.nama              AS `Mirip dengan`,
+       count(syarat)       AS `Jumlah syarat yang sama`,
+       collect(syarat.nama) AS `Syarat yang sama`
+ORDER BY `Jumlah syarat yang sama` DESC;
 
 // CQ1. Beasiswa apa yang cocok untukku?
 MATCH (m:Mahasiswa {id: $mahasiswa})-[r:COCOK|BELUM_PASTI|TIDAK_COCOK]->(b:Beasiswa)

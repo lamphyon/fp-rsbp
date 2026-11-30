@@ -84,14 +84,14 @@ class KnowledgeBase:
                 ]
                 self.schemes[sch["id"]] = scheme
 
-    # ------------------------------------------------------------------ lookups
+    # lookups (skema ini punya program beasiswa yg mana?)
     def program_of(self, scheme_id: str) -> dict:
         return self.schemes[scheme_id].program
-
+    # ngelist semua kriteria dari semua program beasiswa
     def all_criteria(self) -> list[tuple[dict, dict]]:
         return [(p, c) for p in self.programs for c in p["criteria"]]
 
-    # --------------------------------------------------------------- validation
+    # validation (error checker)
     def validate(self) -> list[str]:
         """Pemeriksaan konsistensi (mirip batasan SHACL) atas seluruh fakta."""
         errors: list[str] = []
@@ -211,7 +211,8 @@ class KnowledgeBase:
             "ProfileAttribute": len(self.attributes),
             "ProductionRule": sum(
                 len(self.rules[k]) for k in
-                ("derivation_rules", "criterion_rules", "eligibility_rules", "document_rules")
+                ("derivation_rules", "criterion_rules", "eligibility_rules", "document_rules",
+                 "readiness_rules")
             ),
         }
         counts["total"] = sum(counts.values())

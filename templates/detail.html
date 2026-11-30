@@ -16,6 +16,13 @@
   <div class="small" style="flex:1; min-width:240px">
     {{ ev.eligibility.explanation }}
     <div class="rule">Aturan yang dijalankan: <code>{{ ev.eligibility.rule_id }}</code></div>
+    {% if ev.eligibility.status == 'ELIGIBLE' %}
+    <div style="margin-top:8px">Kesiapan mendaftar: {{ m.badge(ev.readiness.status) }}
+      {{ ev.readiness.explanation }}
+      {% if ev.readiness.status == 'DOCS_INCOMPLETE' %}<a href="#dokumen">Lihat dokumen →</a>{% endif %}
+      <div class="rule">Aturan yang dijalankan: <code>{{ ev.readiness.rule_id }}</code></div>
+    </div>
+    {% endif %}
   </div>
 </div>
 

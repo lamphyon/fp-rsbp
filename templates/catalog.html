@@ -60,7 +60,10 @@
         <h3><a href="{{ url_for('detail', scheme_id=e.scheme_id) }}">{{ e.scheme_name }}</a></h3>
         <div class="provider">{{ e.provider }} · {{ e.period.name }} · pendaftaran {{ e.period.registration_status|lower }}</div>
       </div>
-      {{ m.badge(e.eligibility.status) }}
+      <div style="text-align:right">
+        {{ m.badge(e.eligibility.status) }}
+        {% if e.eligibility.status == 'ELIGIBLE' %}<div style="margin-top:4px">{{ m.badge(e.readiness.status) }}</div>{% endif %}
+      </div>
     </div>
     <div class="meter" aria-hidden="true">
       <span class="m-pass" style="width: {{ 100 * npass / total }}%"></span>

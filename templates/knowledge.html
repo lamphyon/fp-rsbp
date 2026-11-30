@@ -46,6 +46,8 @@
     <ul class="small trace">{% for r in kb.rules.eligibility_rules %}<li><code>{{ r.id }}</code> {{ r.explanation }} → {{ m.badge(r.then) }}</li>{% endfor %}</ul>
     <h3 style="margin-top:12px">Checklist dokumen</h3>
     <ul class="small trace">{% for r in kb.rules.document_rules %}<li><code>{{ r.id }}</code> IF {{ r['if'] }} THEN <b>{{ r.then }}</b></li>{% endfor %}</ul>
+    <h3 style="margin-top:12px">Kesiapan mendaftar (prioritas)</h3>
+    <ul class="small trace">{% for r in kb.rules.readiness_rules %}<li><code>{{ r.id }}</code> {{ r.explanation }} → {{ m.badge(r.then) }}</li>{% endfor %}</ul>
   </div>
 </div>
 

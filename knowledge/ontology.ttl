@@ -4,9 +4,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
-# Ontologi ringan domain beasiswa mahasiswa.
-# Mendefinisikan kelas, hierarki, object property, dan data property yang
-# dipakai oleh basis pengetahuan JSON (knowledge/). Dapat dibuka langsung di Protégé.
+# kalo mau buka di protege
 
 <http://example.org/beasiswa> a owl:Ontology ;
     rdfs:label "Ontologi Beasiswa Mahasiswa ITS"@id ;

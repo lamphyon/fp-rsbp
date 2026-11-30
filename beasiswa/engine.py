@@ -22,6 +22,7 @@ PASS, FAIL, UNKNOWN, NA = "PASS", "FAIL", "UNKNOWN", "NOT_APPLICABLE"
 ELIGIBLE, NOT_ELIGIBLE, UNDETERMINED = "ELIGIBLE", "NOT_ELIGIBLE", "UNDETERMINED"
 AVAILABLE, MISSING = "AVAILABLE", "MISSING"
 COMPLETE, INCOMPLETE = "COMPLETE", "INCOMPLETE"
+READY, DOCS_INCOMPLETE, NOT_READY = "READY", "DOCS_INCOMPLETE", "NOT_READY"
 
 STATUS_LABEL = {
     PASS: "Terpenuhi",
@@ -35,6 +36,9 @@ STATUS_LABEL = {
     MISSING: "Perlu disiapkan",
     COMPLETE: "Lengkap",
     INCOMPLETE: "Belum lengkap",
+    READY: "Siap mendaftar",
+    DOCS_INCOMPLETE: "Layak, dokumen belum lengkap",
+    NOT_READY: "Belum dapat mendaftar",
 }
 
 MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
@@ -43,7 +47,7 @@ MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
 OP_SYMBOL = {"gte": "≥", "lte": "≤", "eq": "=", "in": "∈", "in_known_list": "∈"}
 
 
-# ---------------------------------------------------------------- formatting
+# formatting untuk f
 def fmt_month(ym: str) -> str:
     if ym == "9999-12":
         return "sekarang"
@@ -138,7 +142,7 @@ def normalize_profile(raw: dict, kb: KnowledgeBase) -> dict:
     return facts
 
 
-# ------------------------------------------------------------- 2. derivasi
+# derivasi
 def _cond_holds(cond: dict, facts: dict) -> bool:
     v = facts.get(cond["field"])
     op = cond["operator"]
@@ -169,7 +173,7 @@ def derive(facts: dict, kb: KnowledgeBase) -> tuple[dict, list[dict]]:
     trace: list[dict] = []
     fired: set[str] = set()
     changed = True
-    while changed:
+    while changed: # loop sampai tidak ada fakta baru
         changed = False
         for rule in kb.rules["derivation_rules"]:
             if rule["id"] in fired:
@@ -201,7 +205,7 @@ def derive(facts: dict, kb: KnowledgeBase) -> tuple[dict, list[dict]]:
     return facts, trace
 
 
-# ------------------------------------------------------ 3. evaluasi kriteria
+# evaluasi kriteria karena kriteria bisa gabungan (any_of) dan ada syarat keberlakuan (applies_when)
 def _missing_inputs(kb: KnowledgeBase, field: str, facts: dict) -> list[str]:
     attr = kb.attributes.get(field, {})
     if attr.get("derived"):
@@ -244,7 +248,7 @@ def eval_condition(cond: dict, facts: dict, kb: KnowledgeBase) -> dict:
     elif op == "between":
         lo, hi = t
         ok = lo <= v <= hi
-        rng = f"{lo}" if lo == hi else f"{lo}–{hi}"
+        rng = f"{lo}" if lo == hi else f"{lo}-{hi}"
         msg = (f"{label} {fv} berada dalam rentang {rng}." if ok
                else f"{label} {fv} berada di luar rentang {rng}.")
     elif op == "eq":
@@ -438,6 +442,19 @@ def evaluate_documents(scheme: Scheme, documents: dict, kb: KnowledgeBase) -> di
             "fired": "R-DOC3", "required_count": len(mandatory), "missing_count": len(missing)}
 
 
+#  kesiapan daftar
+def conclude_readiness(eligibility: str, documents: str, kb: KnowledgeBase) -> dict:
+    """Gabungkan kesimpulan kelayakan dan status dokumen (R-R*), aturan pertama yang cocok menang.
+
+    Kelayakan tetap murni dari kriteria; kesiapan menjawab "apakah sudah bisa mendaftar".
+    """
+    actual = {"eligibility": eligibility, "documents": documents}
+    for rule in sorted(kb.rules["readiness_rules"], key=lambda r: r["priority"]):
+        if all(actual[k] == v for k, v in rule["if"].items()):
+            return {"status": rule["then"], "rule_id": rule["id"], "explanation": rule["explanation"]}
+    raise RuntimeError("tidak ada aturan kesiapan yang cocok")
+
+
 def documents_of(profile: dict) -> dict:
     return profile.get("documents") or {}
 
@@ -461,6 +478,7 @@ def evaluate_scheme(scheme: Scheme, profile: dict, kb: KnowledgeBase,
     results = [evaluate_criterion(c, facts, kb) for c in scheme.criteria]
     conclusion = conclude(results, kb)
     docs = evaluate_documents(scheme, documents_of(profile), kb)
+    readiness = conclude_readiness(conclusion["status"], docs["status"], kb)
 
     missing: list[str] = []
     for r in results:
@@ -487,6 +505,7 @@ def evaluate_scheme(scheme: Scheme, profile: dict, kb: KnowledgeBase,
         "period": {**scheme.period,
                    "registration_status": registration_status(scheme.period, today)},
         "eligibility": conclusion,
+        "readiness": readiness,
         "criteria": results,
         "passed": by(PASS),
         "failed": [r for r in by(FAIL) if r["mandatory"]],
