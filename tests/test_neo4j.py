@@ -30,16 +30,17 @@ def test_hanya_tiga_label_dan_syarat_dalam_kalimat_biasa():
 def test_syarat_identik_digabung_menjadi_satu_node():
     g = neo4j_sync.knowledge_graph(KB)
     aktif = next(s for s in g["syarat"] if s["nama"] == "Mahasiswa aktif (tidak cuti)")
-    assert set(aktif["kode"]) == {"K-BCAF-02", "K-SB-03", "K-BB-04"}
+    assert {"K-BCAF-02", "K-SB-03", "K-BB-04", "K-BI-04", "K-PTS-06"} <= set(aktif["kode"])
     pemakai = {r["beasiswa"] for r in g["membutuhkan"] if r["syarat"] == aktif["id"]}
-    assert pemakai == set(KB.schemes)                            # dibutuhkan kelima beasiswa
+    assert {"SCH-BCAF-2026", "SCH-SB-2025", "SCH-BB-FIN", "SCH-BB-AKD", "SCH-BB-NON",
+            "SCH-BI-2026", "SCH-PTS-2026"} <= pemakai
     # syarat dengan nilai berbeda tetap terpisah
-    assert {"Semester 4–6", "Semester 2–6", "Semester 3"} <= {s["nama"] for s in g["syarat"]}
+    assert {"Semester 4–6", "Semester 2–6", "Semester 3", "Semester 3–6", "Semester 1–8"} <= {s["nama"] for s in g["syarat"]}
 
 
 def test_relasi_mahasiswa_membawa_status_dan_alasan():
     sg = neo4j_sync.student_graph(KB, "contoh-proposal", SEED["contoh-proposal"], TODAY)
-    assert sg["mahasiswa"]["nama"].startswith("Contoh Proposal")
+    assert sg["mahasiswa"]["nama"].startswith("Contoh: Sem. 4")
     assert "SCH-BCAF-2026" in rels_of(sg, "BELUM_PASTI")
     lolos = rels_of(sg, "LOLOS")
     assert "IPK" in lolos["syarat-ipk-minimal-3-30-ptn"]["karena"]
@@ -121,7 +122,7 @@ def test_aplikasi_tanpa_neo4j_tetap_jalan(tmp_path):
     app = create_app({"TESTING": True, "STUDENTS_FILE": tmp_path / "s.json", "TODAY": "2026-11-27"})
     assert app.config["NEO4J"] is None
     body = app.test_client().get("/pengetahuan").get_data(as_text=True)
-    assert "Neo4j belum dikonfigurasi" in body
+    assert "Mode mesin lokal aktif" in body
 
 
 @pytest.mark.skipif(not os.environ.get("NEO4J_TEST_URI"),
@@ -243,5 +244,42 @@ def test_centang_dokumen_dari_halaman_detail(tmp_path):
 def test_syarat_napza_bca_finance_dan_sobat_bumi_satu_node():
     g = neo4j_sync.knowledge_graph(KB)
     napza = next(s for s in g["syarat"] if "K-BCAF-10" in s["kode"])
-    assert set(napza["kode"]) == {"K-BCAF-10", "K-SB-09"}
+    assert {"K-BCAF-10", "K-SB-09"} <= set(napza["kode"])
     assert any(s["nama"] == "Tidak bekerja full-time / terikat dinas" for s in g["syarat"])
+
+
+def test_properti_sifat_kesiapan_dan_sinkronisasi_komitmen():
+    g = neo4j_sync.knowledge_graph(KB)
+    by_kode = {cid: s for s in g["syarat"] for cid in s["kode"]}
+    assert by_kode["K-BCAF-04"]["sifat"] == "tetap"
+    assert by_kode["K-SB-10"]["sifat"] == "persiapan"
+    assert by_kode["K-BB-10"]["sifat"] == "komitmen"
+    assert all("sifat" in r for r in g["membutuhkan"])
+    assert "sifat: 'tetap'" in gq.Q_DATA_BERPENGARUH
+
+    # Komitmen ditolak -> TIDAK_COCOK; komitmen disetujui -> COCOK dengan properti kesiapan
+    st_no = {**SEED["semester-3-prestasi"], "commitments": {"bersedia_program_pengembangan": False}}
+    sg_no = neo4j_sync.student_graph(KB, "s3", st_no, TODAY)
+    assert "SCH-BB-FIN" in rels_of(sg_no, "TIDAK_COCOK")
+
+    st_yes = {**SEED["semester-3-prestasi"], "commitments": {"bersedia_program_pengembangan": True}}
+    sg_yes = neo4j_sync.student_graph(KB, "s3", st_yes, TODAY)
+    cocok = rels_of(sg_yes, "COCOK")
+    assert "SCH-BB-FIN" in cocok
+    assert cocok["SCH-BB-FIN"]["kesiapan"] in ("READY", "NEEDS_PREPARATION")
+
+
+def test_q_alternatif_membedakan_sifat_gagal_dan_belum_diisi():
+    assert "type(k) = 'GAGAL' AND s.sifat IN ['tetap', 'komitmen']" in gq.Q_ALTERNATIF
+    assert "type(k) = 'BELUM_DIISI' AND s.sifat = 'tetap'" in gq.Q_ALTERNATIF
+
+
+def test_build_graph_memproses_seluruh_29_skema():
+    g = neo4j_sync.build_graph(KB, SEED, TODAY)
+    beasiswa_ids = {b["id"] for b in g["static"]["beasiswa"]}
+    assert len(beasiswa_ids) == 29
+    assert beasiswa_ids == set(KB.schemes)
+    by_kode = {cid: s for s in g["static"]["syarat"] for cid in s["kode"]}
+    assert by_kode["K-BB-08"]["sifat"] == "tetap"
+    assert by_kode["K-RK-07"]["sifat"] == "tetap"
+    assert by_kode["K-BB-08"]["id"] == by_kode["K-RK-07"]["id"]
