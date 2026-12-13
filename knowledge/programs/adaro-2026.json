@@ -1,0 +1,149 @@
+{
+  "id": "PRG-ADARO",
+  "name": "Beasiswa PT Adaro Indonesia (YABN-YPKAAR) 2026",
+  "provider": "PT Adaro Indonesia, YABN, dan YPKAAR",
+  "description": "Beasiswa kolaborasi bagi mahasiswa berprestasi bidang teknik, MIPA, pertanian, perikanan, kehutanan, dan kedokteran.",
+  "benefit": "Dana pendidikan hingga Rp875.000/bulan selama satu tahun program (siklus berjalan).",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-ADARO-01",
+    "SRC-ADARO-02"
+  ],
+  "period": {
+    "id": "PER-ADARO-2026",
+    "name": "Tahun 2026-2027",
+    "registration_start": "2026-05-01",
+    "registration_end": "2026-06-30",
+    "source_ids": [
+      "SRC-ADARO-01",
+      "SRC-ADARO-02"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-ADARO-1",
+      "order": 1,
+      "name": "Pengajuan berkas melalui kemahasiswaan kampus",
+      "description": "Jendela USU 1 Mei-30 Juni 2026; batas kolektif IPB 27 April 2026, dapat berbeda per kampus.",
+      "source_ids": [
+        "SRC-ADARO-01",
+        "SRC-ADARO-02"
+      ],
+      "start": "2026-05-01",
+      "end": "2026-06-30"
+    },
+    {
+      "id": "STG-ADARO-2",
+      "order": 2,
+      "name": "Keputusan pemberian beasiswa",
+      "description": "Surat keputusan disampaikan melalui perguruan tinggi.",
+      "source_ids": [
+        "SRC-ADARO-01"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-ADARO-2026",
+      "name": "Beasiswa Adaro 2026",
+      "description": "Mahasiswa S1/D4 bidang teknik/MIPA/pertanian/perikanan/kehutanan/kedokteran."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-ADARO-01",
+      "label": "Warga Negara Indonesia",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ADARO-01"
+      ],
+      "field": "wni",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-ADARO-02",
+      "label": "Program S1 atau D4",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ADARO-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-ADARO-03",
+      "label": "Minimal semester III dan maksimal semester VIII (D4/S1)",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ADARO-01"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        3,
+        8
+      ]
+    },
+    {
+      "id": "K-ADARO-04",
+      "label": "IPK terakhir minimal 3,00 untuk D4/S1",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ADARO-01"
+      ],
+      "field": "ipk",
+      "operator": "gte",
+      "value": 3.0
+    },
+    {
+      "id": "K-ADARO-05",
+      "label": "Bidang studi teknik/MIPA/pertanian/perikanan/kehutanan/kedokteran (didekati dengan rumpun STEM)",
+      "type": "InstitutionCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ADARO-01"
+      ],
+      "field": "rumpun_ilmu",
+      "operator": "eq",
+      "value": "STEM",
+      "note": "Pemetaan memakai rumpun_ilmu=STEM; prodi pertanian/perikanan/kehutanan di luar katalog prodi umum perlu verifikasi manual."
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-ADARO-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-ADARO-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ADARO-02"
+      ]
+    },
+    {
+      "id": "REQ-ADARO-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-ADARO-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ADARO-02"
+      ]
+    },
+    {
+      "id": "REQ-ADARO-SKTM",
+      "document_id": "DOK-SKTM",
+      "stage_id": "STG-ADARO-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-ADARO-02"
+      ]
+    }
+  ]
+}

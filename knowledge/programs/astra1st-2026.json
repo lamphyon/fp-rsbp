@@ -1,0 +1,178 @@
+{
+  "id": "PRG-ASTRA",
+  "name": "Astra1st 2026 (Beasiswa Astra)",
+  "provider": "PT Astra International Tbk dan Yayasan Dharma Bhakti Astra",
+  "description": "Program beasiswa dan pengembangan 5 bulan bagi mahasiswa S1 semester 4 dan 6 dengan proyek perbaikan nyata di Grup Astra. Menggantikan Beasiswa Sea pada daftar target karena pengumuman resmi Sea Scholarship Indonesia terakhir yang terdokumentasi adalah 2022 dan tidak ditemukan pengumuman resmi 2026 saat pengecekan.",
+  "benefit": "Dana beasiswa dan proyek, mentoring, pelatihan, dan kesempatan menjadi Astra Ambassador.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-ASTRA-01",
+    "SRC-ASTRA-02"
+  ],
+  "period": {
+    "id": "PER-ASTRA-2026",
+    "name": "Astra1st 2026 (deadline 8 Mei 2026)",
+    "registration_start": "2026-01-01",
+    "registration_end": "2026-05-08",
+    "source_ids": [
+      "SRC-ASTRA-01",
+      "SRC-ASTRA-02"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-ASTRA-1",
+      "order": 1,
+      "name": "Pendaftaran daring Astra1st 2026",
+      "description": "Batas pendaftaran 8 Mei 2026.",
+      "source_ids": [
+        "SRC-ASTRA-02"
+      ]
+    },
+    {
+      "id": "STG-ASTRA-2",
+      "order": 2,
+      "name": "Seleksi dan pelaksanaan program Juni-November 2026",
+      "description": "",
+      "source_ids": [
+        "SRC-ASTRA-01",
+        "SRC-ASTRA-02"
+      ],
+      "start": "2026-06-01",
+      "end": "2026-11-30"
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-ASTRA1ST-2026",
+      "name": "Astra1st 2026",
+      "description": "Mahasiswa S1 semester 4 atau 6 untuk program 5 bulan Juni-November 2026."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-ASTRA-01",
+      "label": "Program S1",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ASTRA-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1"
+      ]
+    },
+    {
+      "id": "K-ASTRA-02",
+      "label": "Sedang menempuh semester 4 atau 6 (dimodelkan 4-6)",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ASTRA-01",
+        "SRC-ASTRA-02"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        4,
+        6
+      ],
+      "note": "Syarat resmi menyebut semester 4 atau 6; rentang 4-6 dipakai karena tidak ada operator 'in' untuk semester di antara dua nilai itu tanpa memecah skema."
+    },
+    {
+      "id": "K-ASTRA-03",
+      "label": "IPK minimal 3,00 (pedoman menyebut di atas 3,00)",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ASTRA-01"
+      ],
+      "field": "ipk",
+      "operator": "gte",
+      "value": 3.0
+    },
+    {
+      "id": "K-ASTRA-04",
+      "label": "Memiliki prestasi non-akademis atau pengalaman organisasi/kepanitiaan/magang",
+      "type": "AchievementCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ASTRA-01"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-ASTRA-04a",
+          "label": "Memiliki prestasi non-akademis",
+          "field": "prestasi_non_akademis",
+          "operator": "level_gte",
+          "value": "kampus"
+        },
+        {
+          "id": "K-ASTRA-04b",
+          "label": "Aktif berorganisasi/kepanitiaan",
+          "field": "aktif_organisasi",
+          "operator": "is_true"
+        }
+      ]
+    },
+    {
+      "id": "K-ASTRA-05",
+      "label": "Tidak sedang menerima beasiswa atau program pengembangan diri perusahaan lain",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ASTRA-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-06",
+        "end": "2026-11"
+      }
+    },
+    {
+      "id": "K-ASTRA-06",
+      "label": "Bersedia mengikuti seluruh rangkaian Astra1st dan menjadi Astra Ambassador",
+      "type": "CommitmentCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ASTRA-01"
+      ],
+      "field": "bersedia_program_pengembangan",
+      "operator": "is_true",
+      "gate": "commitment"
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-ASTRA-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-ASTRA-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ASTRA-01"
+      ]
+    },
+    {
+      "id": "REQ-ASTRA-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-ASTRA-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ASTRA-01"
+      ]
+    },
+    {
+      "id": "REQ-ASTRA-ORG",
+      "document_id": "DOK-ORGANISASI",
+      "stage_id": "STG-ASTRA-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-ASTRA-01"
+      ]
+    }
+  ]
+}

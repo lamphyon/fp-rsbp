@@ -1,0 +1,122 @@
+{
+  "id": "PRG-GRAB",
+  "name": "GrabScholar 2026 (Jenjang S1)",
+  "provider": "Grab Indonesia (pelaksana BenihBaik.com)",
+  "description": "Beasiswa S1 bagi keluarga Mitra Grab dan masyarakat umum pada jurusan STEM, Bisnis, dan Sustainability.",
+  "benefit": "Biaya UKT selama 8 semester, biaya hidup bulanan selama 4 tahun, dan laptop penunjang (sesuai syarat dan ketentuan program).",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-GRAB-01"
+  ],
+  "period": {
+    "id": "PER-GRAB-2026",
+    "name": "Registrasi 2026",
+    "registration_start": "2026-06-17",
+    "registration_end": "2026-07-31",
+    "source_ids": [
+      "SRC-GRAB-01"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-GRAB-1",
+      "order": 1,
+      "name": "Registrasi daring",
+      "description": "",
+      "source_ids": [
+        "SRC-GRAB-01"
+      ],
+      "start": "2026-06-17",
+      "end": "2026-07-31"
+    },
+    {
+      "id": "STG-GRAB-2",
+      "order": 2,
+      "name": "Seleksi administrasi dan online test",
+      "description": "Pengumuman penerima S1 mengikuti alur BenihBaik.",
+      "source_ids": [
+        "SRC-GRAB-01"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-GRAB-2026",
+      "name": "GrabScholar Jenjang S1 2026",
+      "description": "Mahasiswa S1 STEM, Bisnis, dan Sustainability tahun ajaran 2026/2027."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-GRAB-01",
+      "label": "Program S1",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-GRAB-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1"
+      ]
+    },
+    {
+      "id": "K-GRAB-02",
+      "label": "Rata-rata rapor SMA/SMK minimal 90",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-GRAB-01"
+      ],
+      "field": "nilai_rapor_sma",
+      "operator": "gte",
+      "value": 90
+    },
+    {
+      "id": "K-GRAB-03",
+      "label": "Tidak boleh terikat atau menerima beasiswa lainnya",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-GRAB-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-06",
+        "end": "2026-07"
+      },
+      "note": "Pembidangan STEM/Bisnis/Sustainability tidak dimodelkan sebagai kriteria karena rumpun katalog (STEM dan Non-STEM) sama-sama tercakup."
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-GRAB-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-GRAB-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-GRAB-01"
+      ]
+    },
+    {
+      "id": "REQ-GRAB-RAPOR",
+      "document_id": "DOK-RAPOR-IJAZAH",
+      "stage_id": "STG-GRAB-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-GRAB-01"
+      ]
+    },
+    {
+      "id": "REQ-GRAB-SKFAK",
+      "document_id": "DOK-SK-FAKULTAS",
+      "stage_id": "STG-GRAB-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-GRAB-01"
+      ]
+    }
+  ]
+}

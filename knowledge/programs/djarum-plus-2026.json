@@ -1,0 +1,211 @@
+{
+  "id": "PRG-DJARUM",
+  "name": "Djarum Beasiswa Plus",
+  "provider": "Djarum Foundation",
+  "description": "Beasiswa prestasi S1/D4 semester IV di perguruan tinggi mitra dengan pembinaan soft skills selama satu tahun.",
+  "benefit": "Dana beasiswa satu tahun plus pelatihan Nation Building, Character Building, Leadership Development, Competition Challenges, dan International Exposure.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-DJARUM-01",
+    "SRC-DJARUM-02"
+  ],
+  "period": {
+    "id": "PER-DJARUM-2026",
+    "name": "Pendaftaran 2026",
+    "registration_start": "2026-04-08",
+    "registration_end": "2026-06-10",
+    "source_ids": [
+      "SRC-DJARUM-01",
+      "SRC-DJARUM-02"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-DJARUM-1",
+      "order": 1,
+      "name": "Pendaftaran daring dan seleksi berkas",
+      "description": "Seleksi berkas 11-29 Juni 2026.",
+      "source_ids": [
+        "SRC-DJARUM-01",
+        "SRC-DJARUM-02"
+      ],
+      "start": "2026-04-08",
+      "end": "2026-06-29"
+    },
+    {
+      "id": "STG-DJARUM-2",
+      "order": 2,
+      "name": "Tes online, tes offline, dan wawancara",
+      "description": "Tes online 1-14 Juli; tes offline dan wawancara 20 Juli-26 September 2026.",
+      "source_ids": [
+        "SRC-DJARUM-02"
+      ],
+      "start": "2026-07-01",
+      "end": "2026-09-26"
+    },
+    {
+      "id": "STG-DJARUM-3",
+      "order": 3,
+      "name": "Pengumuman penerima",
+      "description": "",
+      "source_ids": [
+        "SRC-DJARUM-02"
+      ],
+      "start": "2026-10-12",
+      "end": "2026-10-12"
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-DJARUM-2026",
+      "name": "Djarum Beasiswa Plus 2026",
+      "description": "Mahasiswa S1/D4 semester IV di kampus mitra."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-DJARUM-01",
+      "label": "Warga Negara Indonesia",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-DJARUM-01"
+      ],
+      "field": "wni",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-DJARUM-02",
+      "label": "Program S1 atau D4",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-DJARUM-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-DJARUM-03",
+      "label": "Sedang menempuh semester IV",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-DJARUM-01"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "K-DJARUM-04",
+      "label": "IPK minimal 3,00 pada semester III",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-DJARUM-01"
+      ],
+      "field": "ipk",
+      "operator": "gte",
+      "value": 3.0
+    },
+    {
+      "id": "K-DJARUM-05",
+      "label": "Kuliah di perguruan tinggi mitra Djarum Beasiswa Plus",
+      "type": "InstitutionCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-DJARUM-01"
+      ],
+      "field": "kampus",
+      "operator": "in_known_list",
+      "value": [
+        "ITS",
+        "UI",
+        "ITB",
+        "UGM",
+        "UNAIR",
+        "IPB",
+        "UNDIP",
+        "UNPAD",
+        "UB",
+        "UNHAS",
+        "BINUS",
+        "UC",
+        "TELKOM"
+      ],
+      "note": "Daftar mitra tidak lengkap (open-world): kampus di luar katalog menghasilkan BELUM DIKETAHUI, bukan otomatis gagal."
+    },
+    {
+      "id": "K-DJARUM-06",
+      "label": "Aktif mengikuti kegiatan organisasi di dalam atau luar kampus",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-DJARUM-01"
+      ],
+      "field": "aktif_organisasi",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-DJARUM-07",
+      "label": "Tidak sedang menerima beasiswa dari pihak lain",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-DJARUM-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-04",
+        "end": "2026-06"
+      }
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-DJARUM-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-DJARUM-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-DJARUM-02"
+      ]
+    },
+    {
+      "id": "REQ-DJARUM-SKFAK",
+      "document_id": "DOK-SK-FAKULTAS",
+      "stage_id": "STG-DJARUM-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-DJARUM-02"
+      ]
+    },
+    {
+      "id": "REQ-DJARUM-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-DJARUM-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-DJARUM-02"
+      ]
+    },
+    {
+      "id": "REQ-DJARUM-ORG",
+      "document_id": "DOK-ORGANISASI",
+      "stage_id": "STG-DJARUM-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-DJARUM-02"
+      ]
+    }
+  ]
+}

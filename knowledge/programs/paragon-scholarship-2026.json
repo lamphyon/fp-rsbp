@@ -1,0 +1,307 @@
+{
+  "id": "PRG-PARAGON",
+  "name": "ParagonCorp Scholarship Program (PSP) 2026",
+  "provider": "ParagonCorp",
+  "description": "Dua jalur bagi mahasiswa baru semester 1: PSP Excellence untuk prestasi dan PSP Elevate untuk keterbatasan ekonomi.",
+  "benefit": "Bantuan biaya pendidikan dan program pengembangan diri ParagonCorp.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-PARAGON-01",
+    "SRC-PARAGON-02"
+  ],
+  "period": {
+    "id": "PER-PARAGON-2026",
+    "name": "Pendaftaran 2026",
+    "registration_start": "2026-08-10",
+    "registration_end": "2026-09-10",
+    "source_ids": [
+      "SRC-PARAGON-01",
+      "SRC-PARAGON-02"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-PARAGON-1",
+      "order": 1,
+      "name": "Pendaftaran daring",
+      "description": "",
+      "source_ids": [
+        "SRC-PARAGON-01",
+        "SRC-PARAGON-02"
+      ],
+      "start": "2026-08-10",
+      "end": "2026-09-10"
+    },
+    {
+      "id": "STG-PARAGON-2",
+      "order": 2,
+      "name": "Seleksi administrasi, asesmen, dan wawancara",
+      "description": "September-November 2026; pengumuman November 2026.",
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-PARAGON-EXC",
+      "name": "Paragon Scholarship 2026 — Excellence",
+      "description": "Mahasiswa S1 semester 1 berprestasi tinggi."
+    },
+    {
+      "id": "SCH-PARAGON-ELEV",
+      "name": "Paragon Scholarship 2026 — Elevate",
+      "description": "Mahasiswa D3/D4/S1 semester 1 dari keluarga keterbatasan ekonomi."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-PARAGON-01",
+      "label": "Kuliah di perguruan tinggi di Indonesia",
+      "type": "InstitutionCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ],
+      "field": "kampus",
+      "operator": "in_known_list",
+      "value": [
+        "ITS",
+        "UI",
+        "ITB",
+        "UGM",
+        "UNAIR",
+        "IPB",
+        "UNDIP",
+        "UNPAD",
+        "UB",
+        "UNHAS",
+        "BINUS",
+        "UC",
+        "TELKOM"
+      ],
+      "note": "Daftar katalog tidak lengkap (open-world); kampus di luar katalog menghasilkan BELUM DIKETAHUI."
+    },
+    {
+      "id": "K-PARAGON-02",
+      "label": "Mahasiswa aktif semester pertama",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "K-PARAGON-03",
+      "label": "Aktif berorganisasi, kompetisi, atau kegiatan pengembangan diri",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ],
+      "field": "aktif_organisasi",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-PARAGON-EXC-01",
+      "label": "Program S1 (jalur Excellence)",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1"
+      ],
+      "schemes": [
+        "SCH-PARAGON-EXC"
+      ]
+    },
+    {
+      "id": "K-PARAGON-EXC-02",
+      "label": "Rapor SMA minimal 88 atau skor UTBK/SNBT minimal 640 (jalur Excellence)",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-PARAGON-EXC-02a",
+          "label": "Rata-rata rapor SMA minimal 88",
+          "field": "nilai_rapor_sma",
+          "operator": "gte",
+          "value": 88
+        },
+        {
+          "id": "K-PARAGON-EXC-02b",
+          "label": "Skor UTBK/SNBT minimal 640",
+          "field": "skor_utbk",
+          "operator": "gte",
+          "value": 640
+        }
+      ],
+      "schemes": [
+        "SCH-PARAGON-EXC"
+      ]
+    },
+    {
+      "id": "K-PARAGON-EXC-03",
+      "label": "Tidak sedang menerima beasiswa lain (jalur Excellence)",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-08",
+        "end": "2026-09"
+      },
+      "schemes": [
+        "SCH-PARAGON-EXC"
+      ]
+    },
+    {
+      "id": "K-PARAGON-ELEV-01",
+      "label": "Program D4 atau S1 (jalur Elevate; jenjang D3 berada di luar cakupan katalog S1 ini)",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ],
+      "schemes": [
+        "SCH-PARAGON-ELEV"
+      ]
+    },
+    {
+      "id": "K-PARAGON-ELEV-02",
+      "label": "Rapor SMA minimal 80 atau skor UTBK/SNBT minimal 550 (jalur Elevate)",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-PARAGON-ELEV-02a",
+          "label": "Rata-rata rapor SMA minimal 80",
+          "field": "nilai_rapor_sma",
+          "operator": "gte",
+          "value": 80
+        },
+        {
+          "id": "K-PARAGON-ELEV-02b",
+          "label": "Skor UTBK/SNBT minimal 550",
+          "field": "skor_utbk",
+          "operator": "gte",
+          "value": 550
+        }
+      ],
+      "schemes": [
+        "SCH-PARAGON-ELEV"
+      ]
+    },
+    {
+      "id": "K-PARAGON-ELEV-03",
+      "label": "Tidak menerima beasiswa lain, kecuali KIP-K dan Beasiswa Unggulan (jalur Elevate)",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-08",
+        "end": "2026-09",
+        "exclude_types": [
+          "KIP-K"
+        ]
+      },
+      "schemes": [
+        "SCH-PARAGON-ELEV"
+      ],
+      "note": "Pengecualian Beasiswa Unggulan belum dimodelkan karena jenis_beasiswa_lain hanya mengenal KIP-K untuk pengecualian ini."
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-PARAGON-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-PARAGON-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-02"
+      ]
+    },
+    {
+      "id": "REQ-PARAGON-RAPOR",
+      "document_id": "DOK-RAPOR-IJAZAH",
+      "stage_id": "STG-PARAGON-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ]
+    },
+    {
+      "id": "REQ-PARAGON-LOA",
+      "document_id": "DOK-LOA",
+      "stage_id": "STG-PARAGON-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-01"
+      ]
+    },
+    {
+      "id": "REQ-PARAGON-SKFAK",
+      "document_id": "DOK-SK-FAKULTAS",
+      "stage_id": "STG-PARAGON-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-02"
+      ]
+    },
+    {
+      "id": "REQ-PARAGON-SKTM",
+      "document_id": "DOK-SKTM",
+      "stage_id": "STG-PARAGON-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-02"
+      ],
+      "schemes": [
+        "SCH-PARAGON-ELEV"
+      ]
+    },
+    {
+      "id": "REQ-PARAGON-FOTORUMAH",
+      "document_id": "DOK-FOTO-RUMAH",
+      "stage_id": "STG-PARAGON-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-PARAGON-02"
+      ],
+      "schemes": [
+        "SCH-PARAGON-ELEV"
+      ]
+    }
+  ]
+}
