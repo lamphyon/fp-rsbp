@@ -603,6 +603,15 @@ def documents_of(profile: dict) -> dict:
 
 
 # ---------------------------------------------------------- orkestrasi
+PRIORITY_LABELS = {
+    1: "Sedang dibuka · Siap daftar",
+    2: "Sedang dibuka · Perlu persiapan",
+    3: "Belum dibuka · Layak",
+    4: "Hampir cocok",
+    5: "Ditutup / Tidak cocok",
+}
+
+
 def registration_status(period: dict, today: date) -> str:
     start = date.fromisoformat(period["registration_start"])
     end = date.fromisoformat(period["registration_end"])
@@ -611,6 +620,86 @@ def registration_status(period: dict, today: date) -> str:
     if today > end:
         return "Ditutup"
     return "Dibuka"
+
+
+def period_meta(period: dict, today: date) -> dict:
+    start = date.fromisoformat(period["registration_start"])
+    end = date.fromisoformat(period["registration_end"])
+    status = registration_status(period, today)
+    days_to_end: int | None = None
+    days_to_start: int | None = None
+    if status == "Dibuka":
+        days_to_end = (end - today).days
+        badge = "Tutup hari ini" if days_to_end == 0 else f"Tutup {days_to_end} hari lagi"
+    elif status == "Belum dibuka":
+        days_to_start = (start - today).days
+        badge = f"Buka {days_to_start} hari lagi"
+    else:
+        badge = "Ditutup"
+    return {
+        **period,
+        "registration_status": status,
+        "days_to_end": days_to_end,
+        "days_to_start": days_to_start,
+        "deadline_badge": badge,
+    }
+
+
+def priority_of(reg_status: str, eligibility: str, readiness: str,
+                failed_count: int, unknown_count: int) -> dict:
+    if reg_status == "Dibuka" and eligibility == ELIGIBLE and readiness == READY:
+        tier = 1
+    elif reg_status == "Dibuka" and (
+        (eligibility == ELIGIBLE and readiness == NEEDS_PREPARATION)
+        or eligibility == UNDETERMINED
+    ):
+        tier = 2
+    elif reg_status == "Belum dibuka" and eligibility in {ELIGIBLE, UNDETERMINED}:
+        tier = 3
+    elif (
+        reg_status != "Ditutup"
+        and eligibility == NOT_ELIGIBLE
+        and failed_count == 1
+        and unknown_count == 0
+    ):
+        tier = 4
+    else:
+        tier = 5
+    return {
+        "tier": tier,
+        "label": PRIORITY_LABELS[tier],
+        "collapsed": tier == 5,
+        "is_near_match": tier == 4,
+    }
+
+
+def priority_key(ev: dict) -> tuple[int, int, str, int, int, str]:
+    reg_status = ev["period"]["registration_status"]
+    elig = ev["eligibility"]["status"]
+    readiness = ev["readiness"]["status"]
+    n_fail = len(ev["failed"])
+    n_unk = len(ev["unknown"])
+    name = ev["scheme_name"]
+    tier = ev["priority"]["tier"]
+    if tier == 1:
+        return (1, 0, ev["period"]["registration_end"], 0, 0, name)
+    if tier == 2:
+        sub = 0 if elig == ELIGIBLE else 1
+        return (2, sub, ev["period"]["registration_end"], 0, n_unk, name)
+    if tier == 3:
+        sub = 0 if (elig == ELIGIBLE and readiness == READY) else (1 if elig == ELIGIBLE else 2)
+        return (3, sub, ev["period"]["registration_start"], 0, n_unk, name)
+    if tier == 4:
+        sub = 0 if reg_status == "Dibuka" else 1
+        date_key = ev["period"]["registration_end"] if reg_status == "Dibuka" else ev["period"]["registration_start"]
+        return (4, sub, date_key, 0, 0, name)
+    if reg_status == "Ditutup" and elig == ELIGIBLE:
+        sub = 0
+    elif reg_status == "Ditutup" and elig == UNDETERMINED:
+        sub = 1
+    else:
+        sub = 2
+    return (5, sub, "", n_fail, n_unk, name)
 
 
 def evaluate_scheme(scheme: Scheme, profile: dict, kb: KnowledgeBase,
@@ -650,6 +739,24 @@ def evaluate_scheme(scheme: Scheme, profile: dict, kb: KnowledgeBase,
             "group": attr.get("group", ""),
         })
 
+    period_info = period_meta(scheme.period, today)
+    prio = priority_of(
+        period_info["registration_status"],
+        conclusion["status"],
+        readiness["status"],
+        len(failed),
+        len(unknown),
+    )
+    all_verified = bool(source_ids) and all(
+        kb.sources[sid].get("verification") == "terverifikasi"
+        for sid in source_ids
+        if sid in kb.sources
+    )
+    verification = {
+        "verified_at": scheme.program.get("verified_at"),
+        "status": "terverifikasi" if all_verified else "perlu_verifikasi",
+    }
+
     return {
         "scheme_id": scheme.id,
         "scheme_name": scheme.name,
@@ -658,7 +765,9 @@ def evaluate_scheme(scheme: Scheme, profile: dict, kb: KnowledgeBase,
         "program_name": scheme.program["name"],
         "provider": scheme.program["provider"],
         "benefit": scheme.program.get("benefit"),
-        "period": {**scheme.period, "registration_status": registration_status(scheme.period, today)},
+        "period": period_info,
+        "priority": prio,
+        "verification": verification,
         "eligibility": conclusion,
         "readiness": readiness,
         "preparation": prep,
@@ -680,7 +789,7 @@ ELIGIBILITY_ORDER = {ELIGIBLE: 0, UNDETERMINED: 1, NOT_ELIGIBLE: 2}
 
 def evaluate_all(profile: dict, kb: KnowledgeBase, today: date | None = None) -> list[dict]:
     evals = [evaluate_scheme(s, profile, kb, today) for s in kb.schemes.values()]
-    return sorted(evals, key=lambda e: (ELIGIBILITY_ORDER[e["eligibility"]["status"]], e["scheme_name"]))
+    return sorted(evals, key=priority_key)
 
 
 def diff_evaluations(before: list[dict], after: list[dict]) -> list[dict]:
