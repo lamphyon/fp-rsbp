@@ -36,7 +36,6 @@
       <div class="oy-search-wrap">
         <span class="oy-search-icon" aria-hidden="true">⌕</span>
         <input id="sideSearch" type="text" class="oy-search-input" placeholder="Cari…" oninput="filterSidebar(this.value)" aria-label="Cari beasiswa">
-        <kbd class="oy-search-kbd">/</kbd>
       </div>
 
       <nav class="oy-side-group" aria-label="Menu utama">
@@ -167,14 +166,9 @@
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       var tag = (document.activeElement && document.activeElement.tagName) || '';
       if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
-        var inp = document.getElementById('sideSearch');
+        var inp = document.getElementById('catalogSearch') || document.getElementById('sourceSearch');
         if (inp) {
           e.preventDefault();
-          if (window.innerWidth < 1024 && sb && !sb.classList.contains('open-mobile')) {
-            window.toggleSidebar();
-          } else if (window.innerWidth >= 1024 && sb && sb.classList.contains('closed-desktop')) {
-            sb.classList.remove('closed-desktop');
-          }
           inp.focus();
         }
       }
