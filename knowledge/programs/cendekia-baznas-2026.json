@@ -1,0 +1,188 @@
+{
+  "id": "PRG-BAZNAS",
+  "name": "Beasiswa Cendekia BAZNAS (BCB) Dalam Negeri 2026",
+  "provider": "BAZNAS RI",
+  "description": "Beasiswa S1/D4 semester 5 untuk kategori prestasi, aktivis, atau disabilitas dari rumpun STEM dan SHARE.",
+  "benefit": "Bantuan biaya pendidikan dan pembinaan penerima BCB Dalam Negeri.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-BAZNAS-01",
+    "SRC-BAZNAS-02"
+  ],
+  "period": {
+    "id": "PER-BAZNAS-2026",
+    "name": "Pendaftaran 2026",
+    "registration_start": "2026-09-09",
+    "registration_end": "2026-09-27",
+    "source_ids": [
+      "SRC-BAZNAS-01",
+      "SRC-BAZNAS-02"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-BAZNAS-1",
+      "order": 1,
+      "name": "Pendaftaran daring",
+      "description": "",
+      "source_ids": [
+        "SRC-BAZNAS-01",
+        "SRC-BAZNAS-02"
+      ],
+      "start": "2026-09-09",
+      "end": "2026-09-27"
+    },
+    {
+      "id": "STG-BAZNAS-2",
+      "order": 2,
+      "name": "Seleksi administrasi kampus, wawancara, dan pengumuman",
+      "description": "Seleksi administrasi kampus 28 Sep-4 Okt; wawancara 5-18 Okt; pengumuman akhir 28 Oktober 2026.",
+      "source_ids": [
+        "SRC-BAZNAS-01"
+      ],
+      "start": "2026-09-28",
+      "end": "2026-10-28"
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-BAZNAS-2026",
+      "name": "Beasiswa Cendekia BAZNAS Dalam Negeri 2026",
+      "description": "Mahasiswa S1/D4 semester 5 kategori prestasi, aktivis, atau disabilitas."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-BAZNAS-01",
+      "label": "Warga Negara Indonesia",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAZNAS-01"
+      ],
+      "field": "wni",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-BAZNAS-02",
+      "label": "Program S1 atau D4",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAZNAS-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-BAZNAS-03",
+      "label": "Sedang menempuh semester 5",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAZNAS-01"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        5,
+        5
+      ]
+    },
+    {
+      "id": "K-BAZNAS-04",
+      "label": "IPK minimal 3,00",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAZNAS-01"
+      ],
+      "field": "ipk",
+      "operator": "gte",
+      "value": 3.0
+    },
+    {
+      "id": "K-BAZNAS-05",
+      "label": "Memenuhi salah satu kategori: prestasi, aktivis, atau disabilitas",
+      "type": "AchievementCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAZNAS-01"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-BAZNAS-05a",
+          "label": "Prestasi akademis tingkat nasional atau internasional (2 tahun terakhir)",
+          "field": "prestasi_akademis",
+          "operator": "level_gte",
+          "value": "nasional"
+        },
+        {
+          "id": "K-BAZNAS-05b",
+          "label": "Aktif berorganisasi sebagai aktivis",
+          "field": "aktif_organisasi",
+          "operator": "is_true"
+        },
+        {
+          "id": "K-BAZNAS-05c",
+          "label": "Penyandang disabilitas",
+          "field": "status_disabilitas",
+          "operator": "is_true"
+        }
+      ],
+      "note": "Rumpun STEM/SHARE tidak dimodelkan sebagai kriteria terpisah karena seluruh rumpun katalog tercakup (STEM dan Non-STEM)."
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-BAZNAS-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-BAZNAS-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAZNAS-01"
+      ]
+    },
+    {
+      "id": "REQ-BAZNAS-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-BAZNAS-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAZNAS-01"
+      ]
+    },
+    {
+      "id": "REQ-BAZNAS-REKOM",
+      "document_id": "DOK-REKOM-TOKOH",
+      "stage_id": "STG-BAZNAS-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAZNAS-01"
+      ]
+    },
+    {
+      "id": "REQ-BAZNAS-ESAI",
+      "document_id": "DOK-MOTIVATION-LETTER",
+      "stage_id": "STG-BAZNAS-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAZNAS-01"
+      ]
+    },
+    {
+      "id": "REQ-BAZNAS-ORG",
+      "document_id": "DOK-ORGANISASI",
+      "stage_id": "STG-BAZNAS-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-BAZNAS-01"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "id": "PRG-RK",
+  "name": "Beasiswa Rumah Kepemimpinan 2026",
+  "provider": "Rumah Kepemimpinan",
+  "description": "Pembinaan kepemimpinan dua tahun bagi mahasiswa muslim S1/D4 terpilih pada regional dan asrama mitra.",
+  "benefit": "Pembinaan kepemimpinan, pendampingan, dan jejaring regional/asrama Rumah Kepemimpinan.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-RK-01",
+    "SRC-RK-02"
+  ],
+  "period": {
+    "id": "PER-RK-2026",
+    "name": "PAW Angkatan XIII 2026",
+    "registration_start": "2026-12-02",
+    "registration_end": "2026-12-16",
+    "source_ids": [
+      "SRC-RK-01",
+      "SRC-RK-02"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-RK-1",
+      "order": 1,
+      "name": "Pendaftaran PAW Angkatan XIII",
+      "description": "",
+      "source_ids": [
+        "SRC-RK-01"
+      ],
+      "start": "2026-12-02",
+      "end": "2026-12-16"
+    },
+    {
+      "id": "STG-RK-2",
+      "order": 2,
+      "name": "Seleksi dan pembinaan peserta",
+      "description": "Pembinaan s.d. Mei 2028 untuk angkatan berjalan.",
+      "source_ids": [
+        "SRC-RK-01"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-RK-2026",
+      "name": "Rumah Kepemimpinan Angkatan XIII",
+      "description": "Mahasiswa S1/D4 angkatan 2024/2025 pada regional yang dibuka."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-RK-01",
+      "label": "Warga Negara Indonesia",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-RK-02"
+      ],
+      "field": "wni",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-RK-02",
+      "label": "Beragama Islam",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-RK-01"
+      ],
+      "field": "agama",
+      "operator": "eq",
+      "value": "Islam"
+    },
+    {
+      "id": "K-RK-03",
+      "label": "Program S1 atau D4",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-RK-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-RK-04",
+      "label": "Angkatan 2024 atau 2025 (semester 3-5 pada akhir 2026)",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-RK-01"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        3,
+        5
+      ],
+      "note": "Pemetaan semester berasal dari angkatan 2024/2025 pada Desember 2026."
+    },
+    {
+      "id": "K-RK-05",
+      "label": "Berkelakuan baik dan tidak terlibat perkara pidana/NAPZA",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-RK-02"
+      ],
+      "field": "bebas_pidana_napza",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-RK-06",
+      "label": "Aktif berorganisasi atau menjadi relawan",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-RK-02"
+      ],
+      "field": "aktif_organisasi",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-RK-07",
+      "label": "Belum menikah (dan bersedia tidak menikah selama masa pembinaan)",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-RK-01"
+      ],
+      "field": "belum_menikah",
+      "operator": "is_true",
+      "gate": "fixed",
+      "note": "Status awal diperiksa dari profil inti; peserta juga berkomitmen tidak menikah selama masa pembinaan hingga Mei 2028."
+    },
+    {
+      "id": "K-RK-08",
+      "label": "Berkomitmen mengikuti pembinaan hingga Mei 2028",
+      "type": "CommitmentCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-RK-01"
+      ],
+      "field": "bersedia_program_pengembangan",
+      "operator": "is_true",
+      "gate": "commitment"
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-RK-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-RK-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-RK-01"
+      ]
+    },
+    {
+      "id": "REQ-RK-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-RK-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-RK-01"
+      ]
+    },
+    {
+      "id": "REQ-RK-ORG",
+      "document_id": "DOK-ORGANISASI",
+      "stage_id": "STG-RK-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-RK-02"
+      ]
+    }
+  ]
+}

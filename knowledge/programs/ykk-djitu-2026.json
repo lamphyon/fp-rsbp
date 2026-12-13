@@ -1,0 +1,211 @@
+{
+  "id": "PRG-YKK",
+  "name": "Beasiswa DJITU Yayasan Khouw Kalbe 2026",
+  "provider": "Yayasan Khouw Kalbe",
+  "description": "Beasiswa flagship bagi perempuan berprestasi dari 22 provinsi target untuk D3/D4/S1 dengan karakter DJITU.",
+  "benefit": "Dana pendidikan maksimal Rp10.000.000/semester, dana penunjang pengembangan, mentoring, dan proyek komunitas.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-YKK-01"
+  ],
+  "period": {
+    "id": "PER-YKK-2026",
+    "name": "DJITU 2026",
+    "registration_start": "2026-02-01",
+    "registration_end": "2026-05-22",
+    "source_ids": [
+      "SRC-YKK-01"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-YKK-1",
+      "order": 1,
+      "name": "Pendaftaran dan seleksi administrasi",
+      "description": "Panduan program terbit 25 Februari 2026; wawancara 23 Mei-14 Juni 2026.",
+      "source_ids": [
+        "SRC-YKK-01"
+      ],
+      "start": "2026-02-01",
+      "end": "2026-05-22"
+    },
+    {
+      "id": "STG-YKK-2",
+      "order": 2,
+      "name": "Tes akademik dan tes wawancara",
+      "description": "",
+      "source_ids": [
+        "SRC-YKK-01"
+      ],
+      "start": "2026-05-23",
+      "end": "2026-06-14"
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-YKK-2026",
+      "name": "Beasiswa DJITU 2026",
+      "description": "Perempuan calon/mahasiswi aktif D4/S1 maksimal semester 2 dari provinsi target."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-YKK-01",
+      "label": "Perempuan",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-YKK-01"
+      ],
+      "field": "gender",
+      "operator": "eq",
+      "value": "Perempuan"
+    },
+    {
+      "id": "K-YKK-02",
+      "label": "Usia 17-22 tahun",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-YKK-01"
+      ],
+      "field": "tanggal_lahir",
+      "operator": "age_lte",
+      "value": {
+        "max": 22,
+        "reference_date": "2026-12-31"
+      },
+      "note": "Batas bawah 17 tahun tidak dimodelkan karena profil S1 secara praktis di atasnya; batas atas memakai acuan akhir 2026."
+    },
+    {
+      "id": "K-YKK-03",
+      "label": "Program D4 atau S1 (D3 berada di luar cakupan katalog ini)",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-YKK-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-YKK-04",
+      "label": "Calon mahasiswa baru atau mahasiswi aktif maksimal semester 2",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-YKK-01"
+      ],
+      "field": "semester",
+      "operator": "lte",
+      "value": 2
+    },
+    {
+      "id": "K-YKK-05",
+      "label": "Rapor rata-rata minimal 80, atau IPS semester 1 minimal 3,30 bagi mahasiswi aktif",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-YKK-01"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-YKK-05a",
+          "label": "Rata-rata rapor SMA minimal 80",
+          "field": "nilai_rapor_sma",
+          "operator": "gte",
+          "value": 80
+        },
+        {
+          "id": "K-YKK-05b",
+          "label": "IPS semester 1 minimal 3,30",
+          "field": "ips_terakhir",
+          "operator": "gte",
+          "value": 3.3
+        }
+      ]
+    },
+    {
+      "id": "K-YKK-06",
+      "label": "Aktif berorganisasi, berkegiatan sosial, atau memiliki prestasi",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-YKK-01"
+      ],
+      "field": "aktif_organisasi",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-YKK-07",
+      "label": "Tidak sedang dan berkomitmen tidak menerima beasiswa lain",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-YKK-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-02",
+        "end": "2026-05"
+      }
+    },
+    {
+      "id": "K-YKK-08",
+      "label": "Berkomitmen penuh pada seluruh rangkaian program DJITU dan menjadi YKK Ambassador",
+      "type": "CommitmentCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-YKK-01"
+      ],
+      "field": "bersedia_program_pengembangan",
+      "operator": "is_true",
+      "gate": "commitment"
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-YKK-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-YKK-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-YKK-01"
+      ],
+      "note": "KTP/KK membuktikan asal 22 provinsi target; daftar provinsi rinci mengikuti buku panduan DJITU 2026."
+    },
+    {
+      "id": "REQ-YKK-RAPOR",
+      "document_id": "DOK-RAPOR-IJAZAH",
+      "stage_id": "STG-YKK-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-YKK-01"
+      ]
+    },
+    {
+      "id": "REQ-YKK-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-YKK-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-YKK-01"
+      ]
+    },
+    {
+      "id": "REQ-YKK-ORG",
+      "document_id": "DOK-ORGANISASI",
+      "stage_id": "STG-YKK-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-YKK-01"
+      ]
+    }
+  ]
+}

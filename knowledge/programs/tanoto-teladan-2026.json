@@ -1,0 +1,203 @@
+{
+  "id": "PRG-TANOTO",
+  "name": "Beasiswa TELADAN Tanoto Foundation",
+  "provider": "Tanoto Foundation",
+  "description": "Program kepemimpinan bagi mahasiswa S1 semester pertama di 10 perguruan tinggi mitra untuk angkatan 2026.",
+  "benefit": "Pendanaan pendidikan dan Program Pengembangan Kepemimpinan (semester 2-8) bagi mahasiswa terpilih.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-TANOTO-01"
+  ],
+  "period": {
+    "id": "PER-TANOTO-2026",
+    "name": "Angkatan 2026 (pendaftaran 2025)",
+    "registration_start": "2025-07-01",
+    "registration_end": "2025-09-07",
+    "source_ids": [
+      "SRC-TANOTO-01"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-TANOTO-1",
+      "order": 1,
+      "name": "Pendaftaran daring",
+      "description": "",
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ],
+      "start": "2025-07-01",
+      "end": "2025-09-07"
+    },
+    {
+      "id": "STG-TANOTO-2",
+      "order": 2,
+      "name": "Seleksi kepemimpinan dan wawancara",
+      "description": "Tahapan lanjutan mengikuti pengumuman Tanoto Foundation.",
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-TANOTO-2026",
+      "name": "Beasiswa TELADAN Angkatan 2026",
+      "description": "Mahasiswa baru S1 semester pertama di 10 PT mitra TELADAN."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-TANOTO-01",
+      "label": "Warga Negara Indonesia",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ],
+      "field": "wni",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-TANOTO-02",
+      "label": "Program S1 reguler",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1"
+      ]
+    },
+    {
+      "id": "K-TANOTO-03",
+      "label": "Terdaftar sebagai mahasiswa semester pertama",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "K-TANOTO-04",
+      "label": "Kuliah di salah satu dari 10 perguruan tinggi mitra TELADAN",
+      "type": "InstitutionCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ],
+      "field": "kampus",
+      "operator": "in_known_list",
+      "value": [
+        "UI",
+        "ITB",
+        "UGM",
+        "IPB",
+        "UNDIP",
+        "UB",
+        "UNHAS"
+      ],
+      "note": "Tiga mitra lain (Universitas Riau, USU, Universitas Mulawarman) belum ada di katalog; di luar daftar berarti BELUM DIKETAHUI (open-world)."
+    },
+    {
+      "id": "K-TANOTO-05",
+      "label": "Rata-rata rapor kelas XII minimal 8,0 dari skala 10 (setara 80 dari 100)",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ],
+      "field": "nilai_rapor_sma",
+      "operator": "gte",
+      "value": 80
+    },
+    {
+      "id": "K-TANOTO-06",
+      "label": "Aktif dalam organisasi dan kegiatan non-akademik",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ],
+      "field": "aktif_organisasi",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-TANOTO-07",
+      "label": "Tidak menerima beasiswa atau bantuan finansial lain, kecuali KIP-K",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2025-07",
+        "end": "2025-09",
+        "exclude_types": [
+          "KIP-K"
+        ]
+      }
+    },
+    {
+      "id": "K-TANOTO-08",
+      "label": "Berkomitmen mengikuti Program Pengembangan Kepemimpinan semester 2-8",
+      "type": "CommitmentCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ],
+      "field": "bersedia_program_pengembangan",
+      "operator": "is_true",
+      "gate": "commitment"
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-TANOTO-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-TANOTO-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ]
+    },
+    {
+      "id": "REQ-TANOTO-RAPOR",
+      "document_id": "DOK-RAPOR-IJAZAH",
+      "stage_id": "STG-TANOTO-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ]
+    },
+    {
+      "id": "REQ-TANOTO-PRESTASI",
+      "document_id": "DOK-PRESTASI-AKADEMIS",
+      "stage_id": "STG-TANOTO-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ]
+    },
+    {
+      "id": "REQ-TANOTO-ORG",
+      "document_id": "DOK-ORGANISASI",
+      "stage_id": "STG-TANOTO-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-TANOTO-01"
+      ]
+    }
+  ]
+}

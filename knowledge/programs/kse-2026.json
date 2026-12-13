@@ -1,0 +1,193 @@
+{
+  "id": "PRG-KSE",
+  "name": "Beasiswa Karya Salemba Empat (KSE)",
+  "provider": "Yayasan Karya Salemba Empat",
+  "description": "Beasiswa S1/D4 di PTN mitra dengan pembinaan kepemimpinan, kewirausahaan, dan paguyuban mahasiswa.",
+  "benefit": "Bantuan biaya pendidikan dan pembinaan program pengembangan diri KSE.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-KSE-01",
+    "SRC-KSE-02",
+    "SRC-KSE-03"
+  ],
+  "period": {
+    "id": "PER-KSE-2026",
+    "name": "Tahun Akademik 2026/2027",
+    "registration_start": "2026-02-16",
+    "registration_end": "2026-04-19",
+    "source_ids": [
+      "SRC-KSE-01",
+      "SRC-KSE-02",
+      "SRC-KSE-03"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-KSE-1",
+      "order": 1,
+      "name": "Registrasi daring dan seleksi berkas",
+      "description": "",
+      "source_ids": [
+        "SRC-KSE-01",
+        "SRC-KSE-02"
+      ]
+    },
+    {
+      "id": "STG-KSE-2",
+      "order": 2,
+      "name": "Wawancara paguyuban dan wawancara final",
+      "description": "Jadwal rinci mengikuti kampus mitra.",
+      "source_ids": [
+        "SRC-KSE-02"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-KSE-2026",
+      "name": "Beasiswa KSE 2026/2027",
+      "description": "Mahasiswa S1/D4 semester 2-6 di kampus mitra."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-KSE-01",
+      "label": "Program S1 atau D4",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-KSE-02",
+      "label": "Mahasiswa aktif",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-01"
+      ],
+      "field": "status_aktif",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-KSE-03",
+      "label": "Minimal semester 2 dan maksimal semester 6",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-01",
+        "SRC-KSE-02"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        2,
+        6
+      ]
+    },
+    {
+      "id": "K-KSE-04",
+      "label": "Belum menikah",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-01"
+      ],
+      "field": "belum_menikah",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-KSE-05",
+      "label": "IPK minimal 3,00",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-01"
+      ],
+      "field": "ipk",
+      "operator": "gte",
+      "value": 3.0
+    },
+    {
+      "id": "K-KSE-06",
+      "label": "Tidak sedang menerima beasiswa dari pihak lain",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-02",
+        "end": "2026-04"
+      }
+    },
+    {
+      "id": "K-KSE-07",
+      "label": "Bersedia aktif mengikuti program pengembangan diri KSE",
+      "type": "CommitmentCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-02"
+      ],
+      "field": "bersedia_program_pengembangan",
+      "operator": "is_true",
+      "gate": "commitment"
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-KSE-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-KSE-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-01"
+      ]
+    },
+    {
+      "id": "REQ-KSE-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-KSE-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-01"
+      ]
+    },
+    {
+      "id": "REQ-KSE-SKTM",
+      "document_id": "DOK-SKTM",
+      "stage_id": "STG-KSE-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-01"
+      ]
+    },
+    {
+      "id": "REQ-KSE-SKFAK",
+      "document_id": "DOK-SK-FAKULTAS",
+      "stage_id": "STG-KSE-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-01"
+      ]
+    },
+    {
+      "id": "REQ-KSE-REKOM",
+      "document_id": "DOK-REKOM-TOKOH",
+      "stage_id": "STG-KSE-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KSE-01"
+      ]
+    }
+  ]
+}

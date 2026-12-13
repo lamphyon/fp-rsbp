@@ -1,0 +1,197 @@
+{
+  "id": "PRG-BAKTINUSA",
+  "name": "Beasiswa Aktivis Nusantara (BAKTI NUSA) 2026",
+  "provider": "GREAT Edunesia Dompet Dhuafa",
+  "description": "Beasiswa kepemimpinan bagi aktivis muslim D4/S1 semester 7 di kampus mitra dengan leadership project.",
+  "benefit": "Dukungan dana aktivitas dan pendanaan leadership project beserta program Activist Coaching dan mentoring.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-BAKTINUSA-01",
+    "SRC-BAKTINUSA-02"
+  ],
+  "period": {
+    "id": "PER-BAKTINUSA-2026",
+    "name": "Bakti Nusa Angkatan 16 (2026)",
+    "registration_start": "2026-09-25",
+    "registration_end": "2026-10-18",
+    "source_ids": [
+      "SRC-BAKTINUSA-01",
+      "SRC-BAKTINUSA-02"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-BAKTINUSA-1",
+      "order": 1,
+      "name": "Pendaftaran daring",
+      "description": "",
+      "source_ids": [
+        "SRC-BAKTINUSA-01"
+      ],
+      "start": "2026-09-25",
+      "end": "2026-10-18"
+    },
+    {
+      "id": "STG-BAKTINUSA-2",
+      "order": 2,
+      "name": "Seleksi administrasi, wawancara, dan leaders campaign",
+      "description": "Administrasi 21 Okt, wawancara 5 Nov, campaign 6-12 Nov 2026 menurut timeline angkatan.",
+      "source_ids": [
+        "SRC-BAKTINUSA-02"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-BAKTINUSA-2026",
+      "name": "BAKTI NUSA Angkatan 16 (2026)",
+      "description": "Mahasiswa muslim D4/S1 semester 7 angkatan 2023 di kampus mitra."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-BAKTINUSA-01",
+      "label": "Beragama Islam",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAKTINUSA-01"
+      ],
+      "field": "agama",
+      "operator": "eq",
+      "value": "Islam"
+    },
+    {
+      "id": "K-BAKTINUSA-02",
+      "label": "Program D4 atau S1",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAKTINUSA-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-BAKTINUSA-03",
+      "label": "Sedang menempuh semester 7 (angkatan 2023)",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAKTINUSA-01"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        7,
+        7
+      ]
+    },
+    {
+      "id": "K-BAKTINUSA-04",
+      "label": "IPK minimal 3,00",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAKTINUSA-01"
+      ],
+      "field": "ipk",
+      "operator": "gte",
+      "value": 3.0
+    },
+    {
+      "id": "K-BAKTINUSA-05",
+      "label": "Pengurus organisasi kampus, komunitas, atau kemasyarakatan",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAKTINUSA-01"
+      ],
+      "field": "aktif_organisasi",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-BAKTINUSA-06",
+      "label": "Kuliah di kampus mitra BAKTI NUSA",
+      "type": "InstitutionCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAKTINUSA-02"
+      ],
+      "field": "kampus",
+      "operator": "in_known_list",
+      "value": [
+        "UNAIR",
+        "UI",
+        "IPB",
+        "ITB",
+        "UNPAD",
+        "ITS",
+        "UGM",
+        "UB",
+        "UNHAS",
+        "UNDIP"
+      ],
+      "note": "Mitra lain (UNS, UNSRI, USU, UNAND, dan satu kampus lain) belum ada di katalog; di luar daftar berarti BELUM DIKETAHUI."
+    },
+    {
+      "id": "K-BAKTINUSA-07",
+      "label": "Tidak sedang menerima beasiswa kepemimpinan sejenis",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAKTINUSA-02"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-09",
+        "end": "2026-10"
+      },
+      "note": "Kriteria aslinya khusus beasiswa kepemimpinan sejenis; dimodelkan dengan no_overlap umum dan perlu penyesuaian jenis beasiswa lain saat implementasi."
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-BAKTINUSA-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-BAKTINUSA-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAKTINUSA-01"
+      ]
+    },
+    {
+      "id": "REQ-BAKTINUSA-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-BAKTINUSA-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAKTINUSA-01"
+      ]
+    },
+    {
+      "id": "REQ-BAKTINUSA-REKOM",
+      "document_id": "DOK-REKOM-TOKOH",
+      "stage_id": "STG-BAKTINUSA-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BAKTINUSA-01"
+      ]
+    },
+    {
+      "id": "REQ-BAKTINUSA-PROPOSAL",
+      "document_id": "DOK-MOTIVATION-LETTER",
+      "stage_id": "STG-BAKTINUSA-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-BAKTINUSA-01"
+      ],
+      "note": "Dipakai untuk gagasan proyek kepemimpinan yang diminta pada formulir pendaftaran."
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "id": "PRG-ETOS",
+  "name": "Beasiswa ETOS ID 2026",
+  "provider": "Dompet Dhuafa (Etos ID)",
+  "description": "Beasiswa hanya bagi calon mahasiswa baru dari keluarga prasejahtera di kampus mitra dengan pembinaan 8 semester.",
+  "benefit": "UKT 8 semester, living allowance, asrama tahun pertama, mentoring, dan pengembangan bahasa Inggris.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-ETOS-01",
+    "SRC-ETOS-02",
+    "SRC-ETOS-03"
+  ],
+  "period": {
+    "id": "PER-ETOS-2026",
+    "name": "Pendaftaran 2026 (ditutup 10 Juni 2026)",
+    "registration_start": "2026-01-01",
+    "registration_end": "2026-06-10",
+    "source_ids": [
+      "SRC-ETOS-01",
+      "SRC-ETOS-02",
+      "SRC-ETOS-03"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-ETOS-1",
+      "order": 1,
+      "name": "Pendaftaran calon mahasiswa baru",
+      "description": "",
+      "source_ids": [
+        "SRC-ETOS-01",
+        "SRC-ETOS-03"
+      ],
+      "start": "2026-01-01",
+      "end": "2026-06-10"
+    },
+    {
+      "id": "STG-ETOS-2",
+      "order": 2,
+      "name": "Seleksi administrasi dan wawancara",
+      "description": "Wawancara menilai rencana pengabdian untuk daerah asal.",
+      "source_ids": [
+        "SRC-ETOS-01"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-ETOS-2026",
+      "name": "Beasiswa ETOS ID 2026",
+      "description": "Calon mahasiswa baru S1/D4 lulusan 2025/2026 di kampus mitra ETOS ID."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-ETOS-01",
+      "label": "Beragama Islam",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ETOS-01"
+      ],
+      "field": "agama",
+      "operator": "eq",
+      "value": "Islam"
+    },
+    {
+      "id": "K-ETOS-02",
+      "label": "Program S1 atau D4 sebagai mahasiswa baru",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ETOS-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-ETOS-03",
+      "label": "Memasuki semester pertama",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ETOS-01"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        1,
+        1
+      ],
+      "note": "ETOS ID hanya dibuka untuk calon mahasiswa baru; status semester 1 berlaku setelah diterima."
+    },
+    {
+      "id": "K-ETOS-04",
+      "label": "Memiliki prestasi akademik atau pengalaman organisasi yang dapat dibuktikan",
+      "type": "AchievementCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ETOS-01"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-ETOS-04a",
+          "label": "Memiliki prestasi akademik",
+          "field": "prestasi_akademis",
+          "operator": "level_gte",
+          "value": "kampus"
+        },
+        {
+          "id": "K-ETOS-04b",
+          "label": "Aktif berorganisasi",
+          "field": "aktif_organisasi",
+          "operator": "is_true"
+        }
+      ]
+    },
+    {
+      "id": "K-ETOS-05",
+      "label": "Berkomitmen mengikuti program ETOS ID selama 8 semester",
+      "type": "CommitmentCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ETOS-01"
+      ],
+      "field": "bersedia_program_pengembangan",
+      "operator": "is_true",
+      "gate": "commitment"
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-ETOS-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-ETOS-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ETOS-01"
+      ]
+    },
+    {
+      "id": "REQ-ETOS-RAPOR",
+      "document_id": "DOK-RAPOR-IJAZAH",
+      "stage_id": "STG-ETOS-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ETOS-01"
+      ]
+    },
+    {
+      "id": "REQ-ETOS-LOA",
+      "document_id": "DOK-LOA",
+      "stage_id": "STG-ETOS-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ETOS-01"
+      ]
+    },
+    {
+      "id": "REQ-ETOS-SKTM",
+      "document_id": "DOK-SKTM",
+      "stage_id": "STG-ETOS-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-ETOS-02"
+      ]
+    }
+  ]
+}
