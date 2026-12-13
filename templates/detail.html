@@ -1,122 +1,259 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
 {% block title %}{{ ev.scheme_name }}{% endblock %}
+{% block top_title %}Rincian{% endblock %}
 {% block content %}
-<p class="small"><a href="{{ url_for('catalog') }}">← Katalog</a></p>
-<h1>{{ ev.scheme_name }}</h1>
-<p class="lead">{{ ev.scheme_description }} {{ ev.provider }}.</p>
+{% set gate_short = {'fixed': 'Tetap', 'preparable': 'Persiapan', 'commitment': 'Komitmen'} %}
 
-{{ m.changes_box(changes if changes else none) }}
+<section class="oy-band oy-band-bg">
+  <div class="oy-container">
+    <div><a class="oy-back-link" href="{{ url_for('catalog') }}">‹ Katalog</a></div>
 
-<div class="card verdict v-{{ ev.eligibility.status }}">
-  <div>
-    <div class="muted small">Kesimpulan untuk {{ current_student.name }}</div>
-    <div class="big">{{ S[ev.eligibility.status] }}</div>
-  </div>
-  <div class="small" style="flex:1; min-width:240px">
-    {{ ev.eligibility.explanation }}
-    <div class="rule">Aturan yang dijalankan: <code>{{ ev.eligibility.rule_id }}</code></div>
-    {% if ev.eligibility.status == 'ELIGIBLE' %}
-    <div style="margin-top:8px">Kesiapan mendaftar: {{ m.badge(ev.readiness.status) }}
-      {{ ev.readiness.explanation }}
-      {% if ev.readiness.status == 'DOCS_INCOMPLETE' %}<a href="#dokumen">Lihat dokumen →</a>{% endif %}
-      <div class="rule">Aturan yang dijalankan: <code>{{ ev.readiness.rule_id }}</code></div>
+    {{ m.changes_box(changes if changes else none) }}
+
+    <div class="oy-hero-row">
+      <div class="oy-hero-stack">
+        <div class="oy-chip-strip">
+          {{ m.badge(ev.eligibility.status) }}
+          {% if ev.eligibility.status == 'ELIGIBLE' %}{{ m.badge(ev.readiness.status) }}{% endif %}
+          <span class="oy-small oy-muted2">{{ S[ev.eligibility.status] }}</span>
+        </div>
+        <h1 class="oy-h1">{{ ev.scheme_name }}</h1>
+        <div class="oy-small oy-muted">{{ ev.provider }} · {{ ev.period.name }} ({{ ev.period.registration_status|lower }}{% if ev.period.deadline_badge != 'Ditutup' %} · {{ ev.period.deadline_badge }}{% endif %})</div>
+        {% if ev.verification.verified_at %}
+        <div class="oy-chip-strip oy-small oy-muted2">
+          <span>Diverifikasi tanggal {{ fmt_date(ev.verification.verified_at) }}</span>
+          {% if ev.verification.status != 'terverifikasi' %}
+            <span class="oy-pill oy-pill-warn">Perlu verifikasi</span>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+      <button type="button" class="oy-more" onclick="document.getElementById('rulesSheet').showModal()">
+        <span>Aturan &amp; jejak</span>
+        <span class="plus">+</span>
+      </button>
+    </div>
+
+    <div class="oy-program-summary">
+      <div class="oy-program-summary-grid">
+        <div>
+          <div class="oy-sub">Manfaat beasiswa</div>
+          <div class="oy-small" style="margin-top:4px">{{ ev.benefit }}</div>
+        </div>
+        <div>
+          <div class="oy-sub">Jadwal pendaftaran</div>
+          <div class="oy-small" style="margin-top:4px">
+            <b>{{ fmt_date(ev.period.registration_start) }} – {{ fmt_date(ev.period.registration_end) }}</b>
+            <span class="oy-muted">· {{ ev.period.deadline_badge }}</span>
+          </div>
+        </div>
+      </div>
+      {% if official_url %}
+      <div class="oy-program-summary-cta">
+        <a href="{{ official_url }}" target="_blank" rel="noopener" class="oy-btn-primary" style="padding:10px 20px">Daftar di Portal Resmi ↗</a>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if ev.commitments %}
+    <div class="oy-commit-bar" id="komitmen">
+      <div class="oy-sub">Komitmen khusus program</div>
+      {% for c in ev.commitments %}
+      {% set cur = commitments.get(c.field) %}
+      <div class="oy-commit-row">
+        <div class="oy-commit-q">
+          <span>{{ c.label }}</span>
+          {{ m.badge(c.status) }}
+        </div>
+        <form class="oy-seg" method="post" action="{{ url_for('commitment') }}">
+          <input type="hidden" name="scheme_id" value="{{ ev.scheme_id }}">
+          <input type="hidden" name="field" value="{{ c.field }}">
+          <button type="submit" name="value" value="ya" class="{{ 'active' if cur is sameas true }}">Ya</button>
+          <button type="submit" name="value" value="" class="{{ 'active' if cur is none }}">Belum</button>
+          <button type="submit" name="value" value="tidak" class="{{ 'active' if cur is sameas false }}">Tidak</button>
+        </form>
+      </div>
+      {% endfor %}
     </div>
     {% endif %}
-  </div>
-</div>
 
-<div class="grid cols-2" style="margin-top:14px">
-  <div class="card">
-    <h3>Periode dan dasar pemeriksaan</h3>
-    <dl class="kv">
-      <dt>Periode</dt><dd>{{ ev.period.name }}</dd>
-      <dt>Pendaftaran</dt><dd>{{ fmt_date(ev.period.registration_start) }} – {{ fmt_date(ev.period.registration_end) }} <span class="badge b-neutral">{{ ev.period.registration_status }}</span></dd>
-      <dt>Manfaat</dt><dd>{{ ev.benefit }}</dd>
-      <dt>Sumber</dt>
-      <dd>{% for sid in ev.source_ids %}{{ m.source_link(sid) }}{{ ', ' if not loop.last }}{% endfor %}</dd>
-    </dl>
-  </div>
-  <div class="card">
-    <h3>Yang masih dibutuhkan</h3>
     {% if ev.missing_fields %}
-      <p class="small">Lengkapi data berikut untuk memastikan kelayakan:</p>
-      <ul class="small">{% for f in ev.missing_fields %}<li>{{ f.label }}</li>{% endfor %}</ul>
-      <a class="btn primary" href="{{ url_for('profile') }}">Lengkapi profil</a>
-    {% else %}
-      <p class="small muted">Semua data untuk kriteria wajib sudah tersedia.</p>
-    {% endif %}
-    {% if ev.derivations %}
-    <details class="small" style="margin-top:10px"><summary>Fakta turunan (forward chaining)</summary>
-      <ul class="trace">{% for d in ev.derivations %}<li><code>{{ d.rule_id }}</code> {{ d.description }} → <b>{{ d.derived }} = {{ d.value }}</b></li>{% endfor %}</ul>
-    </details>
-    {% endif %}
-  </div>
-</div>
-
-{% if graph and graph.error %}<div style="margin-top:14px">{{ m.graph_error(graph) }}</div>
-{% elif graph and graph.alternatif %}
-<div class="card kg" style="margin-top:14px">
-  <div class="kg-head"><h3>Alternatif untukmu</h3><span class="badge b-neutral">Neo4j</span></div>
-  <p class="small muted" style="margin:0 0 8px">Beasiswa lain yang hasilnya lebih baik untukmu dan tidak mensyaratkan kendala di beasiswa ini.</p>
-  <ul class="small kg-list">
-  {% for a in graph.alternatif %}
-    <li><a href="{{ url_for('detail', scheme_id=a.id) }}"><b>{{ a.nama }}</b></a>
-      {{ m.badge('ELIGIBLE' if a.status == 'COCOK' else 'UNDETERMINED') }}
-      <div class="muted">tidak mensyaratkan {{ a.tanpa|join(', ') }}</div></li>
-  {% endfor %}
-  </ul>
-</div>
-{% endif %}
-
-<h2>Pemeriksaan kriteria</h2>
-<div class="card table-wrap">
-  <table>
-    <thead><tr><th>Kriteria</th><th>Hasil</th><th>Penjelasan</th><th class="hide-sm">Sumber</th></tr></thead>
-    <tbody>
-    {% for c in ev.criteria %}
-      <tr>
-        <td><b>{{ c.label }}</b>{% if not c.mandatory %} <span class="badge b-neutral">tidak wajib</span>{% endif %}
-          <div class="rule mono">{{ c.id }}</div></td>
-        <td>{{ m.badge(c.status) }}</td>
-        <td class="small">{{ c.message }}
-          {% if c.parts %}<ul class="parts">{% for p in c.parts %}<li>{{ m.badge(p.status) }} {{ p.message }}</li>{% endfor %}</ul>{% endif %}
-          {% if c.note %}<div class="rule">Catatan: {{ c.note }}</div>{% endif %}
-          {% set lain = (graph.juga_diminta or {}).get(c.id) if graph and not graph.error else none %}
-          {% if lain %}<div class="rule">Juga diminta oleh: {% for b in lain %}<a href="{{ url_for('detail', scheme_id=b.id) }}">{{ b.nama }}</a>{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
-          <div class="rule mono">{{ c.rule }} &nbsp;·&nbsp; aturan {{ c.fired }}</div>
-        </td>
-        <td class="small hide-sm">{% for sid in c.source_ids %}{{ m.source_link(sid) }}{{ ', ' if not loop.last }}{% endfor %}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</div>
-
-<h2 id="dokumen">Tahap seleksi dan dokumen {{ m.badge(ev.documents.status) }}</h2>
-<p class="small muted">Centang dokumen yang sudah kamu punya. Tidak perlu diunggah; status hanya menunjukkan bahwa dokumen sudah ada, bukan keabsahan isinya. Dokumen tidak memengaruhi kesimpulan kelayakan.</p>
-{% for g in ev.documents.groups %}
-<div class="card doc-group">
-  <div class="doc-group-head">
-    <div><b>Tahap {{ g.order }}: {{ g.kapan }}</b>
-      <div class="small muted">{% if g.start %}{{ fmt_date(g.start) }}{% if g.end and g.end != g.start %} – {{ fmt_date(g.end) }}{% endif %}{% if g.description %} · {% endif %}{% endif %}{{ g.description }}</div>
+    <div class="oy-card-alt" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+      <div class="oy-small">
+        <b>Data profil yang dibutuhkan:</b>
+        {% for f in ev.missing_fields %}
+          {% set anchor = '#tambahan' if f.tier == 'additional' else '#inti' %}
+          <a href="{{ url_for('profile') }}{{ anchor }}">{{ f.label }}</a>{{ ', ' if not loop.last }}
+        {% endfor %}
+      </div>
+      {% set first_anchor = '#tambahan' if ev.missing_fields[0].tier == 'additional' else '#inti' %}
+      <a class="oy-link oy-small" href="{{ url_for('profile') }}{{ first_anchor }}">Lengkapi profil</a>
     </div>
-    {% if g['items'] %}<span class="small muted">{{ g.missing|length ~ ' wajib belum siap' if g.missing else 'semua wajib siap' }}</span>{% endif %}
+    {% endif %}
+
+    {% if graph and graph.error %}
+      {{ m.graph_error(graph) }}
+    {% elif graph and graph.alternatif %}
+    <div class="oy-card-alt">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">
+        <h3 class="oy-h3">Alternatif untukmu</h3>
+        <span class="oy-pill oy-pill-neutral">Neo4j</span>
+      </div>
+      <ul class="oy-trace-list" style="margin-top:0">
+        {% for a in graph.alternatif %}
+        <li>
+          <a href="{{ url_for('detail', scheme_id=a.id) }}"><b>{{ a.nama }}</b></a>
+          {{ m.badge('ELIGIBLE' if a.status == 'COCOK' else 'UNDETERMINED') }}
+          <span class="oy-muted">· tidak mensyaratkan {{ a.tanpa|join(', ') }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% elif graph is none and local_alternatives %}
+    <div class="oy-card-alt" id="alternatifLokal">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">
+        <h3 class="oy-h3">Alternatif untukmu</h3>
+      </div>
+      <ul class="oy-trace-list" style="margin-top:0">
+        {% for a in local_alternatives %}
+        <li>
+          <a href="{{ url_for('detail', scheme_id=a.id) }}"><b>{{ a.nama }}</b></a>
+          {{ m.badge(a.status) }}
+          {% if a.tanpa %}<span class="oy-muted">· tidak mensyaratkan {{ a.tanpa|join(', ') }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
   </div>
-  {% for i in g['items'] %}
-  <form class="doc-row" method="post" action="{{ url_for('documents') }}">
-    <input type="hidden" name="document_id" value="{{ i.document_id }}">
-    <label class="doc-check">
-      <input type="checkbox" name="punya" value="1" {{ 'checked' if i.status == 'AVAILABLE' }} onchange="this.form.submit()">
-      <span><b>{{ i.name }}</b>{% if not i.mandatory %} <span class="badge b-neutral">opsional</span>{% endif %}
-        <span class="small muted">{{ i.description }}</span></span>
-    </label>
-    {{ m.badge(i.status) }}
-    <noscript><button>Simpan</button></noscript>
-  </form>
-  {% else %}
-  <div class="small muted doc-none">Tidak ada dokumen yang diminta pada tahap ini.</div>
-  {% endfor %}
-</div>
-{% endfor %}
+</section>
+
+<section class="oy-band oy-band-alt">
+  <div class="oy-container">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <h2 class="oy-h2">Pemeriksaan kriteria</h2>
+      <div class="oy-small oy-muted">
+        <b>Tetap</b>: syarat utama penentu kelayakan · <b>Persiapan</b>: skor/syarat yang masih bisa disiapkan · <b>Komitmen</b>: kesediaan mengikuti ketentuan program.
+      </div>
+      <div class="oy-card-table">
+        <table class="oy-table">
+          <thead>
+            <tr><th>Syarat</th><th>Jenis</th><th>Status</th><th>Profilmu</th></tr>
+          </thead>
+          <tbody>
+          {% for c in ev.criteria %}
+            <tr>
+              <td>
+                <b>{{ c.label }}</b>
+                {% if not c.mandatory %}<span class="oy-pill oy-pill-neutral" style="margin-left:6px">opsional</span>{% endif %}
+              </td>
+              <td><span class="oy-gate-{{ c.gate }}" title="{{ G[c.gate] }}">{{ gate_short.get(c.gate, G[c.gate]) }}</span></td>
+              <td>{{ m.badge(c.status) }}</td>
+              <td class="oy-small oy-muted">{{ c.message }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="dokumen" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <h2 class="oy-h2">Dokumen persiapan</h2>
+        <span class="oy-small oy-muted">{{ ev.documents.required_count - ev.documents.missing_count }}/{{ ev.documents.required_count }} siap</span>
+      </div>
+      {% for g in ev.documents.groups %}
+      <div class="oy-card">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px">
+          <div>
+            <b>Tahap {{ g.order }}: {{ g.kapan }}</b>
+            {% if g.start %}<span class="oy-small oy-muted2"> · {{ fmt_date(g.start) }}{% if g.end and g.end != g.start %} – {{ fmt_date(g.end) }}{% endif %}</span>{% endif %}
+          </div>
+          {% if g['items'] %}<span class="oy-small oy-muted2">{{ g.missing|length ~ ' wajib belum siap' if g.missing else 'semua wajib siap' }}</span>{% endif %}
+        </div>
+        {% for i in g['items'] %}
+        <form class="oy-doc-row" method="post" action="{{ url_for('documents') }}">
+          <input type="hidden" name="document_id" value="{{ i.document_id }}">
+          <label class="oy-doc-label">
+            <input type="checkbox" name="punya" value="1" {{ 'checked' if i.status == 'AVAILABLE' }} onchange="this.form.submit()">
+            <span>
+              <b>{{ i.name }}</b>
+              {% if not i.mandatory %} <span class="oy-pill oy-pill-neutral">opsional</span>{% endif %}
+              <div class="oy-small oy-muted2">{{ i.description }}</div>
+            </span>
+          </label>
+          {{ m.badge(i.status) }}
+          <noscript><button type="submit" class="oy-btn-primary">Simpan</button></noscript>
+        </form>
+        {% else %}
+        <div class="oy-small oy-muted2">Tidak ada dokumen yang diminta pada tahap ini.</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<dialog id="rulesSheet" class="oy-sheet" aria-labelledby="rulesSheetTitle">
+  <div class="oy-sheet-inner">
+    <div class="oy-sheet-head">
+      <div>
+        <div class="oy-sub">Aturan produksi &amp; jejak inferensi</div>
+        <h2 id="rulesSheetTitle" class="oy-h2">{{ ev.scheme_name }}</h2>
+      </div>
+      <button type="button" class="oy-sheet-close" onclick="this.closest('dialog').close()" aria-label="Tutup">✕</button>
+    </div>
+
+    <div class="oy-sheet-box" style="padding:14px 16px">
+      <div class="oy-small">
+        <b>Kelayakan ({{ ev.eligibility.rule_id }}):</b> {{ ev.eligibility.explanation }}
+      </div>
+      <div class="oy-small" style="margin-top:6px">
+        <b>Kesiapan ({{ ev.readiness.rule_id }}):</b> {{ ev.readiness.explanation }}
+      </div>
+      <div class="oy-small oy-muted2" style="margin-top:6px">
+        Pendaftaran: {{ fmt_date(ev.period.registration_start) }} – {{ fmt_date(ev.period.registration_end) }} · Sumber:
+        {% for sid in ev.source_ids %}{{ m.source_link(sid, show_verified_at=true) }}{{ ', ' if not loop.last }}{% endfor %}
+      </div>
+    </div>
+
+    <div class="oy-sheet-box">
+      <table class="oy-table oy-small">
+        <thead><tr><th>Kode</th><th>Aturan &amp; jejak</th><th>Sumber</th></tr></thead>
+        <tbody>
+          {% for c in ev.criteria %}
+          <tr>
+            <td class="mono"><b>{{ c.id }}</b></td>
+            <td>
+              <div class="mono">{{ c.rule }}</div>
+              <div class="oy-muted2">aturan {{ c.fired }} · {{ c.message }}</div>
+              {% if c.parts %}
+              <ul class="oy-trace-list" style="margin-top:4px">
+                {% for p in c.parts %}<li>{{ m.badge(p.status) }} {{ p.message }}</li>{% endfor %}
+              </ul>
+              {% endif %}
+              {% if c.note %}<div class="oy-muted2">Catatan: {{ c.note }}</div>{% endif %}
+              {% set lain = (graph.juga_diminta or {}).get(c.id) if graph and not graph.error else none %}
+              {% if lain %}<div class="oy-muted2">Juga diminta oleh: {% for b in lain %}<a href="{{ url_for('detail', scheme_id=b.id) }}">{{ b.nama }}</a>{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
+            </td>
+            <td>{% for sid in c.source_ids %}{{ m.source_link(sid, show_verified_at=true) }}{{ ', ' if not loop.last }}{% endfor %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if ev.derivations %}
+    <div>
+      <h3 class="oy-h3">Fakta turunan (forward chaining)</h3>
+      <ul class="oy-trace-list">
+        {% for d in ev.derivations %}
+        <li><code>{{ d.rule_id }}</code> {{ d.description }} → <b>{{ d.derived }} = {{ d.value }}</b></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</dialog>
 {% endblock %}

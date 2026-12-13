@@ -1,97 +1,350 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
 {% block title %}Katalog{% endblock %}
+{% block top_title %}Katalog{% endblock %}
 {% block content %}
-<h1>Katalog beasiswa</h1>
-<p class="lead">Hasil pemeriksaan untuk <b>{{ current_student.name }}</b>. Setiap kartu menunjukkan kesimpulan aturan produksi atas kriteria wajib dan data yang masih dibutuhkan.</p>
+{% set n_el = all_evals|selectattr('eligibility.status', 'equalto', 'ELIGIBLE')|list|length %}
+{% set n_unk = all_evals|selectattr('eligibility.status', 'equalto', 'UNDETERMINED')|list|length %}
+{% set n_no = all_evals|selectattr('eligibility.status', 'equalto', 'NOT_ELIGIBLE')|list|length %}
+{% set n_open = all_evals|selectattr('period.registration_status', 'equalto', 'Dibuka')|list|length %}
+{% set n_open_el = all_evals|selectattr('period.registration_status', 'equalto', 'Dibuka')|selectattr('eligibility.status', 'equalto', 'ELIGIBLE')|list|length %}
+{% set kampus_id = current_student.get('profile', {}).get('kampus') %}
+{% set kampus_name = kb.institutions[kampus_id].name if kampus_id in kb.institutions else ('Perguruan tinggi lainnya' if kampus_id == 'LAINNYA' else none) %}
+{% set spotlight = namespace(missing=[], unknown=false, near=[]) %}
+{% for ev_item in all_evals %}
+  {% if ev_item.unknown %}
+    {% set spotlight.unknown = true %}
+    {% for field in ev_item.missing_fields %}
+      {% if field.label not in spotlight.missing %}
+        {% set _ = spotlight.missing.append(field.label) %}
+      {% endif %}
+    {% endfor %}
+  {% elif ev_item.eligibility.status == 'NOT_ELIGIBLE' and ev_item.failed|length == 1 %}
+    {% set _ = spotlight.near.append(ev_item) %}
+  {% endif %}
+{% endfor %}
+{% set missing_summary -%}
+  {% if spotlight.missing %}Lengkapi {{ spotlight.missing[:4]|join(', ') }}
+  {% elif spotlight.unknown %}Ada kriteria kelayakan yang masih belum diketahui.
+  {% else %}Semua data kelayakan wajib sudah terisi.
+  {% endif %}
+{%- endset %}
 
-{{ m.changes_box(changes) }}
+<section class="oy-band oy-band-bg">
+  <div class="oy-container">
+    {{ m.changes_box(changes) }}
 
-{% if graph and graph.error %}{{ m.graph_error(graph) }}
-{% elif graph and (graph.hampir_cocok or graph.data_berpengaruh) %}
-<div class="card kg">
-  <div class="kg-head"><h3>Dari knowledge graph</h3><span class="badge b-neutral">Neo4j</span></div>
-  <div class="grid cols-2">
-    {% if graph.data_berpengaruh %}
-    <div>
-      <div class="kg-title">Data yang paling berpengaruh</div>
-      <ul class="small kg-list">
-      {% for d in graph.data_berpengaruh %}
-        <li><b>{{ d.data }}</b> menentukan {{ d.beasiswa|length }} beasiswa yang belum pasti:
-          {% for b in d.beasiswa %}<a href="{{ url_for('detail', scheme_id=b.id) }}">{{ b.nama }}</a>{{ ', ' if not loop.last }}{% endfor %}</li>
-      {% endfor %}
-      </ul>
-      <a class="btn primary" href="{{ url_for('profile') }}">Lengkapi profil</a>
+    {% if is_demo_student %}
+    <div class="oy-demo-banner">
+      <div class="oy-small">
+        <b>Sedang melihat simulasi profil contoh</b>
+        <span class="oy-muted">({{ current_student.name }})</span>
+      </div>
+      <form method="post" action="{{ url_for('students') }}">
+        <input type="hidden" name="student_id" value="__mine__">
+        <input type="hidden" name="next" value="{{ url_for('profile') }}">
+        <button type="submit" class="oy-btn-secondary">Buat / Gunakan Profil Saya</button>
+      </form>
     </div>
     {% endif %}
-    {% if graph.hampir_cocok %}
-    <div>
-      <div class="kg-title">Gagal hanya karena satu syarat</div>
-      <ul class="small kg-list">
-      {% for h in graph.hampir_cocok %}
-        <li><a href="{{ url_for('detail', scheme_id=h.id) }}"><b>{{ h.nama }}</b></a>: {{ h.syarat }}
-          <div class="muted">{{ h.karena }}</div></li>
-      {% endfor %}
-      </ul>
+
+    {% if not current_student.get('profile') %}
+    <div class="oy-onboarding-card">
+      <div class="oy-onboarding-text">
+        <div class="oy-sub">Mulai dari profilmu</div>
+        <h2 class="oy-h2" style="margin-top:4px">Cek kelayakanmu di {{ all_evals|length }} skema beasiswa S1</h2>
+        <p class="oy-small oy-muted" style="margin:6px 0 0">Isi data inti kampus, semester, dan IPK untuk melihat beasiswa yang cocok, hampir cocok, serta dokumen yang perlu disiapkan.</p>
+      </div>
+      <div class="oy-onboarding-actions">
+        <a href="{{ url_for('profile') }}" class="oy-btn-primary" style="padding:9px 18px">Isi Profil Sekarang</a>
+        <form method="post" action="{{ url_for('students') }}">
+          <input type="hidden" name="student_id" value="profil-lengkap">
+          <input type="hidden" name="next" value="{{ url_for('catalog') }}">
+          <button type="submit" class="oy-btn-secondary">Coba Profil Contoh</button>
+        </form>
+      </div>
     </div>
+    {% endif %}
+
+    <div class="oy-hero-row">
+      <div class="oy-hero-stack">
+        <div class="oy-sub">{{ current_student.name }}{% if kampus_name %} · {{ kampus_name }}{% endif %}</div>
+        <h1 class="oy-h1">Katalog Beasiswa</h1>
+        <p class="oy-two-tone">
+          <b>{{ n_open_el }} sedang dibuka &amp; cocok</b> · <b>{{ n_el }} cocok</b> · <b>{{ n_unk }} belum pasti</b> · <b>{{ n_no }} tidak cocok</b>
+        </p>
+      </div>
+      <button type="button" class="oy-more" onclick="document.getElementById('derivationSheet').showModal()">
+        <span>Data turunan profil</span>
+        <span class="plus">+</span>
+      </button>
+    </div>
+
+    {% if graph and graph.error %}
+      {{ m.graph_error(graph) }}
+    {% elif graph and (graph.data_berpengaruh or graph.hampir_cocok) %}
+      {% set near_ids = spotlight.near|map(attribute='scheme_id')|list %}
+      {% set graph_near = graph.hampir_cocok|selectattr('id', 'in', near_ids)|list %}
+      <div class="oy-spotlight">
+        <div class="oy-spotlight-col">
+          <div class="oy-spotlight-eyebrow">Prioritas data · Neo4j <span class="oy-spotlight-muted" style="font-weight:500">· Dari knowledge graph</span></div>
+          <div class="oy-spotlight-title">Data yang paling berpengaruh</div>
+          {% if graph.data_berpengaruh %}
+          <ul class="oy-spotlight-list">
+            {% for d in graph.data_berpengaruh[:3] %}
+            <li><b>{{ d.data }}</b> <span class="oy-spotlight-muted">({{ d.beasiswa|length }} skema:
+              {% for b in d.beasiswa %}<a href="{{ url_for('detail', scheme_id=b.id) }}">{{ b.nama }}</a>{{ ', ' if not loop.last }}{% endfor %})</span></li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="oy-small oy-spotlight-muted">{{ missing_summary }}</div>
+          {% endif %}
+          <a href="{{ url_for('profile') }}" class="oy-link oy-spotlight-link">Buka profil</a>
+        </div>
+        <div class="oy-spotlight-col">
+          <div class="oy-small oy-spotlight-muted" style="font-weight:600">Gagal hanya karena satu syarat</div>
+          {% if graph_near %}
+          <ul class="oy-spotlight-list">
+            {% for h in graph_near[:3] %}
+            <li>
+              <div class="oy-spotlight-item">
+                <a href="{{ url_for('detail', scheme_id=h.id) }}"><b>{{ h.nama }}</b></a>
+                <span class="oy-spotlight-muted">{{ h.syarat }}</span>
+              </div>
+              <div class="oy-spotlight-muted">{{ h.karena }}</div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="oy-small oy-spotlight-muted">Belum ada skema di kategori ini.</div>
+          {% endif %}
+        </div>
+      </div>
+    {% elif graph is none %}
+      <div class="oy-spotlight">
+        <div class="oy-spotlight-col">
+          <div class="oy-spotlight-eyebrow">Prioritas data</div>
+          <div class="oy-spotlight-title">{{ missing_summary }}</div>
+          <a href="{{ url_for('profile') }}" class="oy-link oy-spotlight-link">Buka profil</a>
+        </div>
+        <div class="oy-spotlight-col">
+          <div class="oy-small oy-spotlight-muted" style="font-weight:600">Hampir cocok (kurang 1 syarat)</div>
+          {% if spotlight.near %}
+          <ul class="oy-spotlight-list">
+            {% for h in spotlight.near[:3] %}
+            <li class="oy-spotlight-item">
+              <a href="{{ url_for('detail', scheme_id=h.scheme_id) }}"><b>{{ h.scheme_name }}</b></a>
+              <span class="oy-spotlight-muted">{{ h.failed[0].label }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <div class="oy-small oy-spotlight-muted">Belum ada skema di kategori ini.</div>
+          {% endif %}
+        </div>
+      </div>
     {% endif %}
   </div>
-</div>
-{% endif %}
+</section>
 
-<div class="filters" role="group" aria-label="Saring berdasarkan hasil">
-  <a class="chip {{ 'active' if not only }}" href="{{ url_for('catalog') }}">Semua ({{ all_evals|length }})</a>
-  {% for st in ['ELIGIBLE', 'UNDETERMINED', 'NOT_ELIGIBLE'] %}
-  {% set n = all_evals|selectattr('eligibility.status', 'equalto', st)|list|length %}
-  <a class="chip {{ 'active' if only == st }}" href="{{ url_for('catalog', filter=st) }}">{{ S[st] }} ({{ n }})</a>
-  {% endfor %}
-</div>
-
-<div class="grid cols-2">
-{% for e in evals %}
-  {% set mand = e.criteria|selectattr('mandatory')|rejectattr('status', 'equalto', 'NOT_APPLICABLE')|list %}
-  {% set npass = mand|selectattr('status', 'equalto', 'PASS')|list|length %}
-  {% set nfail = e.failed|length %}
-  {% set nunk = e.unknown|length %}
-  {% set total = mand|length or 1 %}
-  <article class="card scheme-card">
-    <div class="head">
-      <div>
-        <h3><a href="{{ url_for('detail', scheme_id=e.scheme_id) }}">{{ e.scheme_name }}</a></h3>
-        <div class="provider">{{ e.provider }} · {{ e.period.name }} · pendaftaran {{ e.period.registration_status|lower }}</div>
+<section class="oy-band oy-band-alt">
+  <div class="oy-container">
+    <div class="oy-catalog-toolbar">
+      <div class="oy-catalog-search">
+        <span class="oy-search-icon" aria-hidden="true">⌕</span>
+        <input id="catalogSearch" type="search" class="oy-input" placeholder="Cari nama beasiswa atau penyelenggara…" aria-label="Cari beasiswa di katalog">
       </div>
-      <div style="text-align:right">
-        {{ m.badge(e.eligibility.status) }}
-        {% if e.eligibility.status == 'ELIGIBLE' %}<div style="margin-top:4px">{{ m.badge(e.readiness.status) }}</div>{% endif %}
+      <div class="oy-catalog-filter-row">
+        <div class="oy-seg oy-catalog-filters" role="group" aria-label="Saring berdasarkan hasil">
+          <a class="{{ 'active' if not only }}" href="{{ url_for('catalog', open='1' if only_open else none) }}">Semua ({{ all_evals|length }})</a>
+          <a class="{{ 'active' if only == 'ELIGIBLE' }}" href="{{ url_for('catalog', filter='ELIGIBLE', open='1' if only_open else none) }}">Cocok ({{ n_el }})</a>
+          <a class="{{ 'active' if only == 'UNDETERMINED' }}" href="{{ url_for('catalog', filter='UNDETERMINED', open='1' if only_open else none) }}">Belum pasti ({{ n_unk }})</a>
+          <a class="{{ 'active' if only == 'NOT_ELIGIBLE' }}" href="{{ url_for('catalog', filter='NOT_ELIGIBLE', open='1' if only_open else none) }}">Tidak cocok ({{ n_no }})</a>
+        </div>
+        <a class="oy-toggle-pill {{ 'active' if only_open }}" href="{{ url_for('catalog', filter=only if only else none, open=none if only_open else '1') }}">
+          Sedang dibuka ({{ n_open }})
+        </a>
       </div>
     </div>
-    <div class="meter" aria-hidden="true">
-      <span class="m-pass" style="width: {{ 100 * npass / total }}%"></span>
-      <span class="m-fail" style="width: {{ 100 * nfail / total }}%"></span>
-      <span class="m-unknown" style="width: {{ 100 * nunk / total }}%"></span>
+
+    {% macro scheme_card(e) -%}
+      {% set mand = e.criteria|selectattr('mandatory')|selectattr('gate', 'equalto', 'fixed')|rejectattr('status', 'equalto', 'NOT_APPLICABLE')|list %}
+      {% set npass = mand|selectattr('status', 'equalto', 'PASS')|list|length %}
+      {% set nfail = mand|selectattr('status', 'equalto', 'FAIL')|list|length %}
+      {% set nunk = e.unknown|length %}
+      {% set total = mand|length or 1 %}
+      <article class="oy-scheme-card" data-search="{{ (e.scheme_name ~ ' ' ~ e.program_name ~ ' ' ~ e.provider)|lower }}">
+        <div class="oy-scheme-head">
+          <div style="min-width:0">
+            <div class="oy-sub">{{ e.provider }}</div>
+            <a class="oy-scheme-title" href="{{ url_for('detail', scheme_id=e.scheme_id) }}">{{ e.scheme_name }}</a>
+          </div>
+          <div class="oy-scheme-badges">
+            {{ m.badge(e.eligibility.status) }}
+            {% if e.eligibility.status == 'ELIGIBLE' %}{{ m.badge(e.readiness.status) }}{% endif %}
+            {% if e.priority.is_near_match %}<span class="oy-pill oy-pill-warn">Hampir cocok</span>{% endif %}
+          </div>
+        </div>
+
+        <div class="oy-scheme-meta">
+          {% if e.period.registration_status == 'Dibuka' %}
+            <span class="oy-pill oy-pill-pass">Dibuka · {{ e.period.deadline_badge }}</span>
+          {% elif e.period.registration_status == 'Belum dibuka' %}
+            <span class="oy-pill oy-pill-neutral">Belum dibuka · {{ e.period.deadline_badge }}</span>
+          {% else %}
+            <span class="oy-pill oy-pill-neutral">Ditutup</span>
+          {% endif %}
+          {% if e.verification.verified_at %}
+            {% if e.verification.status == 'terverifikasi' %}
+              <span class="oy-verified-tag">Diverifikasi {{ fmt_date(e.verification.verified_at) }}</span>
+            {% else %}
+              <span class="oy-verified-tag oy-verified-warn">Perlu verifikasi · dicek {{ fmt_date(e.verification.verified_at) }}</span>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        <div class="oy-meter" aria-hidden="true">
+          <span class="m-pass" style="width: {{ 100 * npass / total }}%"></span>
+          <span class="m-fail" style="width: {{ 100 * nfail / total }}%"></span>
+          <span class="m-unknown" style="width: {{ 100 * nunk / total }}%"></span>
+        </div>
+
+        <div class="oy-counts">
+          <span><b>{{ npass }}</b> terpenuhi</span>
+          <span><b>{{ nfail }}</b> gagal</span>
+          <span><b>{{ nunk }}</b> belum diketahui</span>
+          <span>dari {{ mand|length }} syarat utama</span>
+        </div>
+
+        <div class="oy-scheme-foot">
+          <span class="oy-scheme-note">
+            {% if e.failed %}
+              <b>Gagal:</b> {{ e.failed[0].message }}
+            {% elif e.missing_fields %}
+              Butuh: {{ e.missing_fields|map(attribute='label')|join(', ') }}
+            {% elif e.preparation.commitments_pending %}
+              Perlu konfirmasi komitmen
+            {% else %}
+              Dokumen {{ e.documents.required_count - e.documents.missing_count }}/{{ e.documents.required_count }}
+            {% endif %}
+          </span>
+          <a class="oy-link" style="flex-shrink:0" href="{{ url_for('detail', scheme_id=e.scheme_id) }}">Rincian</a>
+        </div>
+      </article>
+    {%- endmacro %}
+
+    {% set active_evals = evals|rejectattr('priority.collapsed')|list %}
+    {% set collapsed_evals = evals|selectattr('priority.collapsed')|list %}
+
+    <div id="catalogSearchEmpty" class="oy-card oy-empty-active" hidden>
+      Tidak ditemukan beasiswa yang cocok dengan kata kunci pencarian.
     </div>
-    <div class="counts">
-      <span><b>{{ npass }}</b> terpenuhi</span>
-      <span><b>{{ nfail }}</b> gagal</span>
-      <span><b>{{ nunk }}</b> belum diketahui</span>
-      <span>dari {{ mand|length }} kriteria wajib</span>
-    </div>
-    {% if e.failed %}
-    <div class="small"><b>Gagal:</b>
-      <ul>{% for c in e.failed[:3] %}<li>{{ c.message }}</li>{% endfor %}</ul>
-    </div>
+
+    {% if not evals %}
+      <p class="oy-muted">Tidak ada beasiswa dengan hasil ini.</p>
+    {% else %}
+      {% if active_evals %}
+      <div class="oy-grid-2" id="activeSchemesGrid">
+        {% for e in active_evals %}{{ scheme_card(e) }}{% endfor %}
+      </div>
+      {% elif collapsed_evals and only != 'NOT_ELIGIBLE' %}
+      <div class="oy-card oy-empty-active">
+        Belum ada beasiswa aktif yang cocok atau hampir cocok untuk profil dan tanggal saat ini. Lihat daftar beasiswa yang ditutup atau tidak cocok di bawah ini.
+      </div>
+      {% endif %}
+
+      {% if collapsed_evals %}
+      {% set open_collapsed = (only == 'NOT_ELIGIBLE') or (not active_evals) %}
+      <details id="collapsedSchemesDetails" class="oy-collapsed-section"{{ ' open' if open_collapsed }} data-default-open="{{ '1' if open_collapsed else '0' }}">
+        <summary>
+          <span id="collapsedSchemesCount">Ditutup / Tidak cocok ({{ collapsed_evals|length }} skema)</span>
+          <span class="oy-small oy-muted2">{{ 'Ditampilkan' if open_collapsed else 'Lihat daftar' }}</span>
+        </summary>
+        <div class="oy-grid-2" id="collapsedSchemesGrid" style="margin-top:14px">
+          {% for e in collapsed_evals %}{{ scheme_card(e) }}{% endfor %}
+        </div>
+      </details>
+      {% endif %}
     {% endif %}
-    {% if e.missing_fields %}
-    <div class="small"><b>Data yang masih dibutuhkan:</b> {{ e.missing_fields|map(attribute='label')|join(', ') }}</div>
-    {% endif %}
-    <div class="foot">
-      <span>Dokumen: {{ m.badge(e.documents.status) }}
-        <span class="muted">{{ e.documents.required_count - e.documents.missing_count }}/{{ e.documents.required_count }} wajib siap</span></span>
-      <a href="{{ url_for('detail', scheme_id=e.scheme_id) }}">Lihat penjelasan →</a>
+  </div>
+</section>
+
+<dialog id="derivationSheet" class="oy-sheet" aria-labelledby="derivationSheetTitle">
+  <div class="oy-sheet-inner">
+    <div class="oy-sheet-head">
+      <h2 id="derivationSheetTitle" class="oy-h2">Data Turunan Profil</h2>
+      <button type="button" class="oy-sheet-close" onclick="this.closest('dialog').close()" aria-label="Tutup">✕</button>
     </div>
-  </article>
-{% else %}
-  <p class="muted">Tidak ada beasiswa dengan hasil ini.</p>
-{% endfor %}
-</div>
+    {% if derivations %}
+    <div class="oy-sheet-box">
+      <table class="oy-table oy-small">
+        <thead><tr><th>Aturan</th><th>Fakta turunan</th><th>Nilai</th></tr></thead>
+        <tbody>
+          {% for d in derivations %}
+          <tr>
+            <td class="mono"><b>{{ d.rule_id }}</b></td>
+            <td>{{ kb.attributes[d.derived].label if d.derived in kb.attributes else d.derived }}<div class="oy-muted2">{{ d.description }}</div></td>
+            <td><b>{{ d.value }}</b></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="oy-small oy-muted" style="margin:0">Belum ada fakta yang diturunkan otomatis dari profil saat ini. Pilih kampus, prodi, atau domisili di halaman Profil untuk mengaktifkan derivasi <code>R-D1</code>–<code>R-D9</code>.</p>
+    {% endif %}
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var inp = document.getElementById('catalogSearch');
+  if (!inp) return;
+  var activeGrid = document.getElementById('activeSchemesGrid');
+  var collapsedDetails = document.getElementById('collapsedSchemesDetails');
+  var collapsedGrid = document.getElementById('collapsedSchemesGrid');
+  var collapsedLabel = document.getElementById('collapsedSchemesCount');
+  var emptyBox = document.getElementById('catalogSearchEmpty');
+
+  function applySearch() {
+    var q = (inp.value || '').trim().toLowerCase();
+    var totalShown = 0;
+    var activeShown = 0;
+    var collapsedShown = 0;
+
+    if (activeGrid) {
+      activeGrid.querySelectorAll('.oy-scheme-card').forEach(function (card) {
+        var hay = card.getAttribute('data-search') || '';
+        var show = !q || hay.indexOf(q) !== -1;
+        card.style.display = show ? '' : 'none';
+        if (show) { activeShown++; totalShown++; }
+      });
+    }
+    if (collapsedGrid && collapsedDetails) {
+      collapsedGrid.querySelectorAll('.oy-scheme-card').forEach(function (card) {
+        var hay = card.getAttribute('data-search') || '';
+        var show = !q || hay.indexOf(q) !== -1;
+        card.style.display = show ? '' : 'none';
+        if (show) { collapsedShown++; totalShown++; }
+      });
+      if (collapsedLabel) {
+        collapsedLabel.textContent = 'Ditutup / Tidak cocok (' + collapsedShown + ' skema)';
+      }
+      if (q) {
+        collapsedDetails.hidden = (collapsedShown === 0);
+        if (collapsedShown > 0) collapsedDetails.open = true;
+      } else {
+        collapsedDetails.hidden = false;
+        collapsedDetails.open = collapsedDetails.getAttribute('data-default-open') === '1';
+      }
+    }
+    if (emptyBox) {
+      emptyBox.hidden = !(q && totalShown === 0);
+    }
+  }
+  inp.addEventListener('input', applySearch);
+})();
+</script>
 {% endblock %}
