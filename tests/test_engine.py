@@ -1,10 +1,12 @@
 """Skenario demonstrasi (proposal 5.1 & 5.2) dan perilaku aturan lainnya."""
 from datetime import date
 
-from beasiswa.engine import (ELIGIBLE, FAIL, NA, NOT_ELIGIBLE, PASS, UNDETERMINED, UNKNOWN,
-                             derive, diff_evaluations, evaluate_all, evaluate_scheme,
-                             normalize_profile, rule_text)
-from beasiswa.kb import get_kb
+from beasiswa.engine import (COMPLETE, DOCS_INCOMPLETE, ELIGIBLE, FAIL, INCOMPLETE, NA,
+                             NEEDS_PREPARATION, NOT_ELIGIBLE, NOT_READY, PASS, READY,
+                             UNDETERMINED, UNKNOWN, derive, diff_evaluations, eval_condition,
+                             evaluate_all, evaluate_scheme, fmt_value, normalize_profile,
+                             rule_text)
+from beasiswa.kb import Scheme, get_kb
 
 KB = get_kb()
 TODAY = date(2026, 11, 27)
@@ -161,20 +163,135 @@ def test_dokumen_dikelompokkan_per_tahap_seleksi():
 
 
 def test_kesiapan_mendaftar_menggabungkan_kelayakan_dan_dokumen():
-    """R-R*: kelayakan tetap dari kriteria; dokumen hanya menentukan kesiapan mendaftar."""
+    """R-R*: kelayakan tetap dari kriteria; persiapan menentukan kesiapan mendaftar."""
+    assert DOCS_INCOMPLETE == NEEDS_PREPARATION
     layak = dict(PROPOSAL_51, ips_terakhir=3.40)
     e = ev("SCH-BCAF-2026", **layak)
     assert e["eligibility"]["status"] == ELIGIBLE
-    assert e["documents"]["status"] == "INCOMPLETE"
-    assert e["readiness"]["status"] == "DOCS_INCOMPLETE"
+    assert e["documents"]["status"] == INCOMPLETE
+    assert e["preparation"]["status"] == INCOMPLETE
+    assert e["readiness"]["status"] == NEEDS_PREPARATION
     assert e["readiness"]["rule_id"] == "R-R2"
 
     semua = {r["document_id"]: True for r in KB.schemes["SCH-BCAF-2026"].document_requirements}
     e2 = ev("SCH-BCAF-2026", **layak, documents=semua)
     assert e2["eligibility"]["status"] == ELIGIBLE
-    assert e2["readiness"]["status"] == "READY"
+    assert e2["readiness"]["status"] == READY
     assert e2["readiness"]["rule_id"] == "R-R1"
 
     e3 = ev("SCH-BCAF-2026", **PROPOSAL_51, documents=semua)
     assert e3["eligibility"]["status"] == UNDETERMINED
-    assert e3["readiness"]["status"] == "NOT_READY"
+    assert e3["readiness"]["status"] == NOT_READY
+
+
+def test_derivasi_kampus_prodi_domisili_dan_ekonomi():
+    raw = {
+        "kampus": "ITS", "prodi": "INFORMATIKA", "domisili_kota": "Surabaya",
+        "penghasilan_ortu": 3500000, "jumlah_tanggungan": 4, "menerima_beasiswa_lain": False,
+    }
+    facts, trace = derive(normalize_profile(raw, KB), KB)
+    assert facts["jenis_pt"] == "PTN"
+    assert facts["akreditasi_kampus"] == "Unggul"
+    assert facts["rumpun_ilmu"] == "STEM"
+    assert facts["domisili_provinsi"] == "Jawa Timur"
+    assert facts["daerah_3t"] is False
+    assert facts["penghasilan_per_kapita"] == 875000
+    assert [t["rule_id"] for t in trace[:6]] == ["R-D1", "R-D2", "R-D3", "R-D4", "R-D5", "R-D6"]
+    assert fmt_value(KB, "penghasilan_ortu", 3500000) == "Rp3.500.000"
+    assert fmt_value(KB, "kampus", "BINUS") == "Universitas Bina Nusantara"
+
+
+def test_override_manual_saat_lainnya():
+    # Kampus LAINNYA -> minta jenis_pt dan akreditasi_kampus manual di Profil Tambahan
+    base_pts = dict(wni=True, domisili_kota="Surabaya", jenjang="S1", status_aktif=True,
+                    semester=4, desil_dtks=4, menerima_beasiswa_lain=False)
+    e_empty = ev("SCH-PTS-2026", **base_pts)
+    mf_empty = {m["field"]: m for m in e_empty["missing_fields"]}
+    assert "kampus" in mf_empty and mf_empty["kampus"]["tier"] == "core"
+
+    e_lain = ev("SCH-PTS-2026", **base_pts, kampus="LAINNYA")
+    mf_lain = {m["field"]: m for m in e_lain["missing_fields"]}
+    assert mf_lain["jenis_pt"]["tier"] == "additional"
+    assert mf_lain["akreditasi_kampus"]["tier"] == "additional"
+
+    e_override = ev("SCH-PTS-2026", **base_pts, kampus="LAINNYA", jenis_pt="PTN",
+                    akreditasi_kampus="Baik Sekali")
+    assert e_override["eligibility"]["status"] == ELIGIBLE
+
+
+def test_gerbang_preparable_wajib_dan_opsional():
+    # Opsional (K-SB-10 TOEFL) tidak membuat persiapan INCOMPLETE
+    sb_docs = {"DOK-KARYA-TULIS": True}
+    e_sb = ev("SCH-SB-2025", **PROPOSAL_51, toefl=450, documents=sb_docs)
+    assert e_sb["eligibility"]["status"] == ELIGIBLE
+    assert e_sb["preparation"]["status"] == COMPLETE
+    assert e_sb["readiness"]["status"] == READY
+
+    # Wajib preparable: kosong atau di bawah target -> ELIGIBLE + NEEDS_PREPARATION
+    dummy = Scheme("SCH-PREP", "Skema Uji Persiapan", "", KB.programs[0], criteria=[
+        {"id": "K-P1", "label": "WNI", "type": "PersonalCriterion", "gate": "fixed",
+         "field": "wni", "operator": "is_true", "mandatory": True, "source_ids": ["SRC-SB-ITB"]},
+        {"id": "K-P2", "label": "IELTS ≥ 6,50", "type": "PreparationCriterion", "gate": "preparable",
+         "field": "ielts", "operator": "gte", "value": 6.5, "mandatory": True, "source_ids": ["SRC-SB-ITB"]},
+    ], document_requirements=[])
+    e_unk = evaluate_scheme(dummy, {"wni": True}, KB, TODAY)
+    assert e_unk["eligibility"]["status"] == ELIGIBLE
+    assert e_unk["readiness"]["status"] == NEEDS_PREPARATION
+    e_low = evaluate_scheme(dummy, {"wni": True, "ielts": 5.5}, KB, TODAY)
+    assert e_low["eligibility"]["status"] == ELIGIBLE
+    assert e_low["readiness"]["status"] == NEEDS_PREPARATION
+    e_ok = evaluate_scheme(dummy, {"wni": True, "ielts": 7.0}, KB, TODAY)
+    assert e_ok["eligibility"]["status"] == ELIGIBLE
+    assert e_ok["readiness"]["status"] == READY
+
+
+def test_gerbang_commitment_bakti_bca():
+    base = dict(PROPOSAL_51, semester=3, ipk=3.20, tanggal_lahir="2006-05-01",
+                belum_menikah=True, bekerja_full_time=False,
+                documents={"DOK-REKOM-FINANSIAL": True, "DOK-ORGANISASI": True})
+    e_unk = ev("SCH-BB-FIN", **base)
+    assert e_unk["eligibility"]["status"] == ELIGIBLE
+    assert e_unk["readiness"]["status"] == NEEDS_PREPARATION
+    assert len(e_unk["preparation"]["commitments_pending"]) == 1
+
+    e_no = ev("SCH-BB-FIN", **base, commitments={"bersedia_program_pengembangan": False})
+    assert e_no["eligibility"]["status"] == NOT_ELIGIBLE
+    assert e_no["readiness"]["status"] == NOT_READY
+
+    e_yes = ev("SCH-BB-FIN", **base, commitments={"bersedia_program_pengembangan": True})
+    assert e_yes["eligibility"]["status"] == ELIGIBLE
+    assert e_yes["readiness"]["status"] == READY
+    diffs = diff_evaluations([e_unk], [e_yes])
+    assert len(diffs) == 1
+    assert diffs[0]["readiness_before"] == NEEDS_PREPARATION
+    assert diffs[0]["readiness_after"] == READY
+    assert len(diffs[0]["commitments"]) == 1
+
+
+def test_no_overlap_pengecualian_kipk():
+    cond = {"field": "periode_beasiswa_lain", "operator": "no_overlap",
+            "value": {"start": "2026-01", "end": "2026-12", "exclude_types": ["KIP-K"]}}
+    f_kipk, _ = derive(normalize_profile({
+        "menerima_beasiswa_lain": True, "jenis_beasiswa_lain": "KIP-K",
+        "beasiswa_lain_mulai": "2025-08",
+    }, KB), KB)
+    assert eval_condition(cond, f_kipk, KB)["status"] == PASS
+    f_lain, _ = derive(normalize_profile({
+        "menerima_beasiswa_lain": True, "jenis_beasiswa_lain": "Swasta_Yayasan",
+        "beasiswa_lain_mulai": "2025-08",
+    }, KB), KB)
+    assert eval_condition(cond, f_lain, KB)["status"] == FAIL
+
+
+def test_program_baru_bank_indonesia_dan_pemuda_tangguh():
+    p_bi = dict(PROPOSAL_51, semester=4, sks_ditempuh=45, ipk=3.20, tanggal_lahir="2005-05-01")
+    assert ev("SCH-BI-2026", **p_bi)["eligibility"]["status"] == ELIGIBLE
+    assert ev("SCH-BI-2026", **{**p_bi, "sks_ditempuh": 36})["eligibility"]["status"] == NOT_ELIGIBLE
+
+    p_pts = dict(wni=True, kampus="ITS", domisili_kota="Surabaya", jenjang="S1",
+                 status_aktif=True, semester=4, penghasilan_ortu=3500000,
+                 menerima_beasiswa_lain=False)
+    e_pts = ev("SCH-PTS-2026", **p_pts)
+    assert e_pts["eligibility"]["status"] == ELIGIBLE
+    assert crit(e_pts, "K-PTS-04")["status"] == PASS  # akreditasi_kampus diturunkan dari ITS
+    assert ev("SCH-PTS-2026", **{**p_pts, "domisili_kota": "Sidoarjo"})["eligibility"]["status"] == NOT_ELIGIBLE

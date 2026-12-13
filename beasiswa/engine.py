@@ -2,11 +2,13 @@
 
 Alur untuk satu mahasiswa dan satu skema beasiswa:
 
-1. normalize_profile  : masukan formulir -> fakta bertipe (None = belum diketahui)
-2. derive             : forward chaining aturan derivasi (R-D*) sampai tidak ada fakta baru
-3. evaluate_criterion : aturan kriteria (R-C*) -> PASS / FAIL / UNKNOWN / NOT_APPLICABLE
-4. conclude           : aturan kesimpulan (R-E*) dengan resolusi konflik berdasarkan prioritas
-5. evaluate_documents : aturan dokumen (R-DOC*) -> checklist dokumen per tahap seleksi
+1. normalize_profile   : masukan formulir (+ komitmen) -> fakta bertipe (None = belum diketahui)
+2. derive              : forward chaining aturan derivasi (R-D1..R-D9) sampai tidak ada fakta baru
+3. evaluate_criterion  : aturan kriteria (R-C*) -> PASS / FAIL / UNKNOWN / NOT_APPLICABLE
+4. conclude            : aturan kesimpulan (R-E*) berbasis 3 gerbang (fixed, preparable, commitment)
+5. evaluate_documents  : aturan dokumen (R-DOC*) -> checklist dokumen per tahap seleksi
+6. evaluate_preparation: gabungkan dokumen wajib, kriteria preparable wajib, & komitmen belum dijawab
+7. conclude_readiness  : aturan kesiapan (R-R*) -> READY / NEEDS_PREPARATION / NOT_READY
 
 Setiap langkah mencatat aturan yang dijalankan sehingga hasil dapat dijelaskan
 dan ditelusuri ke sumber pengumuman resmi.
@@ -22,7 +24,8 @@ PASS, FAIL, UNKNOWN, NA = "PASS", "FAIL", "UNKNOWN", "NOT_APPLICABLE"
 ELIGIBLE, NOT_ELIGIBLE, UNDETERMINED = "ELIGIBLE", "NOT_ELIGIBLE", "UNDETERMINED"
 AVAILABLE, MISSING = "AVAILABLE", "MISSING"
 COMPLETE, INCOMPLETE = "COMPLETE", "INCOMPLETE"
-READY, DOCS_INCOMPLETE, NOT_READY = "READY", "DOCS_INCOMPLETE", "NOT_READY"
+READY, NEEDS_PREPARATION, NOT_READY = "READY", "NEEDS_PREPARATION", "NOT_READY"
+DOCS_INCOMPLETE = NEEDS_PREPARATION  # alias kompatibilitas mundur
 
 STATUS_LABEL = {
     PASS: "Terpenuhi",
@@ -37,8 +40,14 @@ STATUS_LABEL = {
     COMPLETE: "Lengkap",
     INCOMPLETE: "Belum lengkap",
     READY: "Siap mendaftar",
-    DOCS_INCOMPLETE: "Layak, dokumen belum lengkap",
+    NEEDS_PREPARATION: "Layak, perlu persiapan",
     NOT_READY: "Belum dapat mendaftar",
+}
+
+GATE_LABEL = {
+    "fixed": "Profil tetap",
+    "preparable": "Persiapan / zona abu-abu",
+    "commitment": "Komitmen program",
 }
 
 MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
@@ -47,7 +56,7 @@ MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
 OP_SYMBOL = {"gte": "≥", "lte": "≤", "eq": "=", "in": "∈", "in_known_list": "∈"}
 
 
-# formatting untuk f
+# formatting untuk tampilan & penjelasan
 def fmt_month(ym: str) -> str:
     if ym == "9999-12":
         return "sekarang"
@@ -62,10 +71,23 @@ def fmt_date(iso: str | None) -> str:
     return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
 
 
+def fmt_idr(amount: int | float) -> str:
+    return f"Rp{int(amount):,}".replace(",", ".")
+
+
 def fmt_value(kb: KnowledgeBase, field: str, value: Any) -> str:
     if value is None:
         return "belum diisi"
     attr = kb.attributes.get(field, {})
+    if attr.get("unit") == "idr" and isinstance(value, (int, float)):
+        return fmt_idr(value)
+    coll_name = attr.get("options_from")
+    if coll_name and hasattr(kb, coll_name) and isinstance(value, str):
+        item = getattr(kb, coll_name).get(value)
+        if item and item.get("name"):
+            return item["name"]
+        if value == "LAINNYA":
+            return "Lainnya"
     t = attr.get("type")
     if t == "float":
         return f"{float(value):.2f}".replace(".", ",")
@@ -104,13 +126,21 @@ def _to_bool(v):
 
 
 def normalize_profile(raw: dict, kb: KnowledgeBase) -> dict:
-    """Ubah masukan mentah menjadi fakta bertipe. Nilai kosong/tidak valid -> None."""
+    """Ubah masukan mentah menjadi fakta bertipe. Nilai kosong/tidak valid -> None.
+
+    Mendukung objek `commitments` terpisah untuk atribut bertier `program`, sekaligus
+    tetap kompatibel bila pemanggil lama mengirimkannya langsung pada dict profil.
+    """
     facts: dict[str, Any] = {}
+    commitments = raw.get("commitments") if isinstance(raw.get("commitments"), dict) else {}
     for fid, attr in kb.attributes.items():
         if attr.get("derived"):
             facts[fid] = None
             continue
-        v = raw.get(fid)
+        if attr.get("tier") == "program" and fid in commitments:
+            v = commitments.get(fid)
+        else:
+            v = raw.get(fid)
         if v is None or (isinstance(v, str) and v.strip() == ""):
             facts[fid] = None
             continue
@@ -129,7 +159,10 @@ def normalize_profile(raw: dict, kb: KnowledgeBase) -> dict:
                 int(v[:4]), int(v[5:7])
             elif t in {"enum", "level"}:
                 v = str(v)
-                allowed = attr.get("options") or kb.levels.get(attr.get("scale", ""), [])
+                if attr.get("options_from"):
+                    allowed = kb.options_of(fid)
+                else:
+                    allowed = attr.get("options") or kb.levels.get(attr.get("scale", ""), [])
                 if v not in allowed:
                     v = None
         except (TypeError, ValueError):
@@ -142,7 +175,7 @@ def normalize_profile(raw: dict, kb: KnowledgeBase) -> dict:
     return facts
 
 
-# derivasi
+# --------------------------------------------------------------- 2. derivasi
 def _cond_holds(cond: dict, facts: dict) -> bool:
     v = facts.get(cond["field"])
     op = cond["operator"]
@@ -154,6 +187,10 @@ def _cond_holds(cond: dict, facts: dict) -> bool:
         return v is True
     if op == "is_false":
         return v is False
+    if op == "gte":
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and v >= cond["value"]
+    if op == "lte":
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and v <= cond["value"]
     raise ValueError(f"operator derivasi tidak dikenal: {op}")
 
 
@@ -167,13 +204,25 @@ def _fill_template(tpl, facts):
     return tpl
 
 
+def _compute_value(comp: dict, facts: dict):
+    op = comp["op"]
+    if op == "div_int":
+        num = facts.get(comp["numerator"])
+        den = facts.get(comp["denominator"])
+        if (isinstance(num, (int, float)) and not isinstance(num, bool)
+                and isinstance(den, (int, float)) and not isinstance(den, bool) and den > 0):
+            return int(num) // int(den)
+        return None
+    raise ValueError(f"operasi compute derivasi tidak dikenal: {op}")
+
+
 def derive(facts: dict, kb: KnowledgeBase) -> tuple[dict, list[dict]]:
     """Forward chaining: jalankan aturan derivasi sampai tidak ada fakta baru."""
     facts = dict(facts)
     trace: list[dict] = []
     fired: set[str] = set()
     changed = True
-    while changed: # loop sampai tidak ada fakta baru
+    while changed:
         changed = False
         for rule in kb.rules["derivation_rules"]:
             if rule["id"] in fired:
@@ -187,6 +236,8 @@ def derive(facts: dict, kb: KnowledgeBase) -> tuple[dict, list[dict]]:
                 coll = getattr(kb, lk["collection"])
                 item = coll.get(facts.get(lk["key_field"]))
                 value = item.get(lk["attribute"]) if item else None
+            elif "compute" in then:
+                value = _compute_value(then["compute"], facts)
             elif "template" in then:
                 value = _fill_template(then["template"], facts)
             else:
@@ -205,7 +256,7 @@ def derive(facts: dict, kb: KnowledgeBase) -> tuple[dict, list[dict]]:
     return facts, trace
 
 
-# evaluasi kriteria karena kriteria bisa gabungan (any_of) dan ada syarat keberlakuan (applies_when)
+# ------------------------------------------------------- 3. evaluasi kriteria
 def _missing_inputs(kb: KnowledgeBase, field: str, facts: dict) -> list[str]:
     attr = kb.attributes.get(field, {})
     if attr.get("derived"):
@@ -213,6 +264,14 @@ def _missing_inputs(kb: KnowledgeBase, field: str, facts: dict) -> list[str]:
             if facts.get(src) is None:
                 return [src]
         return attr.get("derived_from", [])[:1]
+    if attr.get("auto_derived_from"):
+        sources = attr["auto_derived_from"]
+        for src in sources:
+            if facts.get(src) is None:
+                return [src]
+            if facts.get(src) == "LAINNYA":
+                return [field]
+        return [field]
     return [field]
 
 
@@ -257,8 +316,9 @@ def eval_condition(cond: dict, facts: dict, kb: KnowledgeBase) -> dict:
                else f"{label}: {fv}, sedangkan ketentuan mensyaratkan {ft(t)}.")
     elif op == "in":
         ok = v in t
-        msg = (f"{label}: {fv}, termasuk yang diizinkan ({'/'.join(t)})." if ok
-               else f"{label}: {fv}, tidak termasuk yang diizinkan ({'/'.join(t)}).")
+        allowed_txt = "/".join(ft(x) for x in t)
+        msg = (f"{label}: {fv}, termasuk yang diizinkan ({allowed_txt})." if ok
+               else f"{label}: {fv}, tidak termasuk yang diizinkan ({allowed_txt}).")
     elif op == "in_known_list":
         if v in t:
             ok = True
@@ -277,11 +337,18 @@ def eval_condition(cond: dict, facts: dict, kb: KnowledgeBase) -> dict:
     elif op == "no_overlap":
         win = f"{fmt_month(t['start'])} – {fmt_month(t['end'])}"
         clash = [p for p in v if _overlaps(p["start"], p["end"], t["start"], t["end"])]
-        ok = not clash
-        if ok:
+        exclude_types = t.get("exclude_types") or []
+        other_type = facts.get("jenis_beasiswa_lain")
+        if clash and exclude_types and other_type in exclude_types:
+            ok = True
+            msg = (f"Beasiswa lain berjenis {other_type} dikecualikan dari larangan tumpang tindih "
+                   f"pada periode {win}.")
+        elif not clash:
+            ok = True
             msg = ("Tidak menerima beasiswa lain." if not v else
                    f"Beasiswa lain ({fv}) tidak beririsan dengan periode terlarang {win}.")
         else:
+            ok = False
             p = clash[0]
             msg = (f"Beasiswa lain ({fmt_month(p['start'])} – {fmt_month(p['end'])}) beririsan "
                    f"dengan periode terlarang {win}.")
@@ -315,7 +382,9 @@ def _condition_text(cond: dict, kb: KnowledgeBase) -> str:
     if op == "is_false":
         return f"{field} = tidak"
     if op == "no_overlap":
-        return f"{field} tidak beririsan [{t['start']} … {t['end']}]"
+        excl = t.get("exclude_types")
+        suffix = f" (kecuali {', '.join(excl)})" if excl else ""
+        return f"{field} tidak beririsan [{t['start']} … {t['end']}]{suffix}"
     if op == "age_lte":
         return f"usia({field}, {t['reference_date']}) ≤ {t['max']}"
     if op == "level_gte":
@@ -331,10 +400,12 @@ def rule_text(crit: dict, kb: KnowledgeBase) -> str:
 
 
 def evaluate_criterion(crit: dict, facts: dict, kb: KnowledgeBase) -> dict:
+    gate = crit.get("gate", "fixed")
     result = {
         "id": crit["id"],
         "label": crit["label"],
         "type": crit.get("type"),
+        "gate": gate,
         "mandatory": crit.get("mandatory", True),
         "field": crit.get("field"),
         "value": fmt_value(kb, crit["field"], facts.get(crit["field"])) if crit.get("field") else None,
@@ -393,16 +464,36 @@ def evaluate_criterion(crit: dict, facts: dict, kb: KnowledgeBase) -> dict:
 
 # ------------------------------------------------------------ 4. kesimpulan
 def conclude(results: list[dict], kb: KnowledgeBase) -> dict:
-    mandatory = [r["status"] for r in results if r["mandatory"]]
+    """Evaluasi gerbang kelayakan (R-E1..R-E3).
+
+    Hanya kriteria wajib ber-gate `fixed` (FAIL -> NOT_ELIGIBLE, UNKNOWN -> UNDETERMINED)
+    dan kriteria wajib ber-gate `commitment` yang FAIL (-> NOT_ELIGIBLE) yang memengaruhi
+    kelayakan. Kriteria `commitment` yang UNKNOWN dan seluruh kriteria `preparable` tidak
+    pernah menjatuhkan kelayakan.
+    """
+    mandatory_all = [r["status"] for r in results if r["mandatory"]]
+
+    def statuses_for(gates: list[str]) -> list[str]:
+        return [r["status"] for r in results if r["mandatory"] and r.get("gate", "fixed") in gates]
+
     for rule in sorted(kb.rules["eligibility_rules"], key=lambda r: r["priority"]):
         cond = rule["if"]
         ok = True
+        if "any_gate_fail" in cond:
+            ok &= FAIL in statuses_for(cond["any_gate_fail"])
+        if "no_gate_fail" in cond:
+            ok &= FAIL not in statuses_for(cond["no_gate_fail"])
+        if "any_gate_unknown" in cond:
+            ok &= UNKNOWN in statuses_for(cond["any_gate_unknown"])
+        if "no_gate_unknown" in cond:
+            ok &= UNKNOWN not in statuses_for(cond["no_gate_unknown"])
+        # kompatibilitas format aturan lama
         if "any_mandatory" in cond:
-            ok &= cond["any_mandatory"] in mandatory
+            ok &= cond["any_mandatory"] in mandatory_all
         if "no_mandatory" in cond:
-            ok &= cond["no_mandatory"] not in mandatory
+            ok &= cond["no_mandatory"] not in mandatory_all
         if "all_mandatory_in" in cond:
-            ok &= all(s in cond["all_mandatory_in"] for s in mandatory)
+            ok &= all(s in cond["all_mandatory_in"] for s in mandatory_all)
         if ok:
             return {"status": rule["then"], "rule_id": rule["id"], "explanation": rule["explanation"]}
     raise RuntimeError("tidak ada aturan kesimpulan yang cocok")
@@ -442,13 +533,65 @@ def evaluate_documents(scheme: Scheme, documents: dict, kb: KnowledgeBase) -> di
             "fired": "R-DOC3", "required_count": len(mandatory), "missing_count": len(missing)}
 
 
-#  kesiapan daftar
-def conclude_readiness(eligibility: str, documents: str, kb: KnowledgeBase) -> dict:
-    """Gabungkan kesimpulan kelayakan dan status dokumen (R-R*), aturan pertama yang cocok menang.
+# -------------------------------------------------------- 6. gerbang persiapan
+def evaluate_preparation(scheme: Scheme, results: list[dict], docs: dict) -> dict:
+    """Gabungkan semua item persiapan wajib: dokumen, kriteria preparable wajib, & komitmen belum dijawab.
 
-    Kelayakan tetap murni dari kriteria; kesiapan menjawab "apakah sudah bisa mendaftar".
+    Kriteria preparable dengan mandatory=False (mis. TOEFL nilai tambah di Sobat Bumi)
+    tidak membuat status persiapan menjadi INCOMPLETE.
     """
-    actual = {"eligibility": eligibility, "documents": documents}
+    doc_missing = [
+        {
+            "kind": "document",
+            "id": item["document_id"],
+            "label": item["name"],
+            "status": item["status"],
+            "detail": g["kapan"],
+        }
+        for g in docs["groups"]
+        for item in g["items"]
+        if item["mandatory"] and item["status"] == MISSING
+    ]
+    preparable_pending = [
+        {
+            "kind": "preparable",
+            "id": r["id"],
+            "label": r["label"],
+            "status": r["status"],
+            "detail": r["message"],
+        }
+        for r in results
+        if r["mandatory"] and r.get("gate", "fixed") == "preparable" and r["status"] not in {PASS, NA}
+    ]
+    commitments_pending = [
+        {
+            "kind": "commitment",
+            "id": r["id"],
+            "label": r["label"],
+            "status": r["status"],
+            "detail": "Belum dikonfirmasi pada halaman detail beasiswa.",
+        }
+        for r in results
+        if r["mandatory"] and r.get("gate", "fixed") == "commitment" and r["status"] == UNKNOWN
+    ]
+    items = [*doc_missing, *preparable_pending, *commitments_pending]
+    return {
+        "status": INCOMPLETE if items else COMPLETE,
+        "items": items,
+        "documents_missing": doc_missing,
+        "preparable_pending": preparable_pending,
+        "commitments_pending": commitments_pending,
+        "pending_count": len(items),
+    }
+
+
+# --------------------------------------------------------- 7. kesiapan daftar
+def conclude_readiness(eligibility: str, preparation: str, kb: KnowledgeBase) -> dict:
+    """Gabungkan kesimpulan kelayakan dan status persiapan (R-R*), aturan pertama yang cocok menang.
+
+    Kelayakan tetap murni dari kriteria tetap/komitmen; kesiapan menjawab "apakah sudah siap mendaftar".
+    """
+    actual = {"eligibility": eligibility, "preparation": preparation, "documents": preparation}
     for rule in sorted(kb.rules["readiness_rules"], key=lambda r: r["priority"]):
         if all(actual[k] == v for k, v in rule["if"].items()):
             return {"status": rule["then"], "rule_id": rule["id"], "explanation": rule["explanation"]}
@@ -478,11 +621,12 @@ def evaluate_scheme(scheme: Scheme, profile: dict, kb: KnowledgeBase,
     results = [evaluate_criterion(c, facts, kb) for c in scheme.criteria]
     conclusion = conclude(results, kb)
     docs = evaluate_documents(scheme, documents_of(profile), kb)
-    readiness = conclude_readiness(conclusion["status"], docs["status"], kb)
+    prep = evaluate_preparation(scheme, results, docs)
+    readiness = conclude_readiness(conclusion["status"], prep["status"], kb)
 
     missing: list[str] = []
     for r in results:
-        if r["mandatory"] and r["status"] == UNKNOWN:
+        if r["mandatory"] and r.get("gate", "fixed") == "fixed" and r["status"] == UNKNOWN:
             for m in r["missing"]:
                 if m not in missing:
                     missing.append(m)
@@ -494,6 +638,18 @@ def evaluate_scheme(scheme: Scheme, profile: dict, kb: KnowledgeBase,
             source_ids.append(sid)
 
     by = lambda st: [r for r in results if r["status"] == st]
+    failed = [r for r in by(FAIL) if r["mandatory"] and r.get("gate", "fixed") in {"fixed", "commitment"}]
+    unknown = [r for r in by(UNKNOWN) if r["mandatory"] and r.get("gate", "fixed") == "fixed"]
+    missing_fields = []
+    for m in missing:
+        attr = kb.attributes.get(m, {})
+        missing_fields.append({
+            "field": m,
+            "label": label_of(kb, m),
+            "tier": attr.get("tier", "core"),
+            "group": attr.get("group", ""),
+        })
+
     return {
         "scheme_id": scheme.id,
         "scheme_name": scheme.name,
@@ -502,15 +658,17 @@ def evaluate_scheme(scheme: Scheme, profile: dict, kb: KnowledgeBase,
         "program_name": scheme.program["name"],
         "provider": scheme.program["provider"],
         "benefit": scheme.program.get("benefit"),
-        "period": {**scheme.period,
-                   "registration_status": registration_status(scheme.period, today)},
+        "period": {**scheme.period, "registration_status": registration_status(scheme.period, today)},
         "eligibility": conclusion,
         "readiness": readiness,
+        "preparation": prep,
         "criteria": results,
+        "commitments": [r for r in results if r.get("gate") == "commitment"],
+        "preparable": [r for r in results if r.get("gate") == "preparable"],
         "passed": by(PASS),
-        "failed": [r for r in by(FAIL) if r["mandatory"]],
-        "unknown": [r for r in by(UNKNOWN) if r["mandatory"]],
-        "missing_fields": [{"field": m, "label": label_of(kb, m)} for m in missing],
+        "failed": failed,
+        "unknown": unknown,
+        "missing_fields": missing_fields,
         "documents": docs,
         "derivations": derivations,
         "source_ids": source_ids,
@@ -522,12 +680,11 @@ ELIGIBILITY_ORDER = {ELIGIBLE: 0, UNDETERMINED: 1, NOT_ELIGIBLE: 2}
 
 def evaluate_all(profile: dict, kb: KnowledgeBase, today: date | None = None) -> list[dict]:
     evals = [evaluate_scheme(s, profile, kb, today) for s in kb.schemes.values()]
-    return sorted(evals, key=lambda e: (ELIGIBILITY_ORDER[e["eligibility"]["status"]],
-                                        len(e["failed"]), len(e["unknown"]), e["scheme_name"]))
+    return sorted(evals, key=lambda e: (ELIGIBILITY_ORDER[e["eligibility"]["status"]], e["scheme_name"]))
 
 
 def diff_evaluations(before: list[dict], after: list[dict]) -> list[dict]:
-    """Bandingkan hasil sebelum dan sesudah profil atau checklist dokumen diperbarui (CQ7)."""
+    """Bandingkan hasil sebelum dan sesudah profil, dokumen, atau komitmen diperbarui (CQ7)."""
     prev = {e["scheme_id"]: e for e in before}
     changes = []
     for e in after:
@@ -539,6 +696,11 @@ def diff_evaluations(before: list[dict], after: list[dict]) -> list[dict]:
             {"id": c["id"], "label": c["label"], "before": crit_before.get(c["id"]), "after": c["status"]}
             for c in e["criteria"] if crit_before.get(c["id"]) != c["status"]
         ]
+        commit_before = {c["id"]: c["status"] for c in b.get("commitments", [])}
+        commit_changes = [
+            {"id": c["id"], "label": c["label"], "before": commit_before.get(c["id"]), "after": c["status"]}
+            for c in e.get("commitments", []) if commit_before.get(c["id"]) != c["status"]
+        ]
         doc_before = {i["requirement_id"]: i["status"]
                       for g in b["documents"]["groups"] for i in g["items"]}
         doc_changes = [
@@ -547,10 +709,13 @@ def diff_evaluations(before: list[dict], after: list[dict]) -> list[dict]:
             for g in e["documents"]["groups"] for i in g["items"]
             if doc_before.get(i["requirement_id"]) != i["status"]
         ]
-        if (b["eligibility"]["status"] != e["eligibility"]["status"] or crit_changes or doc_changes):
+        readiness_changed = b["readiness"]["status"] != e["readiness"]["status"]
+        if (b["eligibility"]["status"] != e["eligibility"]["status"]
+                or readiness_changed or crit_changes or doc_changes or commit_changes):
             changes.append({
                 "scheme_id": e["scheme_id"], "scheme_name": e["scheme_name"],
                 "before": b["eligibility"]["status"], "after": e["eligibility"]["status"],
-                "criteria": crit_changes, "documents": doc_changes,
+                "readiness_before": b["readiness"]["status"], "readiness_after": e["readiness"]["status"],
+                "criteria": crit_changes, "documents": doc_changes, "commitments": commit_changes,
             })
     return changes
