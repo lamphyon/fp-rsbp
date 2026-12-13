@@ -39,8 +39,8 @@ RETURN b.nama AS beasiswa, s.nama AS syarat, r.karena AS alasan
 ORDER BY beasiswa;
 
 
-// CQ4. Data apa yang harus kuisi supaya hasilnya pasti?
-MATCH (m:Mahasiswa {id: $mahasiswa})-[r:BELUM_DIISI]->(s:Syarat)<-[:MEMBUTUHKAN {wajib: true}]-(b:Beasiswa)
+// CQ4. Data apa yang harus kuisi supaya hasilnya pasti? (hanya syarat profil tetap)
+MATCH (m:Mahasiswa {id: $mahasiswa})-[r:BELUM_DIISI]->(s:Syarat {sifat: 'tetap'})<-[:MEMBUTUHKAN {wajib: true, sifat: 'tetap'}]-(b:Beasiswa)
 RETURN m, r, s, b;
 
 
@@ -82,3 +82,11 @@ RETURN m, r, b;
 MATCH (b:Beasiswa)
 WHERE date(b.pendaftaran_selesai) >= date()
 RETURN b.nama AS beasiswa, b.pendaftaran_mulai AS mulai, b.pendaftaran_selesai AS selesai;
+
+
+// Tambahan: syarat persiapan atau komitmen yang paling sering belum siap
+MATCH (m:Mahasiswa)-[r:BELUM_DIISI|GAGAL]->(s:Syarat)<-[k:MEMBUTUHKAN]-(b:Beasiswa)
+WHERE s.sifat IN ['persiapan', 'komitmen']
+RETURN s.nama AS syarat, s.sifat AS sifat, count(DISTINCT m) AS jumlah_mahasiswa,
+       collect(DISTINCT b.nama) AS beasiswa
+ORDER BY jumlah_mahasiswa DESC, syarat;

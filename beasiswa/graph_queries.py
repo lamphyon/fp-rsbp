@@ -23,7 +23,7 @@ ORDER BY nama
 """
 
 Q_DATA_BERPENGARUH = """
-MATCH (m:Mahasiswa {id: $id})-[r:BELUM_DIISI]->(:Syarat)<-[:MEMBUTUHKAN {wajib: true}]-(b:Beasiswa)
+MATCH (m:Mahasiswa {id: $id})-[r:BELUM_DIISI]->(s:Syarat {sifat: 'tetap'})<-[:MEMBUTUHKAN {wajib: true, sifat: 'tetap'}]-(b:Beasiswa)
 WHERE EXISTS { (m)-[:BELUM_PASTI]->(b) }
 UNWIND r.data AS data
 WITH data, collect(DISTINCT {id: b.id, nama: b.nama}) AS beasiswa
@@ -32,8 +32,10 @@ ORDER BY size(beasiswa) DESC, data
 """
 
 Q_ALTERNATIF = """
-MATCH (m:Mahasiswa {id: $id})-[:GAGAL|BELUM_DIISI]->(s:Syarat)<-[:MEMBUTUHKAN {wajib: true}]-(:Beasiswa {id: $beasiswa})
-WITH m, collect(s) AS kendala
+MATCH (m:Mahasiswa {id: $id})-[k:GAGAL|BELUM_DIISI]->(s:Syarat)<-[:MEMBUTUHKAN {wajib: true}]-(:Beasiswa {id: $beasiswa})
+WHERE (type(k) = 'GAGAL' AND s.sifat IN ['tetap', 'komitmen'])
+   OR (type(k) = 'BELUM_DIISI' AND s.sifat = 'tetap')
+WITH m, collect(DISTINCT s) AS kendala
 MATCH (m)-[r:COCOK|BELUM_PASTI]->(alt:Beasiswa)
 WHERE alt.id <> $beasiswa
 WITH alt, type(r) AS status,
