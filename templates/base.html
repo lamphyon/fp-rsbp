@@ -93,6 +93,12 @@
   if (lBtn) lBtn.classList.toggle('active', !isDark);
   if (dBtn) dBtn.classList.toggle('active', isDark);
 
+  var syncScroll = function () {
+    document.documentElement.classList.toggle('is-scrolled', window.scrollY > 24);
+  };
+  syncScroll();
+  window.addEventListener('scroll', syncScroll, { passive: true });
+
   document.addEventListener('keydown', function (e) {
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       var tag = (document.activeElement && document.activeElement.tagName) || '';
