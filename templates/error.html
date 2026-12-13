@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ code }} · {{ title }} · ScholarSearch</title>
   <meta name="description" content="ScholarSearch — Cek kelayakan 29 skema beasiswa S1 Indonesia berbasis syarat resmi dan transparan.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230071e3'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-size='18' font-weight='700' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,5 3,12 16,19 29,12' fill='%23f27d26'/%3E%3Cpath d='M8,16v6.5c0,2.2,3.6,4.5,8,4.5s8-2.3,8-4.5V16l-8,4.3L8,16z' fill='%23e86f1c'/%3E%3Crect x='25.5' y='13.5' width='2.2' height='10.5' rx='1' fill='%23111111'/%3E%3C/svg%3E">
   <script>
     (function () {
       try {
@@ -20,9 +20,8 @@
 <body>
   <div class="oy-error-page">
     <div class="oy-error-card">
-      <a class="oy-brand" href="{{ url_for('catalog') }}" style="justify-content:center;margin-bottom:18px">
-        <span class="oy-brand-mark">S</span>
-        <span>ScholarSearch</span>
+      <a class="ss-brand-logo ss-error-brand" href="{{ url_for('catalog') }}" aria-label="ScholarSearch">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="ScholarSearch" width="182" height="64">
       </a>
       <div class="oy-error-code">{{ code }}</div>
       <h1 class="oy-h1" style="margin-top:6px">{{ title }}</h1>

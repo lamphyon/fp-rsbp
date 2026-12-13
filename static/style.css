@@ -1429,3 +1429,74 @@ dialog.oy-sheet::backdrop {
     display: none;
   }
 }
+
+/* ---------------- ScholarSearch Navbar-Free Layout & Tactile UI ---------------- */
+
+.ss-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  background: transparent;
+  flex: none;
+  transition: opacity 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.ss-brand-logo:hover {
+  opacity: 0.9;
+  text-decoration: none;
+}
+.ss-brand-logo img {
+  display: block;
+  height: 38px;
+  width: auto;
+}
+.ss-error-brand {
+  justify-content: center;
+  margin-bottom: 18px;
+}
+.ss-foot-logo {
+  display: block;
+  height: 24px;
+  width: auto;
+}
+html.is-dark .ss-brand-logo,
+html.is-dark .ss-foot-brand {
+  background: #ffffff;
+  border-radius: 30px;
+  padding: 4px 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+/* Minimal Site Footer */
+.ss-site-foot {
+  border-top: 1px solid var(--oy-line);
+  background: var(--oy-bg);
+  padding: 16px 20px;
+}
+.ss-site-foot-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ss-foot-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ss-foot-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--oy-ink);
+  text-decoration: none;
+}
+.ss-foot-brand:hover {
+  text-decoration: none;
+}
