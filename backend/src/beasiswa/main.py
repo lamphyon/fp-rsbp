@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from flask import Flask
+from flask import Flask, abort, request, send_from_directory
+from jinja2 import ChoiceLoader, FileSystemLoader
 
 from beasiswa import config as cfg_mod
 from beasiswa.catalog import routes as catalog_routes
@@ -20,18 +21,30 @@ from beasiswa.utils.date_utils import fmt_date, resolve_today
 from beasiswa.utils.error_handlers import register_error_handlers
 
 
+def _build_template_loader(frontend_dir: Path) -> ChoiceLoader:
+    dirs = [
+        frontend_dir / "shared" / "layout",
+        frontend_dir / "shared" / "components",
+        frontend_dir / "features" / "catalog" / "templates",
+        frontend_dir / "features" / "profile" / "templates",
+        frontend_dir / "features" / "knowledge" / "templates",
+    ]
+    return ChoiceLoader([FileSystemLoader(str(d)) for d in dirs])
+
+
 def create_app(config: dict | None = None, *, root: Path | None = None) -> Flask:
     cfg = config or {}
     base_root = Path(root) if root is not None else cfg_mod.ROOT
     if not cfg.get("TESTING"):
         cfg_mod.load_env(base_root / ".env")
 
+    frontend_dir = base_root / "frontend"
     app = Flask(
         __name__,
-        template_folder=str(base_root / "templates"),
-        static_folder=str(base_root / "static"),
+        static_folder=str(frontend_dir),
         static_url_path="/static",
     )
+    app.jinja_loader = _build_template_loader(frontend_dir)
 
     app.config.update(
         SECRET_KEY=cfg_mod.secret_key(),
@@ -53,6 +66,20 @@ def create_app(config: dict | None = None, *, root: Path | None = None) -> Flask
     app.extensions["store"] = store
     app.extensions["neo4j_gateway"] = gateway
     app.extensions["changes_store"] = changes_store
+
+    # Kompatibilitas URL /static/logo.png agar referensi aset lama tetap mengembalikan 200.
+    assets_dir = frontend_dir / "shared" / "assets"
+
+    def legacy_logo():
+        return send_from_directory(str(assets_dir), "logo.png")
+
+    app.add_url_rule("/static/logo.png", endpoint="legacy_logo", view_func=legacy_logo, methods=["GET"])
+
+    @app.before_request
+    def _block_template_static():
+        filename = (request.view_args or {}).get("filename", "")
+        if request.endpoint == "static" and filename.lower().endswith(".html"):
+            abort(404)
 
     @app.context_processor
     def inject():

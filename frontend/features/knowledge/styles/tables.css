@@ -1,0 +1,26 @@
+/* ---------------- Tables (Hairline) ---------------- */
+
+.oy-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.oy-table th,
+.oy-table td {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--oy-line);
+  text-align: left;
+  vertical-align: middle;
+}
+.oy-table th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--oy-gray);
+}
+.oy-table tr:last-child td {
+  border-bottom: none;
+}
+
+.oy-gate-fixed { color: var(--oy-gray); font-size: 12px; font-weight: 500; }
+.oy-gate-preparable,
+.oy-gate-commitment { color: var(--oy-new); font-size: 12px; font-weight: 600; }
+

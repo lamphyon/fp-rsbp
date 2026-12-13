@@ -6,23 +6,15 @@
   <title>{% block title %}Daftar Beasiswa{% endblock %} · ScholarSearch</title>
   <meta name="description" content="ScholarSearch — Cek kelayakan 29 skema beasiswa S1 Indonesia berdasarkan syarat resmi dan transparan.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,5 3,12 16,19 29,12' fill='%23f27d26'/%3E%3Cpath d='M8,16v6.5c0,2.2,3.6,4.5,8,4.5s8-2.3,8-4.5V16l-8,4.3L8,16z' fill='%23e86f1c'/%3E%3Crect x='25.5' y='13.5' width='2.2' height='10.5' rx='1' fill='%23111111'/%3E%3C/svg%3E">
-  <script>
-    (function () {
-      try {
-        if (localStorage.getItem('oy-theme') === 'dark') {
-          document.documentElement.classList.add('is-dark');
-        }
-      } catch (e) {}
-    })();
-  </script>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='shared/scripts/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='shared/styles/app.css') }}">
 </head>
 <body>
 <div id="oyApp" class="oy-app ss-shell">
   <main class="oy-main">
     <div class="ss-corner-bar">
       <a href="{{ url_for('catalog') }}" class="ss-brand-logo" aria-label="ScholarSearch — Kembali ke Daftar Beasiswa">
-        <img src="{{ url_for('static', filename='logo.png') }}" alt="ScholarSearch" width="182" height="64">
+        <img src="{{ url_for('static', filename='shared/assets/logo.png') }}" alt="ScholarSearch" width="182" height="64">
       </a>
       {% if request.endpoint in ('catalog', 'detail', 'knowledge') %}
         {% from "_macros.html" import account_button with context %}
@@ -43,7 +35,7 @@
     <div class="ss-site-foot-inner">
       <div class="ss-foot-links">
         <a class="ss-foot-brand" href="{{ url_for('catalog') }}" aria-label="ScholarSearch">
-          <img src="{{ url_for('static', filename='logo.png') }}" alt="ScholarSearch" class="ss-foot-logo" width="182" height="64">
+          <img src="{{ url_for('static', filename='shared/assets/logo.png') }}" alt="ScholarSearch" class="ss-foot-logo" width="182" height="64">
         </a>
         <a href="{{ url_for('knowledge') }}" class="oy-small oy-muted">Sumber &amp; Cara Kerja</a>
       </div>
@@ -76,49 +68,10 @@
   </footer>
 </div>
 
-<script>
-(function () {
-  window.setLook = function (dark) {
-    document.documentElement.classList.toggle('is-dark', !!dark);
-    var l = document.getElementById('lookLight');
-    var d = document.getElementById('lookDark');
-    if (l) l.classList.toggle('active', !dark);
-    if (d) d.classList.toggle('active', !!dark);
-    try { localStorage.setItem('oy-theme', dark ? 'dark' : 'light'); } catch (e) {}
-  };
-
-  var isDark = document.documentElement.classList.contains('is-dark');
-  var lBtn = document.getElementById('lookLight');
-  var dBtn = document.getElementById('lookDark');
-  if (lBtn) lBtn.classList.toggle('active', !isDark);
-  if (dBtn) dBtn.classList.toggle('active', isDark);
-
-  var syncScroll = function () {
-    document.documentElement.classList.toggle('is-scrolled', window.scrollY > 24);
-  };
-  syncScroll();
-  window.addEventListener('scroll', syncScroll, { passive: true });
-
-  document.addEventListener('keydown', function (e) {
-    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      var tag = (document.activeElement && document.activeElement.tagName) || '';
-      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
-        var inp = document.getElementById('catalogSearch') || document.getElementById('sourceSearch');
-        if (inp) {
-          e.preventDefault();
-          inp.focus();
-        }
-      }
-    }
-  });
-
-  document.querySelectorAll('dialog.oy-sheet').forEach(function (dlg) {
-    dlg.addEventListener('click', function (e) {
-      if (e.target === dlg) dlg.close();
-    });
-  });
-})();
-</script>
+<script src="{{ url_for('static', filename='shared/scripts/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='shared/scripts/scroll-nav.js') }}"></script>
+<script src="{{ url_for('static', filename='shared/scripts/shortcuts.js') }}"></script>
+<script src="{{ url_for('static', filename='shared/scripts/sheet.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

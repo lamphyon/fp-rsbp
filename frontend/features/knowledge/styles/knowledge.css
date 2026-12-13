@@ -1,0 +1,40 @@
+/* ---------------- Knowledge Details ---------------- */
+
+details.oy-accordion {
+  background: var(--oy-bg);
+  border-radius: 20px;
+  padding: 14px 20px;
+}
+details.oy-accordion summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+details.oy-accordion summary::-webkit-details-marker {
+  display: none;
+}
+details.oy-accordion summary::after {
+  content: "+";
+  color: var(--oy-gray2);
+  font-size: 16px;
+  font-weight: 400;
+}
+details.oy-accordion[open] summary::after {
+  content: "−";
+}
+
+.oy-trace-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+

@@ -1,0 +1,27 @@
+/* ---------------- Flash & Changes ---------------- */
+
+.oy-flash {
+  max-width: 920px;
+  margin: 14px auto 0;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--oy-pass-bg);
+  color: var(--oy-pass);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.oy-changes {
+  background: var(--oy-alt);
+  border-radius: 20px;
+  padding: 16px 20px;
+}
+.oy-changes ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+

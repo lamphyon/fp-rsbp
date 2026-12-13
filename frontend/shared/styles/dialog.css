@@ -1,0 +1,55 @@
+/* ---------------- Native Dialog Modal Sheet ---------------- */
+
+dialog.oy-sheet {
+  border: 0;
+  padding: 0;
+  background: var(--oy-bg);
+  color: var(--oy-ink);
+  border-radius: 26px;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.28);
+  width: min(680px, calc(100vw - 32px));
+  max-height: 84vh;
+  overflow: hidden;
+}
+dialog.oy-sheet::backdrop {
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.oy-sheet-inner {
+  padding: 24px 26px;
+  max-height: 84vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.oy-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.oy-sheet-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--oy-pill-bg);
+  color: var(--oy-ink);
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.oy-sheet-close:hover {
+  background: var(--oy-line);
+}
+.oy-sheet-box {
+  background: var(--oy-alt);
+  border-radius: 16px;
+  padding: 6px 16px;
+  overflow-x: auto;
+}
+

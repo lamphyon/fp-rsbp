@@ -1,0 +1,114 @@
+/* ---------------- Document Checklist ---------------- */
+
+.oy-doc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--oy-line);
+}
+.oy-doc-row:first-child {
+  border-top: 0;
+}
+.oy-doc-row > .oy-pill {
+  flex-shrink: 0;
+}
+.oy-doc-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.oy-doc-uses {
+  padding-left: 26px;
+}
+.oy-doc-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+.oy-doc-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--oy-blue);
+  flex-shrink: 0;
+}
+
+/* ---------------- Forms & Profile ---------------- */
+
+.oy-input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--oy-line);
+  background: var(--oy-bg);
+  color: var(--oy-ink);
+  padding: 9px 12px;
+  font-size: 13px;
+  outline: none;
+}
+.oy-input:focus {
+  border-color: var(--oy-blue);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
+}
+.oy-input-sm {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.oy-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.oy-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.oy-field-hint {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--oy-gray2);
+}
+
+.oy-fieldset-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--oy-line);
+}
+.oy-fieldset-group:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.oy-chip-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.oy-sticky-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: center;
+  background: var(--oy-glass);
+  backdrop-filter: saturate(1.8) blur(20px);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px);
+  border-top: 1px solid var(--oy-side-line);
+}
+

@@ -1,0 +1,64 @@
+/* Sistem Desain Minimalis (Referensi Oyenza Studio) — 100% mandiri tanpa CDN */
+
+:root,
+.oy-app {
+  --oy-bg: #ffffff;
+  --oy-alt: #f5f5f7;
+  --oy-side: #f2f2f4;
+  --oy-side-line: rgba(0, 0, 0, 0.07);
+  --oy-ink: #1d1d1f;
+  --oy-gray: #6e6e73;
+  --oy-gray2: #86868b;
+  --oy-line: #d2d2d7;
+  --oy-blue: #0071e3;
+  --oy-blue-hover: #0077ed;
+  --oy-link: #0066cc;
+  --oy-new: #bf4800;
+  --oy-new-bg: #fff1e5;
+  --oy-orange: #f0892e;
+  --oy-pass: #1d7a3a;
+  --oy-pass-bg: #e7f6ec;
+  --oy-fail: #c92a2a;
+  --oy-fail-bg: #fdeaea;
+  --oy-glass: rgba(255, 255, 255, 0.78);
+  --oy-pill-bg: rgba(0, 0, 0, 0.055);
+  --oy-seg-bg: rgba(0, 0, 0, 0.06);
+  --oy-seg-active: #ffffff;
+  --oy-dark-bg: #000000;
+  --oy-dark-ink: #f5f5f7;
+  --oy-dark-muted: #86868b;
+  --oy-dark-link: #2997ff;
+  --oy-dark-line: rgba(255, 255, 255, 0.14);
+  --oy-font-text: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --oy-font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --oy-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html.is-dark,
+html.is-dark .oy-app,
+.oy-app.is-dark {
+  --oy-bg: #0d0d0f;
+  --oy-alt: #18181b;
+  --oy-side: #141417;
+  --oy-side-line: rgba(255, 255, 255, 0.09);
+  --oy-ink: #f5f5f7;
+  --oy-gray: #a1a1a6;
+  --oy-gray2: #86868b;
+  --oy-line: rgba(255, 255, 255, 0.14);
+  --oy-blue: #0a84ff;
+  --oy-blue-hover: #2997ff;
+  --oy-link: #2997ff;
+  --oy-new: #ff9f50;
+  --oy-new-bg: rgba(240, 137, 46, 0.16);
+  --oy-pass: #4cd964;
+  --oy-pass-bg: rgba(76, 217, 100, 0.15);
+  --oy-fail: #ff6961;
+  --oy-fail-bg: rgba(255, 105, 97, 0.16);
+  --oy-glass: rgba(13, 13, 15, 0.8);
+  --oy-pill-bg: rgba(255, 255, 255, 0.09);
+  --oy-seg-bg: rgba(255, 255, 255, 0.09);
+  --oy-seg-active: #2c2c2e;
+  --oy-dark-bg: #1c1c20;
+  color-scheme: dark;
+}
+

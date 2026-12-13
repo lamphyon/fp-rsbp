@@ -1,0 +1,78 @@
+/* ---------------- Prod-Ready Components (ScholarSearch) ---------------- */
+
+.oy-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 980px;
+  background: var(--oy-alt);
+  color: var(--oy-ink);
+  border: 1px solid var(--oy-line);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+.oy-btn-secondary:hover {
+  background: var(--oy-line);
+  text-decoration: none;
+}
+
+.oy-btn-danger-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 980px;
+  background: transparent;
+  color: #b91c1c;
+  border: 1px solid transparent;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.is-dark .oy-btn-danger-ghost {
+  color: #f87171;
+}
+.oy-btn-danger-ghost:hover {
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.oy-demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--oy-alt);
+  border: 1px solid var(--oy-line);
+}
+
+.oy-onboarding-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--oy-alt);
+  border: 1px solid var(--oy-line);
+}
+.oy-onboarding-text {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.oy-onboarding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+

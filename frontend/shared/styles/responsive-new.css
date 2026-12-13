@@ -1,0 +1,74 @@
+@media (max-width: 680px) {
+  .ss-page {
+    padding: 24px 16px 24px;
+  }
+  .ss-h1 {
+    font-size: 30px;
+  }
+  .ss-title {
+    gap: 9px;
+  }
+  .ss-tabs {
+    width: 100%;
+  }
+  .ss-tabs button {
+    flex: 1;
+    text-align: center;
+    padding: 10px 4px;
+    font-size: 12px;
+  }
+  .ss-panel {
+    padding: 18px 14px;
+    border-radius: 20px;
+  }
+  .ss-field {
+    grid-column: span 12;
+  }
+  .ss-field.q {
+    grid-column: span 6;
+  }
+  .ss-field input,
+  .ss-field select {
+    height: 44px;
+    padding: 0 10px;
+  }
+  .ss-tags span {
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+  .ss-brand-logo img {
+    height: 38px;
+  }
+  .ss-account {
+    gap: 5px;
+    padding-right: 9px;
+  }
+  .ss-btn-tactile,
+  .ss-btn-save {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 380px) {
+  .ss-arrow {
+    display: none;
+  }
+  .ss-account {
+    padding-right: 10px;
+  }
+  .ss-catalog-title {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 325px) {
+  .ss-account span {
+    display: none;
+  }
+  .ss-account {
+    padding: 5px;
+  }
+  .ss-field.t {
+    grid-column: span 12;
+  }
+}

@@ -295,7 +295,7 @@ def test_tombol_profil_di_luar_kolom_konten(client):
         html = client.get(path).get_data(as_text=True)
         assert html.count('class="ss-account"') == 1
         assert html.count('class="ss-brand-logo"') == 1
-        assert '/static/logo.png' in html
+        assert '/static/shared/assets/logo.png' in html
         assert re.search(
             r'<main class="oy-main">\s*<div class="ss-corner-bar">\s*'
             r'<a href="/" class="ss-brand-logo"[^>]*>.*?</a>\s*'
@@ -306,8 +306,9 @@ def test_tombol_profil_di_luar_kolom_konten(client):
     prof_html = client.get("/profil").get_data(as_text=True)
     assert 'class="ss-account"' not in prof_html
     assert 'class="ss-brand-logo"' in prof_html
-    assert '/static/logo.png' in prof_html
+    assert '/static/shared/assets/logo.png' in prof_html
     assert client.get("/static/logo.png").status_code == 200
+    assert client.get("/static/shared/assets/logo.png").status_code == 200
 
 
 def test_katalog_tanpa_sidebar_dan_modal_dialog_sheet(client):
@@ -614,9 +615,7 @@ def test_create_app_membaca_secret_key_dari_dotenv(tmp_path, monkeypatch):
 
     monkeypatch.delenv("SECRET_KEY", raising=False)
     monkeypatch.setattr(app_mod, "ROOT", tmp_path)
-    # Buat symlink templates/static agar create_app tetap menemukan folder asli
-    (tmp_path / "templates").symlink_to(Path(__file__).resolve().parents[1] / "templates")
-    (tmp_path / "static").symlink_to(Path(__file__).resolve().parents[1] / "static")
+    (tmp_path / "frontend").symlink_to(Path(__file__).resolve().parents[1] / "frontend")
 
     app = create_app({"STUDENTS_FILE": students_file, "NEO4J": None})
     assert app.config["SECRET_KEY"] == "kunci-uji-dotenv"

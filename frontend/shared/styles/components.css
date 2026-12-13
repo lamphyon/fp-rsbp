@@ -1,0 +1,187 @@
+/* ---------------- Typography & Actions ---------------- */
+
+.oy-display {
+  font-family: var(--oy-font-display);
+  text-wrap: balance;
+  letter-spacing: -0.018em;
+}
+
+.oy-h1 {
+  font-family: var(--oy-font-display);
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 600;
+  margin: 0;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+.oy-h2 {
+  font-family: var(--oy-font-display);
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 600;
+  margin: 0;
+  text-wrap: balance;
+}
+.oy-h3 {
+  font-family: var(--oy-font-display);
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+  margin: 0;
+}
+
+.oy-sub {
+  font-size: 12px;
+  color: var(--oy-gray2);
+  font-weight: 500;
+}
+.oy-muted {
+  color: var(--oy-gray);
+}
+.oy-muted2 {
+  color: var(--oy-gray2);
+}
+.oy-small {
+  font-size: 12px;
+}
+
+.oy-two-tone {
+  color: var(--oy-gray2);
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0;
+}
+.oy-two-tone b {
+  color: var(--oy-ink);
+  font-weight: 600;
+}
+
+.oy-link {
+  color: var(--oy-link);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.oy-link:hover {
+  text-decoration: underline;
+}
+.oy-link::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid currentColor;
+  border-top: 1.6px solid currentColor;
+  transform: rotate(45deg);
+  margin-top: 1px;
+}
+
+.oy-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--oy-link);
+}
+
+.oy-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 5px 5px 14px;
+  border-radius: 980px;
+  background: var(--oy-pill-bg);
+  color: var(--oy-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.oy-more:hover {
+  background: rgba(0, 113, 227, 0.12);
+  color: var(--oy-blue);
+}
+.oy-more .plus {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #333336;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+}
+html.is-dark .oy-more .plus,
+.oy-app.is-dark .oy-more .plus {
+  background: #e5e5ea;
+  color: #1d1d1f;
+}
+
+/* ---------------- Pills & Badges ---------------- */
+
+.oy-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+.oy-pill-pass {
+  background: var(--oy-pass-bg);
+  color: var(--oy-pass);
+}
+.oy-pill-warn {
+  background: var(--oy-new-bg);
+  color: var(--oy-new);
+}
+.oy-pill-fail {
+  background: var(--oy-fail-bg);
+  color: var(--oy-fail);
+}
+.oy-pill-neutral {
+  background: var(--oy-pill-bg);
+  color: var(--oy-gray);
+}
+
+/* ---------------- Segmented Control ---------------- */
+
+.oy-seg {
+  background: var(--oy-seg-bg);
+  border-radius: 9px;
+  padding: 2px;
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.oy-seg button,
+.oy-seg a {
+  border-radius: 7px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--oy-gray);
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.oy-seg button:hover,
+.oy-seg a:hover {
+  color: var(--oy-ink);
+  text-decoration: none;
+}
+.oy-seg button.active,
+.oy-seg a.active {
+  background: var(--oy-seg-active);
+  color: var(--oy-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
