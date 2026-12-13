@@ -1747,6 +1747,52 @@ html.is-dark .ss-arrow {
   color: var(--oy-gray);
 }
 
+/* 12-Column Responsive Profile Field Grid */
+.ss-fields {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 17px 12px;
+}
+.ss-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--oy-ink);
+  grid-column: span 6;
+}
+.ss-field.q {
+  grid-column: span 3;
+}
+.ss-field.t {
+  grid-column: span 4;
+}
+.ss-field input,
+.ss-field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  background: var(--oy-bg);
+  color: var(--oy-ink);
+  font: 14px var(--oy-font-sans);
+  border: 1px solid #d1d1d6;
+  border-radius: 12px;
+  padding: 0 12px;
+  text-overflow: ellipsis;
+  outline: none;
+}
+html.is-dark .ss-field input,
+html.is-dark .ss-field select {
+  border-color: var(--oy-line);
+}
+.ss-field input:focus,
+.ss-field select:focus {
+  border-color: var(--oy-blue);
+  box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
+}
+
 /* Catalog Card Initial Monogram */
 .ss-scheme-ident {
   display: flex;
@@ -1845,6 +1891,17 @@ html.is-dark .ss-tone-5 { background: rgba(148, 163, 184, 0.18); color: #cbd5e1;
     padding: 18px 14px;
     border-radius: 20px;
   }
+  .ss-field {
+    grid-column: span 12;
+  }
+  .ss-field.q {
+    grid-column: span 6;
+  }
+  .ss-field input,
+  .ss-field select {
+    height: 44px;
+    padding: 0 10px;
+  }
   .ss-tags span {
     padding: 2px 8px;
     font-size: 11px;
@@ -1876,5 +1933,8 @@ html.is-dark .ss-tone-5 { background: rgba(148, 163, 184, 0.18); color: #cbd5e1;
   }
   .ss-account {
     padding: 5px;
+  }
+  .ss-field.t {
+    grid-column: span 12;
   }
 }
