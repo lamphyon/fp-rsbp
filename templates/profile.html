@@ -1,93 +1,276 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
 {% block title %}Profil{% endblock %}
+{% block top_title %}Profil{% endblock %}
 
 {% macro field(fid) -%}
 {% set a = kb.attributes[fid] %}
 {% set val = profile.get(fid) %}
-<label class="field">{{ a.label }}
+<label class="oy-field" data-field="{{ fid }}">
+  <span>{{ a.label }}</span>
   {% if a.type == 'bool' %}
-    <select name="{{ fid }}">
+    <select name="{{ fid }}" class="oy-input">
       <option value="" {{ 'selected' if val is none }}>— belum diisi —</option>
       <option value="ya" {{ 'selected' if val is sameas true }}>Ya</option>
       <option value="tidak" {{ 'selected' if val is sameas false }}>Tidak</option>
     </select>
   {% elif a.type == 'enum' %}
-    <select name="{{ fid }}">
-      <option value="">{{ '— otomatis dari data kampus —' if fid == 'jenis_pt' else '— belum diisi —' }}</option>
-      {% for o in a.options %}<option value="{{ o }}" {{ 'selected' if val == o }}>{{ 'Perguruan tinggi lain' if o == 'LAINNYA' else o }}</option>{% endfor %}
+    <select name="{{ fid }}" class="oy-input">
+      <option value="">{{ '— otomatis dari profil inti —' if a.auto_derived_from else '— belum diisi —' }}</option>
+      {% if a.options_from %}
+        {% set coll = kb.institutions if a.options_from == 'institutions' else (kb.study_programs if a.options_from == 'study_programs' else kb.regions) %}
+        {% for oid, item in coll.items() %}
+          <option value="{{ oid }}" {{ 'selected' if val == oid }}>{{ item.name }}</option>
+        {% endfor %}
+        {% set other_label = 'Perguruan tinggi lain' if fid == 'kampus' else ('Program studi lain' if fid == 'prodi' else 'Kota/kabupaten lain') %}
+        <option value="LAINNYA" {{ 'selected' if val == 'LAINNYA' }}>{{ other_label }}</option>
+      {% else %}
+        {% for o in a.options %}<option value="{{ o }}" {{ 'selected' if val == o }}>{{ o|replace('_', ' ') }}</option>{% endfor %}
+      {% endif %}
     </select>
   {% elif a.type == 'level' %}
-    <select name="{{ fid }}">
+    <select name="{{ fid }}" class="oy-input">
       <option value="">— belum diisi —</option>
       {% for o in kb.levels[a.scale] %}<option value="{{ o }}" {{ 'selected' if val == o }}>{{ o|replace('_', '/')|replace('tidak/ada', 'tidak ada') }}</option>{% endfor %}
     </select>
   {% elif a.type == 'date' %}
-    <input type="date" name="{{ fid }}" value="{{ val or '' }}">
+    <input type="date" name="{{ fid }}" class="oy-input" value="{{ val or '' }}">
   {% elif a.type == 'month' %}
-    <input type="month" name="{{ fid }}" value="{{ val or '' }}">
+    <input type="month" name="{{ fid }}" class="oy-input" value="{{ val or '' }}">
   {% elif a.type == 'float' %}
-    <input type="number" step="0.01" min="{{ a.min }}" max="{{ a.max }}" name="{{ fid }}" value="{{ '%.2f'|format(val) if val is not none else '' }}" placeholder="mis. 3.25">
+    <input type="number" step="0.01" min="{{ a.min }}" max="{{ a.max }}" name="{{ fid }}" class="oy-input" value="{{ '%.2f'|format(val) if val is not none else '' }}" placeholder="{{ 'Opsional' if a.tier == 'additional' else ('mis. 6.50' if fid == 'ielts' else 'mis. 3.25') }}">
   {% else %}
-    <input type="number" step="1" min="{{ a.min }}" max="{{ a.max }}" name="{{ fid }}" value="{{ val if val is not none else '' }}">
+    <input type="number" step="1" min="{{ a.min }}" max="{{ a.max }}" name="{{ fid }}" class="oy-input" value="{{ val if val is not none else '' }}" placeholder="{{ 'Opsional' if a.tier == 'additional' else ('mis. 3500000' if a.unit == 'idr' else '') }}">
   {% endif %}
-  {% if a.help %}<span class="hint">{{ a.help }}</span>{% endif %}
+  {% if a.help %}<span class="oy-field-hint">{{ a.help }}</span>{% endif %}
 </label>
 {%- endmacro %}
 
 {% block content %}
-<h1>Profil</h1>
-<p class="lead">Isi profil sekali; semua beasiswa diperiksa ulang setiap kali profil atau checklist dokumen diperbarui. Kolom yang dibiarkan kosong diperlakukan sebagai <b>belum diketahui</b>, bukan gagal.</p>
+<form method="post" id="profileForm" style="display:flex;flex-direction:column;flex:1">
+  <section class="oy-band oy-band-bg oy-band-pb" style="flex:1">
+    <div class="oy-container oy-container-narrow">
+      <div class="oy-hero-row">
+        <div class="oy-hero-stack">
+          <h1 class="oy-h1">Profil Mahasiswa</h1>
+          <div class="oy-small oy-muted">Kolom kosong dianggap belum diketahui, bukan gagal.</div>
+        </div>
+        <div class="oy-seg" role="tablist" aria-label="Bagian profil">
+          <button type="button" role="tab" id="btn-tab-core" class="active" aria-selected="true" onclick="showProfileTab('core')">Profil Inti</button>
+          <button type="button" role="tab" id="btn-tab-additional" aria-selected="false" onclick="showProfileTab('additional')">Tambahan</button>
+          <button type="button" role="tab" id="btn-tab-docs" aria-selected="false" onclick="showProfileTab('docs')">Dokumen</button>
+        </div>
+      </div>
 
-<form method="post">
-  <fieldset>
-    <legend>Identitas</legend>
-    <div class="form-grid">
-      <label class="field">Nama profil
-        <input type="text" name="_name" value="{{ current_student.name }}">
-      </label>
-      {{ field('wni') }}{{ field('tanggal_lahir') }}{{ field('belum_menikah') }}
+      {% set pct = (100 * core_filled / core_total)|round|int if core_total else 0 %}
+      <div class="oy-progress-box">
+        <div class="oy-progress-head">
+          <span class="oy-small"><b>{{ core_filled }} dari {{ core_total }} data inti terisi</b></span>
+          <span class="oy-small oy-muted2">{{ pct }}%</span>
+        </div>
+        <div class="oy-progress-track" aria-hidden="true">
+          <span class="oy-progress-fill" style="width: {{ pct }}%"></span>
+        </div>
+      </div>
+
+      <!-- TAB 1: PROFIL INTI -->
+      <div id="tab-core" class="oy-card-alt oy-tab-panel" role="tabpanel" aria-labelledby="btn-tab-core">
+        {% set shown_derivs = derivations|rejectattr('derived', 'equalto', 'periode_beasiswa_lain')|list %}
+        {% if shown_derivs %}
+        <div class="oy-chip-strip derived-strip">
+          <span class="oy-small oy-muted2">Fakta diturunkan otomatis:</span>
+          {% for d in shown_derivs %}
+            <span class="oy-pill oy-pill-neutral">{{ kb.attributes[d.derived].label }}: {{ d.value }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="oy-fieldset-group">
+          <h2 class="oy-h3">Identitas &amp; Domisili</h2>
+          <div class="oy-form-grid">
+            <label class="oy-field">
+              <span>Nama profil</span>
+              <input type="text" name="_name" class="oy-input" value="{{ current_student.name }}">
+            </label>
+            {{ field('wni') }}{{ field('tanggal_lahir') }}{{ field('belum_menikah') }}{{ field('domisili_kota') }}
+          </div>
+        </div>
+
+        <div class="oy-fieldset-group">
+          <h2 class="oy-h3">Institusi &amp; Program Studi</h2>
+          <div class="oy-form-grid">
+            {{ field('kampus') }}{{ field('prodi') }}{{ field('jenjang') }}{{ field('status_aktif') }}
+          </div>
+        </div>
+
+        <div class="oy-fieldset-group">
+          <h2 class="oy-h3">Capaian Akademik</h2>
+          <div class="oy-form-grid">
+            {{ field('semester') }}{{ field('sks_ditempuh') }}{{ field('ipk') }}{{ field('ips_terakhir') }}
+          </div>
+        </div>
+
+        <div class="oy-fieldset-group">
+          <h2 class="oy-h3">Status Beasiswa Lain</h2>
+          <div class="oy-form-grid">
+            {{ field('menerima_beasiswa_lain') }}
+            {{ field('jenis_beasiswa_lain') }}{{ field('beasiswa_lain_mulai') }}{{ field('beasiswa_lain_selesai') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: TAMBAHAN (OPSIONAL) -->
+      <div id="tab-additional" class="oy-card-alt oy-tab-panel" role="tabpanel" aria-labelledby="btn-tab-additional" hidden>
+        <div class="oy-fieldset-group">
+          <h2 class="oy-h3">Ekonomi Keluarga</h2>
+          <div class="oy-form-grid">
+            {% for fid in ['penghasilan_ortu', 'jumlah_tanggungan', 'penghasilan_per_kapita', 'terdaftar_dtks', 'desil_dtks', 'penerima_kipk_pkh', 'golongan_ukt', 'status_yatim_panti'] %}
+              {{ field(fid) }}
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="oy-fieldset-group">
+          <h2 class="oy-h3">Rekam Jejak Prestasi &amp; Organisasi</h2>
+          <div class="oy-form-grid">
+            {% for fid in ['aktif_organisasi', 'prestasi_akademis', 'prestasi_non_akademis'] %}
+              {{ field(fid) }}
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="oy-fieldset-group">
+          <h2 class="oy-h3">Status Tambahan</h2>
+          <div class="oy-form-grid">
+            {% for fid in ['bekerja_full_time', 'bebas_pidana_napza'] %}
+              {{ field(fid) }}
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="oy-fieldset-group">
+          <h2 class="oy-h3">Informasi Tambahan &amp; Afirmasi</h2>
+          <div class="oy-form-grid">
+            {% for fid in ['jenis_pt', 'akreditasi_kampus', 'rumpun_ilmu', 'akreditasi_prodi', 'domisili_provinsi', 'daerah_3t', 'jalur_kelas', 'nilai_rapor_sma', 'skor_utbk', 'agama', 'status_disabilitas', 'gender'] %}
+              {{ field(fid) }}
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="oy-fieldset-group">
+          <h2 class="oy-h3">Skor Bahasa (Persiapan)</h2>
+          <div class="oy-form-grid">
+            {% for fid in ['toefl', 'ielts', 'ukbi'] %}
+              {{ field(fid) }}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: DOKUMEN -->
+      <div id="tab-docs" class="oy-card-alt" role="tabpanel" aria-labelledby="btn-tab-docs" hidden>
+        <h2 class="oy-h3" style="margin-bottom:8px">Dokumen yang sudah kamu punya</h2>
+        <div>
+          {% for d in kb.documents.values() %}
+          {% set has_doc = documents.get(d.id) %}
+          <div class="oy-doc-row">
+            <div class="oy-doc-main">
+              <label class="oy-doc-label" style="cursor:pointer">
+                <input type="checkbox" name="doc_{{ d.id }}" value="1" {{ 'checked' if has_doc }}>
+                <span>
+                  <b>{{ d.name }}</b>
+                  <div class="oy-small oy-muted2">{{ d.description }}</div>
+                </span>
+              </label>
+              {% set ns = namespace(uses=[]) %}
+              {% for sch in kb.schemes.values() %}
+                {% for r in sch.document_requirements if r.document_id == d.id %}
+                  {% set st = sch.stages|selectattr('id', 'equalto', r.stage_id)|first %}
+                  {% set _ = ns.uses.append(sch.name ~ ' (' ~ st.name|lower ~ (', opsional' if not r.mandatory else '') ~ ')') %}
+                {% endfor %}
+              {% endfor %}
+              {% if ns.uses %}
+              <div class="oy-small oy-muted2 oy-doc-uses">
+                Dibutuhkan: {{ ns.uses[:3]|join('; ') }}{% if ns.uses|length > 3 %}
+                <details class="oy-inline-more">
+                  <summary>+{{ ns.uses|length - 3 }} lainnya</summary>
+                  <span>{{ ns.uses[3:]|join('; ') }}</span>
+                </details>{% endif %}
+              </div>
+              {% endif %}
+            </div>
+            {{ m.badge('AVAILABLE' if has_doc else 'MISSING') }}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
     </div>
-  </fieldset>
-  <fieldset>
-    <legend>Akademik</legend>
-    <div class="form-grid">
-      {{ field('kampus') }}{{ field('jenis_pt') }}{{ field('jenjang') }}{{ field('status_aktif') }}
-      {{ field('semester') }}{{ field('ipk') }}{{ field('ips_terakhir') }}{{ field('toefl') }}
+  </section>
+
+  <div class="oy-sticky-bar">
+    <div class="oy-sticky-actions">
+      <button type="submit" class="oy-btn-primary" style="padding:9px 24px">Simpan &amp; periksa ulang</button>
+      {% if not is_demo_student %}
+      <button type="submit" formaction="{{ url_for('profile_reset') }}" formmethod="post" formnovalidate class="oy-btn-secondary">Reset isian</button>
+      <button type="submit" formaction="{{ url_for('profile_delete') }}" formmethod="post" formnovalidate class="oy-btn-danger-ghost">Hapus profil</button>
+      {% endif %}
     </div>
-  </fieldset>
-  <fieldset>
-    <legend>Kegiatan dan pernyataan</legend>
-    <div class="form-grid">
-      {{ field('aktif_organisasi') }}{{ field('prestasi_non_akademis') }}{{ field('bebas_pidana_napza') }}
-      {{ field('bekerja_full_time') }}{{ field('bersedia_program_pengembangan') }}
-    </div>
-  </fieldset>
-  <fieldset>
-    <legend>Beasiswa lain</legend>
-    <div class="form-grid">
-      {{ field('menerima_beasiswa_lain') }}{{ field('beasiswa_lain_mulai') }}{{ field('beasiswa_lain_selesai') }}
-    </div>
-    <p class="small muted" style="margin:10px 0 0">Periode ini dibandingkan dengan periode larangan tiap program (mis. Sobat Bumi: Januari 2025 – Desember 2026).</p>
-  </fieldset>
-  <fieldset id="dokumen">
-    <legend>Dokumen yang sudah kamu punya</legend>
-    <p class="small muted" style="margin:0 0 10px">Cukup centang dokumen yang sudah siap; tidak perlu diunggah. Sistem tidak memeriksa isi atau keabsahannya.</p>
-    <div class="doc-checks">
-    {% for d in kb.documents.values() %}
-      <label class="doc-check">
-        <input type="checkbox" name="doc_{{ d.id }}" value="1" {{ 'checked' if documents.get(d.id) }}>
-        <span><b>{{ d.name }}</b>
-          <span class="small muted">{{ d.description }}</span>
-          <span class="small muted">Dibutuhkan:
-            {%- for sch in kb.schemes.values() %}{% for r in sch.document_requirements if r.document_id == d.id %}
-            {% set st = sch.stages|selectattr('id', 'equalto', r.stage_id)|first %}{{ sch.name }} ({{ st.name|lower }}{{ ', opsional' if not r.mandatory }}){{ ';' }}{% endfor %}{% endfor %}</span>
-        </span>
-      </label>
-    {% endfor %}
-    </div>
-  </fieldset>
-  <div class="sticky-actions"><button class="primary">Simpan dan periksa ulang</button></div>
+  </div>
 </form>
+{% endblock %}
 
+{% block scripts %}
+<script>
+(function () {
+  var tabs = { core: 'tab-core', additional: 'tab-additional', docs: 'tab-docs' };
+  var hashMap = { '#inti': 'core', '#core': 'core', '#tambahan': 'additional', '#additional': 'additional', '#dokumen': 'docs', '#docs': 'docs' };
+
+  window.showProfileTab = function (key) {
+    if (!tabs[key]) key = 'core';
+    Object.keys(tabs).forEach(function (k) {
+      var panel = document.getElementById(tabs[k]);
+      var btn = document.getElementById('btn-tab-' + k);
+      var active = (k === key);
+      if (panel) {
+        panel.hidden = !active;
+        if (active && panel.style.display === 'none') panel.style.display = '';
+      }
+      if (btn) {
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+    });
+  };
+
+  function syncFromHash() {
+    var target = hashMap[window.location.hash];
+    if (target) window.showProfileTab(target);
+  }
+  window.addEventListener('hashchange', syncFromHash);
+  syncFromHash();
+
+  // Native validation fires once per invalid control before focusing the first one.
+  var handlingInvalid = false;
+  document.getElementById('profileForm').addEventListener('invalid', function (event) {
+    if (handlingInvalid) return;
+    handlingInvalid = true;
+    var panel = event.target.closest('[role="tabpanel"]');
+    if (panel && panel.hidden) window.showProfileTab(panel.id.slice(4));
+    window.setTimeout(function () { handlingInvalid = false; }, 0);
+  }, true);
+
+  var sel = document.querySelector('select[name="menerima_beasiswa_lain"]');
+  if (sel) {
+    var extras = ['jenis_beasiswa_lain', 'beasiswa_lain_mulai', 'beasiswa_lain_selesai'].map(function (f) {
+      return document.querySelector('[data-field="' + f + '"]');
+    }).filter(Boolean);
+    function syncOther() {
+      var show = sel.value === 'ya';
+      extras.forEach(function (el) { el.style.display = show ? '' : 'none'; });
+    }
+    sel.addEventListener('change', syncOther);
+    syncOther();
+  }
+})();
+</script>
 {% endblock %}

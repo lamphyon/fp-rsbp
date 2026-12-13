@@ -1,76 +1,209 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
-{% block title %}Basis pengetahuan{% endblock %}
+{% block title %}Sumber &amp; Cara Kerja{% endblock %}
+{% block top_title %}Sumber &amp; Cara Kerja{% endblock %}
 {% block content %}
-<h1>Basis pengetahuan</h1>
-<p class="lead">Fakta statis (program, periode, kriteria, dokumen, sumber) disimpan sebagai JSON terstruktur yang mengikuti ontologi ringan. Hasil inferensi untuk setiap mahasiswa disinkronkan ke knowledge graph Neo4j. Aturan produksi dievaluasi oleh mesin inferensi Python.</p>
+{% set n_ver = kb.sources.values()|selectattr('verification', 'equalto', 'terverifikasi')|list|length %}
+{% set n_unver = (kb.sources|length) - n_ver %}
 
-<div class="grid cols-3">
-  <div class="card"><div class="muted small">Total fakta/instans</div><div style="font-size:28px;font-weight:700">{{ stats.total }}</div><div class="small muted">target proposal: ≥ 50</div></div>
-  <div class="card"><div class="muted small">Knowledge graph Neo4j</div><div style="font-size:28px;font-weight:700">{{ graph.nodes }} node · {{ graph.relationships }} relasi</div>
-    <div class="small muted">{{ graph.beasiswa }} beasiswa, {{ graph.syarat }} syarat, {{ graph.dokumen }} dokumen, {{ graph.mahasiswa }} mahasiswa ·
-      {% if neo4j_on %}sinkronisasi aktif{% else %}Neo4j belum dikonfigurasi (.env){% endif %}</div></div>
-  <div class="card"><div class="muted small">Pemeriksaan konsistensi</div>
-    {% if validation %}<div>{{ m.badge('FAIL') }}</div><ul class="small">{% for e in validation %}<li>{{ e }}</li>{% endfor %}</ul>
-    {% else %}<div style="margin-top:6px">{{ m.badge('PASS') }}</div><div class="small muted">Semua rujukan antar-instans dan sumber valid.</div>{% endif %}
+<section class="oy-band oy-band-bg">
+  <div class="oy-container">
+    <div class="oy-hero-stack">
+      <h1 class="oy-h1">Sumber &amp; Cara Kerja</h1>
+      <div class="oy-small oy-muted">Setiap hasil pemeriksaan di ScholarSearch bersumber dari pengumuman resmi penyelenggara dan aturan yang dapat ditelusuri.</div>
+    </div>
+
+    <div class="oy-grid-3">
+      <div class="oy-card-alt">
+        <div class="oy-small oy-muted">Katalog Aktif</div>
+        <div class="oy-display" style="font-size:24px;font-weight:600;margin-top:4px">{{ kb.programs|length }} Program · {{ kb.schemes|length }} Skema</div>
+        <div class="oy-small oy-muted2">{{ graph.nodes }} node · {{ graph.relationships }} relasi · {% if neo4j_on %}Graph Neo4j aktif{% else %}Mode mesin lokal aktif{% endif %}</div>
+      </div>
+      <div class="oy-card-alt">
+        <div class="oy-small oy-muted">Sumber Resmi</div>
+        <div class="oy-display" style="font-size:24px;font-weight:600;margin-top:4px">{{ kb.sources|length }} Sumber</div>
+        <div class="oy-small oy-muted2">{{ n_ver }} terverifikasi · {{ n_unver }} perlu verifikasi</div>
+      </div>
+      <div class="oy-card-alt">
+        <div class="oy-small oy-muted">Validasi Data</div>
+        {% if validation %}
+          <div style="margin-top:8px">{{ m.badge('FAIL') }}</div>
+          <ul class="oy-trace-list">{% for e in validation %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% else %}
+          <div style="margin-top:8px">{{ m.badge('PASS', label='Valid') }}</div>
+          <div class="oy-small oy-muted2" style="margin-top:4px">Seluruh {{ stats.total }} data rujukan tervalidasi konsisten.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="oy-steps-grid">
+      <div class="oy-card-alt">
+        <div class="oy-sub">Langkah 1</div>
+        <h3 class="oy-h3" style="margin-top:4px">Cocokkan syarat utama</h3>
+        <p class="oy-small oy-muted" style="margin:6px 0 0">Data profil inti seperti kampus, semester, dan IPK diperiksa terhadap syarat resmi tiap skema secara otomatis.</p>
+      </div>
+      <div class="oy-card-alt">
+        <div class="oy-sub">Langkah 2</div>
+        <h3 class="oy-h3" style="margin-top:4px">Pisahkan kosong vs gagal</h3>
+        <p class="oy-small oy-muted" style="margin:6px 0 0">Data yang belum diisi ditandai <b>Belum pasti</b> agar tidak keliru dianggap gagal sebelum kamu melengkapinya.</p>
+      </div>
+      <div class="oy-card-alt">
+        <div class="oy-sub">Langkah 3</div>
+        <h3 class="oy-h3" style="margin-top:4px">Pantau dokumen &amp; tenggat</h3>
+        <p class="oy-small oy-muted" style="margin:6px 0 0">Beasiswa yang sedang dibuka dan siap daftar ditampilkan paling atas lengkap dengan daftar dokumen per tahap.</p>
+      </div>
+    </div>
   </div>
-</div>
+</section>
 
-<h2>Jumlah instans per kelas</h2>
-<div class="card table-wrap"><table>
-  <thead><tr><th>Kelas ontologi</th><th>Jumlah</th></tr></thead>
-  <tbody>{% for k, v in stats.items() if k != 'total' %}<tr><td><code>bs:{{ k }}</code></td><td>{{ v }}</td></tr>{% endfor %}</tbody>
-</table></div>
+<section class="oy-band oy-band-alt">
+  <div class="oy-container">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="oy-hero-row" style="align-items:center">
+        <h2 class="oy-h2">Daftar Sumber Resmi</h2>
+        <div class="oy-catalog-search" style="max-width:300px;width:100%">
+          <span class="oy-search-icon" aria-hidden="true">⌕</span>
+          <input id="sourceSearch" type="search" class="oy-input" placeholder="Cari sumber atau penyelenggara…" aria-label="Cari sumber resmi">
+        </div>
+      </div>
+      <div class="oy-card-table">
+        <table class="oy-table oy-small" id="sourcesTable">
+          <thead><tr><th>Sumber</th><th>Terbit</th><th>Diverifikasi</th><th>Status</th><th class="hide-sm">Catatan</th></tr></thead>
+          <tbody>
+            {% for s in kb.sources.values() %}
+            <tr data-search="{{ (s.title ~ ' ' ~ s.publisher ~ ' ' ~ s.id ~ ' ' ~ (s.note or ''))|lower }}">
+              <td>
+                <b>{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}</b>
+                <div class="oy-muted2">{{ s.publisher }} · <code>{{ s.id }}</code></div>
+              </td>
+              <td>{{ s.published }}</td>
+              <td>{{ fmt_date(s.verified_at) if s.verified_at else '—' }}</td>
+              <td>{{ m.badge('PASS' if s.verification == 'terverifikasi' else 'UNKNOWN', label=s.verification|replace('_', ' ')) }}</td>
+              <td class="hide-sm oy-muted">{{ s.note }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
 
-<h2>Sumber pengetahuan</h2>
-<div class="card table-wrap"><table>
-  <thead><tr><th>Sumber</th><th>Terbit</th><th>Status</th><th class="hide-sm">Catatan</th></tr></thead>
-  <tbody>{% for s in kb.sources.values() %}
-  <tr><td><b>{% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.title }}</a>{% else %}{{ s.title }}{% endif %}</b><div class="small muted">{{ s.publisher }} · <code>{{ s.id }}</code></div></td>
-      <td class="small">{{ s.published }}</td>
-      <td>{{ m.badge('PASS' if s.verification == 'terverifikasi' else 'UNKNOWN') }}<div class="small muted">{{ s.verification|replace('_', ' ') }}</div></td>
-      <td class="small hide-sm">{{ s.note }}</td></tr>
-  {% endfor %}</tbody>
-</table></div>
+    <details class="oy-collapsed-section">
+      <summary>
+        <span>Detail Teknis &amp; Audit Aturan</span>
+        <span class="oy-small oy-muted2">Derivasi R-D1–R-D9, aturan IF–THEN, normalisasi atribut &amp; statistik ontologi</span>
+      </summary>
+      <div style="display:flex;flex-direction:column;gap:22px;margin-top:16px">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h2 class="oy-h2">Aturan Derivasi (R-D1–R-D9)</h2>
+          <div class="oy-card-table">
+            <table class="oy-table oy-small">
+              <thead><tr><th>Kode</th><th>Deskripsi aturan</th></tr></thead>
+              <tbody>
+                {% for r in kb.rules.derivation_rules %}
+                <tr><td class="mono"><b>{{ r.id }}</b></td><td>{{ r.description }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-<h2>Aturan produksi</h2>
-<div class="grid cols-2">
-  <div class="card">
-    <h3>Derivasi (forward chaining)</h3>
-    <ul class="small trace">{% for r in kb.rules.derivation_rules %}<li><code>{{ r.id }}</code> {{ r.description }}</li>{% endfor %}</ul>
-    <h3 style="margin-top:12px">Evaluasi kriteria</h3>
-    <ul class="small trace">{% for r in kb.rules.criterion_rules %}<li><code>{{ r.id }}</code> IF {{ r['if'] }} THEN <b>{{ r.then }}</b></li>{% endfor %}</ul>
+        <div class="oy-grid-2">
+          <div class="oy-card">
+            <h3 class="oy-h3">Kesimpulan kelayakan (prioritas)</h3>
+            <ul class="oy-trace-list">
+              {% for r in kb.rules.eligibility_rules %}
+              <li><code>{{ r.id }}</code> {{ r.explanation }} → {{ m.badge(r.then) }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="oy-card">
+            <h3 class="oy-h3">Kesiapan mendaftar (prioritas)</h3>
+            <ul class="oy-trace-list">
+              {% for r in kb.rules.readiness_rules %}
+              <li><code>{{ r.id }}</code> {{ r.explanation }} → {{ m.badge(r.then) }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h2 class="oy-h2">Kriteria sebagai aturan IF–THEN</h2>
+          {% for p in kb.programs %}
+          <details class="oy-accordion">
+            <summary>{{ p.name }} — {{ p.period.name }} ({{ p.criteria|length }} kriteria)</summary>
+            <div style="overflow-x:auto;margin-top:10px">
+              <table class="oy-table oy-small">
+                <thead><tr><th>ID</th><th>Aturan</th><th>Sifat</th><th class="hide-sm">Kelas</th></tr></thead>
+                <tbody>
+                  {% for c in p.criteria %}
+                  {% set gate = c.get('gate', 'fixed') %}
+                  <tr>
+                    <td><code>{{ c.id }}</code>{% if not c.mandatory %}<div class="oy-muted2">opsional</div>{% endif %}</td>
+                    <td class="mono">{{ rule_text(c, kb) }}</td>
+                    <td><span class="oy-gate-{{ gate }}">{{ G[gate] }}</span></td>
+                    <td class="hide-sm"><code>bs:{{ c.type }}</code></td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </details>
+          {% endfor %}
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h2 class="oy-h2">Normalisasi konsep (atribut profil)</h2>
+          {% set tier_label = {'core': 'Inti', 'additional': 'Tambahan', 'program': 'Program'} %}
+          <div class="oy-card-table">
+            <table class="oy-table oy-small">
+              <thead><tr><th>Atribut</th><th>Lapisan</th><th>Sifat</th><th>Konsep</th><th class="hide-sm">Istilah dalam pengumuman</th></tr></thead>
+              <tbody>
+                {% for a in kb.attributes.values() %}
+                <tr>
+                  <td><code>{{ a.id }}</code><div class="oy-muted2">{{ a.label }}</div></td>
+                  <td><span class="oy-pill oy-pill-neutral">{{ tier_label.get(a.tier, a.tier) }}</span></td>
+                  <td><span class="oy-gate-{{ a.nature }}">{{ G.get(a.nature, a.nature) }}</span></td>
+                  <td><code>{{ a.concept }}</code></td>
+                  <td class="hide-sm oy-muted">{{ a.aliases|join(' · ') if a.aliases else '—' }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h2 class="oy-h2">Jumlah instans per kelas</h2>
+          <div class="oy-card-table">
+            <table class="oy-table oy-small">
+              <thead><tr><th>Kelas ontologi</th><th>Jumlah</th></tr></thead>
+              <tbody>
+                {% for k, v in stats.items() if k != 'total' %}
+                <tr><td><code>bs:{{ k }}</code></td><td>{{ v }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </details>
   </div>
-  <div class="card">
-    <h3>Kesimpulan kelayakan (prioritas)</h3>
-    <ul class="small trace">{% for r in kb.rules.eligibility_rules %}<li><code>{{ r.id }}</code> {{ r.explanation }} → {{ m.badge(r.then) }}</li>{% endfor %}</ul>
-    <h3 style="margin-top:12px">Checklist dokumen</h3>
-    <ul class="small trace">{% for r in kb.rules.document_rules %}<li><code>{{ r.id }}</code> IF {{ r['if'] }} THEN <b>{{ r.then }}</b></li>{% endfor %}</ul>
-    <h3 style="margin-top:12px">Kesiapan mendaftar (prioritas)</h3>
-    <ul class="small trace">{% for r in kb.rules.readiness_rules %}<li><code>{{ r.id }}</code> {{ r.explanation }} → {{ m.badge(r.then) }}</li>{% endfor %}</ul>
-  </div>
-</div>
+</section>
+{% endblock %}
 
-<h2>Kriteria sebagai aturan IF–THEN</h2>
-{% for p in kb.programs %}
-<details class="card" style="margin-bottom:10px" {{ 'open' if loop.first }}>
-  <summary>{{ p.name }} — {{ p.period.name }} ({{ p.criteria|length }} kriteria)</summary>
-  <div class="table-wrap"><table style="margin-top:8px">
-    <thead><tr><th>ID</th><th>Aturan</th><th class="hide-sm">Kelas</th></tr></thead>
-    <tbody>{% for c in p.criteria %}
-      <tr><td class="small"><code>{{ c.id }}</code>{% if not c.mandatory %}<div class="muted">tidak wajib</div>{% endif %}</td>
-          <td class="small mono">{{ rule_text(c, kb) }}</td>
-          <td class="small hide-sm"><code>bs:{{ c.type }}</code></td></tr>
-    {% endfor %}</tbody>
-  </table></div>
-</details>
-{% endfor %}
-
-<h2>Normalisasi konsep (atribut profil)</h2>
-<div class="card table-wrap"><table>
-  <thead><tr><th>Atribut</th><th>Konsep</th><th>Istilah dalam pengumuman</th></tr></thead>
-  <tbody>{% for a in kb.attributes.values() if a.aliases %}
-    <tr><td class="small"><code>{{ a.id }}</code><div class="muted">{{ a.label }}</div></td><td class="small"><code>{{ a.concept }}</code></td><td class="small">{{ a.aliases|join(' · ') }}</td></tr>
-  {% endfor %}</tbody>
-</table></div>
+{% block scripts %}
+<script>
+(function () {
+  var inp = document.getElementById('sourceSearch');
+  var tbl = document.getElementById('sourcesTable');
+  if (!inp || !tbl) return;
+  inp.addEventListener('input', function () {
+    var q = (inp.value || '').trim().toLowerCase();
+    tbl.querySelectorAll('tbody tr').forEach(function (tr) {
+      var hay = tr.getAttribute('data-search') || '';
+      tr.style.display = (!q || hay.indexOf(q) !== -1) ? '' : 'none';
+    });
+  });
+})();
+</script>
 {% endblock %}
