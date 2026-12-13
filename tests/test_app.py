@@ -324,9 +324,13 @@ def test_katalog_tanpa_sidebar_dan_modal_dialog_sheet(client):
     assert spotlight is not None
     assert "Neo4j" not in spotlight.group(0)
 
+    prof_html = client.get("/profil").get_data(as_text=True)
+    assert 'class="ss-back"' in prof_html
+
     det_html = client.get("/beasiswa/SCH-BB-FIN").get_data(as_text=True)
     assert '<dialog id="rulesSheet" class="oy-sheet"' in det_html
     assert "Aturan &amp; jejak" in det_html
+    assert 'class="ss-back"' in det_html
 
 
 def test_katalog_lipatan_bawah_dan_label_verifikasi(tmp_path):

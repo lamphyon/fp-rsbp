@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
-{% block title %}Profil{% endblock %}
-{% block top_title %}Profil{% endblock %}
+{% block title %}Profil Saya{% endblock %}
 
 {% macro field(fid) -%}
 {% set a = kb.attributes[fid] %}
@@ -52,7 +51,10 @@
     <div class="oy-container oy-container-narrow">
       <div class="oy-hero-row">
         <div class="oy-hero-stack">
-          <h1 class="oy-h1">Profil Mahasiswa</h1>
+      <div class="ss-title">
+        {{ m.back_button(url_for('catalog'), 'Kembali ke daftar beasiswa') }}
+        <h1 class="ss-h1">Profil Saya</h1>
+      </div>
           <div class="oy-small oy-muted">Kolom kosong dianggap belum diketahui, bukan gagal.</div>
         </div>
         <div class="oy-seg" role="tablist" aria-label="Bagian profil">

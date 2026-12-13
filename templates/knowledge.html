@@ -1,17 +1,19 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
 {% block title %}Sumber &amp; Cara Kerja{% endblock %}
-{% block top_title %}Sumber &amp; Cara Kerja{% endblock %}
 {% block content %}
 {% set n_ver = kb.sources.values()|selectattr('verification', 'equalto', 'terverifikasi')|list|length %}
 {% set n_unver = (kb.sources|length) - n_ver %}
 
 <section class="oy-band oy-band-bg">
   <div class="oy-container">
-    <div class="oy-hero-stack">
-      <h1 class="oy-h1">Sumber &amp; Cara Kerja</h1>
-      <div class="oy-small oy-muted">Setiap hasil pemeriksaan di ScholarSearch bersumber dari pengumuman resmi penyelenggara dan aturan yang dapat ditelusuri.</div>
-    </div>
+    <header class="ss-catalog-header">
+      <div class="ss-title">
+        {{ m.back_button(url_for('catalog'), 'Kembali ke daftar beasiswa') }}
+        <h1 class="ss-h1 ss-catalog-title">Sumber &amp; Cara Kerja</h1>
+      </div>
+    </header>
+    <div class="oy-small oy-muted">Setiap hasil pemeriksaan di ScholarSearch bersumber dari pengumuman resmi penyelenggara dan aturan yang dapat ditelusuri.</div>
 
     <div class="oy-grid-3">
       <div class="oy-card-alt">

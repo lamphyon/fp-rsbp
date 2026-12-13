@@ -1,24 +1,29 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
 {% block title %}{{ ev.scheme_name }}{% endblock %}
-{% block top_title %}Rincian{% endblock %}
 {% block content %}
 {% set gate_short = {'fixed': 'Tetap', 'preparable': 'Persiapan', 'commitment': 'Komitmen'} %}
 
 <section class="oy-band oy-band-bg">
   <div class="oy-container">
-    <div><a class="oy-back-link" href="{{ url_for('catalog') }}">‹ Katalog</a></div>
+    <header class="ss-catalog-header">
+      <div class="ss-title">
+        {{ m.back_button(url_for('catalog'), 'Kembali ke daftar beasiswa') }}
+        <div class="oy-hero-stack">
+          <div class="oy-chip-strip">
+            {{ m.badge(ev.eligibility.status) }}
+            {% if ev.eligibility.status == 'ELIGIBLE' %}{{ m.badge(ev.readiness.status) }}{% endif %}
+            <span class="oy-small oy-muted2">{{ S[ev.eligibility.status] }}</span>
+          </div>
+          <h1 class="ss-h1 ss-catalog-title">{{ ev.scheme_name }}</h1>
+        </div>
+      </div>
+    </header>
 
     {{ m.changes_box(changes if changes else none) }}
 
     <div class="oy-hero-row">
       <div class="oy-hero-stack">
-        <div class="oy-chip-strip">
-          {{ m.badge(ev.eligibility.status) }}
-          {% if ev.eligibility.status == 'ELIGIBLE' %}{{ m.badge(ev.readiness.status) }}{% endif %}
-          <span class="oy-small oy-muted2">{{ S[ev.eligibility.status] }}</span>
-        </div>
-        <h1 class="oy-h1">{{ ev.scheme_name }}</h1>
         <div class="oy-small oy-muted">{{ ev.provider }} · {{ ev.period.name }} ({{ ev.period.registration_status|lower }}{% if ev.period.deadline_badge != 'Ditutup' %} · {{ ev.period.deadline_badge }}{% endif %})</div>
         {% if ev.verification.verified_at %}
         <div class="oy-chip-strip oy-small oy-muted2">
