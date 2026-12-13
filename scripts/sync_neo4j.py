@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "backend" / "src"))
 
 from beasiswa import neo4j_sync  # noqa: E402
 from beasiswa.kb import get_kb  # noqa: E402

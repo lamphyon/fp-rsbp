@@ -1,40 +1,20 @@
-"""Knowledge graph di Neo4j: model sederhana untuk dibaca manusia.
-
-Empat label node:
-
-    (:Mahasiswa)  profil mahasiswa; nilai profil disimpan sebagai properti
-    (:Beasiswa)   satu skema beasiswa (program + kategori digabung)
-    (:Syarat)     satu syarat dalam kalimat biasa, mis. "IPK minimal 3,30 (PTN)";
-                  syarat yang sama persis (termasuk sifat/gerbangnya) digabung jadi satu node
-    (:Dokumen)    dokumen yang perlu disiapkan, mis. "Surat Keterangan Tidak Mampu (SKTM)"
-
-dan relasi:
-
-    (:Beasiswa)-[:MEMBUTUHKAN {wajib, sifat}]->(:Syarat)
-    (:Beasiswa)-[:MEMERLUKAN_DOKUMEN {wajib, kapan, tahap}]->(:Dokumen)   (kapan = nama tahap seleksi)
-    (:Mahasiswa)-[:SUDAH_PUNYA]->(:Dokumen)            (dicentang sendiri oleh mahasiswa)
-    (:Mahasiswa)-[:LOLOS | GAGAL | BELUM_DIISI | BELUM_DIKETAHUI {karena}]->(:Syarat)
-    (:Mahasiswa)-[:COCOK | BELUM_PASTI | TIDAK_COCOK {penjelasan, aturan, kesiapan}]->(:Beasiswa)
-
-Status selalu ada di relasi, bukan di node, karena hasilnya bergantung pada
-mahasiswa. Relasi dari mahasiswa adalah hasil mesin inferensi Python
-(engine.py); Neo4j hanya menyimpan dan menampilkannya. Syarat yang tidak
-berlaku untuk mahasiswa (mis. ambang PTS bagi mahasiswa ITS) tidak diberi relasi.
-
-build_graph() murni (tanpa database) sehingga bisa diuji; sync_*() menulisnya
-ke Neo4j memakai driver resmi `neo4j`.
-"""
+"""Repositori basis pengetahuan: pemuat JSON, pembangun graph Neo4j, dan query Cypher."""
 from __future__ import annotations
 
 import json
-import os
 import re
 from datetime import date
 from pathlib import Path
 from typing import Any
 
-from . import engine
-from .kb import KnowledgeBase
+from beasiswa.eligibility import domain as engine
+from beasiswa.knowledge.models import KnowledgeBase
+
+
+def load_json(path: Path) -> dict:
+    with path.open(encoding="utf-8") as fh:
+        return json.load(fh)
+
 
 SCHEME_REL = {engine.ELIGIBLE: "COCOK", engine.UNDETERMINED: "BELUM_PASTI",
               engine.NOT_ELIGIBLE: "TIDAK_COCOK"}
@@ -322,49 +302,76 @@ def _write_student(session, sg: dict):
             session.run(_q_result(rtype), id=sid, rows=rows)
 
 
-def sync_all(driver, kb: KnowledgeBase, students: dict[str, dict], today: date | None = None,
-             database: str | None = None) -> dict:
-    """Tulis ulang seluruh graph: basis pengetahuan dan semua mahasiswa."""
-    graph = build_graph(kb, students, today)
-    with driver.session(database=database) as session:
-        _write_static(session, graph["static"])
-        for sg in graph["students"]:
-            _write_student(session, sg)
-        session.run(Q_PRUNE_STUDENTS, ids=list(students))
-    return graph_stats(graph)
-
-
-def sync_student(driver, kb: KnowledgeBase, sid: str, student: dict, today: date | None = None,
-                 database: str | None = None):
-    """Perbarui satu mahasiswa saja (dipanggil setiap profil disimpan)."""
-    with driver.session(database=database) as session:
-        _write_student(session, student_graph(kb, sid, student, today))
-
-
-# ---------------------------------------------------------------- konfigurasi
-def load_env(path: Path):
-    """Baca KEY=VALUE dari .env ke os.environ (tanpa menimpa variabel yang sudah ada)."""
-    if not path.exists():
-        return
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
-
-
-def settings() -> dict[str, Any] | None:
-    uri = os.environ.get("NEO4J_URI")
-    if not uri:
-        return None
-    return {"uri": uri, "user": os.environ.get("NEO4J_USERNAME") or os.environ.get("NEO4J_USER") or "neo4j",
-            "password": os.environ.get("NEO4J_PASSWORD", ""),
-            "database": os.environ.get("NEO4J_DATABASE") or None}
-
 
 def connect(cfg: dict):
     from neo4j import GraphDatabase  # impor di sini: aplikasi tetap jalan tanpa paket neo4j
     driver = GraphDatabase.driver(cfg["uri"], auth=(cfg["user"], cfg["password"]))
     driver.verify_connectivity()
     return driver
+
+
+# --------------------------------------------------------- query halaman web
+Q_ADA = "MATCH (m:Mahasiswa {id: $id}) RETURN count(m) AS n"
+
+Q_HAMPIR_COCOK = """
+MATCH (m:Mahasiswa {id: $id})-[:TIDAK_COCOK]->(b:Beasiswa)-[:MEMBUTUHKAN {wajib: true}]->(s:Syarat)<-[g:GAGAL]-(m)
+WITH b, collect({syarat: s.nama, karena: g.karena}) AS gagal
+WHERE size(gagal) = 1
+RETURN b.id AS id, b.nama AS nama, gagal[0].syarat AS syarat, gagal[0].karena AS karena
+ORDER BY nama
+"""
+
+Q_DATA_BERPENGARUH = """
+MATCH (m:Mahasiswa {id: $id})-[r:BELUM_DIISI]->(s:Syarat {sifat: 'tetap'})<-[:MEMBUTUHKAN {wajib: true, sifat: 'tetap'}]-(b:Beasiswa)
+WHERE EXISTS { (m)-[:BELUM_PASTI]->(b) }
+UNWIND r.data AS data
+WITH data, collect(DISTINCT {id: b.id, nama: b.nama}) AS beasiswa
+RETURN data, beasiswa
+ORDER BY size(beasiswa) DESC, data
+"""
+
+Q_ALTERNATIF = """
+MATCH (m:Mahasiswa {id: $id})-[k:GAGAL|BELUM_DIISI]->(s:Syarat)<-[:MEMBUTUHKAN {wajib: true}]-(:Beasiswa {id: $beasiswa})
+WHERE (type(k) = 'GAGAL' AND s.sifat IN ['tetap', 'komitmen'])
+   OR (type(k) = 'BELUM_DIISI' AND s.sifat = 'tetap')
+WITH m, collect(DISTINCT s) AS kendala
+MATCH (m)-[r:COCOK|BELUM_PASTI]->(alt:Beasiswa)
+WHERE alt.id <> $beasiswa
+WITH alt, type(r) AS status,
+     [x IN kendala WHERE NOT EXISTS { (alt)-[:MEMBUTUHKAN {wajib: true}]->(x) } | x.nama] AS tanpa
+WHERE size(tanpa) > 0
+RETURN alt.id AS id, alt.nama AS nama, status, tanpa
+ORDER BY status = 'COCOK' DESC, nama
+"""
+
+Q_JUGA_DIMINTA = """
+MATCH (:Beasiswa {id: $beasiswa})-[:MEMBUTUHKAN]->(s:Syarat)<-[:MEMBUTUHKAN]-(o:Beasiswa)
+WHERE o.id <> $beasiswa
+RETURN s.kode AS kode, collect({id: o.id, nama: o.nama}) AS lain
+"""
+
+
+class GraphQueries:
+    def __init__(self, driver, database: str | None = None):
+        self.driver = driver
+        self.database = database
+
+    def _rows(self, query: str, **params) -> list[dict]:
+        records, _, _ = self.driver.execute_query(query, params, database_=self.database,
+                                                  routing_="r")
+        return [dict(r) for r in records]
+
+    def has_student(self, sid: str) -> bool:
+        return self._rows(Q_ADA, id=sid)[0]["n"] > 0
+
+    def catalog(self, sid: str) -> dict:
+        return {"hampir_cocok": self._rows(Q_HAMPIR_COCOK, id=sid),
+                "data_berpengaruh": self._rows(Q_DATA_BERPENGARUH, id=sid)}
+
+    def detail(self, sid: str, scheme_id: str, eligible: bool) -> dict:
+        juga: dict[str, list[dict]] = {}
+        for row in self._rows(Q_JUGA_DIMINTA, beasiswa=scheme_id):
+            for cid in row["kode"]:
+                juga[cid] = row["lain"]
+        alternatif = [] if eligible else self._rows(Q_ALTERNATIF, id=sid, beasiswa=scheme_id)
+        return {"alternatif": alternatif, "juga_diminta": juga}

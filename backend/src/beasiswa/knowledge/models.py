@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-KNOWLEDGE_DIR = Path(__file__).resolve().parent.parent / "knowledge"
+from beasiswa.config import KNOWLEDGE_DIR
 
 CRITERION_TYPES = {
     "AcademicCriterion",
@@ -314,13 +314,3 @@ class KnowledgeBase:
         }
         counts["total"] = sum(counts.values())
         return counts
-
-
-_KB: KnowledgeBase | None = None
-
-
-def get_kb() -> KnowledgeBase:
-    global _KB
-    if _KB is None:
-        _KB = KnowledgeBase()
-    return _KB

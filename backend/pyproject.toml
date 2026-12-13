@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beasiswa"
+version = "1.0.0"
+description = "ScholarSearch — Knowledge-Based System untuk evaluasi kelayakan beasiswa S1 Indonesia"
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.0",
+    "neo4j>=5.20",
+    "python-dotenv>=1.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

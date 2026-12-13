@@ -1,0 +1,58 @@
+"""Facade kompatibilitas mundur untuk beasiswa.neo4j_sync."""
+from __future__ import annotations
+
+from beasiswa.config import load_env, neo4j_settings as settings
+from beasiswa.knowledge.repository import (
+    CONSTRAINTS,
+    GATE_TO_SIFAT,
+    Q_BEASISWA,
+    Q_DOKUMEN,
+    Q_MAHASISWA,
+    Q_MEMBUTUHKAN,
+    Q_MEMBUTUHKAN_RESET,
+    Q_MEMERLUKAN,
+    Q_MEMERLUKAN_RESET,
+    Q_PRUNE_STATIC,
+    Q_PRUNE_STUDENTS,
+    Q_RESULTS_RESET,
+    Q_SYARAT,
+    RESULT_REL_TYPES,
+    SCHEME_REL,
+    _q_result,
+    build_graph,
+    connect,
+    criterion_caption,
+    graph_stats,
+    knowledge_graph,
+    student_graph,
+)
+from beasiswa.knowledge.service import sync_all, sync_student
+
+__all__ = [
+    "SCHEME_REL",
+    "RESULT_REL_TYPES",
+    "GATE_TO_SIFAT",
+    "CONSTRAINTS",
+    "Q_BEASISWA",
+    "Q_SYARAT",
+    "Q_MEMBUTUHKAN",
+    "Q_MEMBUTUHKAN_RESET",
+    "Q_DOKUMEN",
+    "Q_MEMERLUKAN",
+    "Q_MEMERLUKAN_RESET",
+    "Q_PRUNE_STATIC",
+    "Q_MAHASISWA",
+    "Q_RESULTS_RESET",
+    "Q_PRUNE_STUDENTS",
+    "criterion_caption",
+    "knowledge_graph",
+    "student_graph",
+    "build_graph",
+    "graph_stats",
+    "_q_result",
+    "sync_all",
+    "sync_student",
+    "load_env",
+    "settings",
+    "connect",
+]

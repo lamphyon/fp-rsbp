@@ -1,74 +1,18 @@
-"""Mesin inferensi berbasis aturan produksi.
-
-Alur untuk satu mahasiswa dan satu skema beasiswa:
-
-1. normalize_profile   : masukan formulir (+ komitmen) -> fakta bertipe (None = belum diketahui)
-2. derive              : forward chaining aturan derivasi (R-D1..R-D9) sampai tidak ada fakta baru
-3. evaluate_criterion  : aturan kriteria (R-C*) -> PASS / FAIL / UNKNOWN / NOT_APPLICABLE
-4. conclude            : aturan kesimpulan (R-E*) berbasis 3 gerbang (fixed, preparable, commitment)
-5. evaluate_documents  : aturan dokumen (R-DOC*) -> checklist dokumen per tahap seleksi
-6. evaluate_preparation: gabungkan dokumen wajib, kriteria preparable wajib, & komitmen belum dijawab
-7. conclude_readiness  : aturan kesiapan (R-R*) -> READY / NEEDS_PREPARATION / NOT_READY
-
-Setiap langkah mencatat aturan yang dijalankan sehingga hasil dapat dijelaskan
-dan ditelusuri ke sumber pengumuman resmi.
-"""
+"""Domain mesin inferensi berbasis aturan produksi (murni Python, bebas Flask/IO)."""
 from __future__ import annotations
 
 from datetime import date
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from .kb import KnowledgeBase, Scheme
+from beasiswa.eligibility.models import (
+    AVAILABLE, COMPLETE, DOCS_INCOMPLETE, ELIGIBLE, FAIL, GATE_LABEL,
+    INCOMPLETE, MISSING, MONTHS, NA, NEEDS_PREPARATION, NOT_ELIGIBLE,
+    NOT_READY, OP_SYMBOL, PASS, READY, STATUS_LABEL, UNDETERMINED, UNKNOWN,
+)
+from beasiswa.utils.date_utils import fmt_date, fmt_month
 
-PASS, FAIL, UNKNOWN, NA = "PASS", "FAIL", "UNKNOWN", "NOT_APPLICABLE"
-ELIGIBLE, NOT_ELIGIBLE, UNDETERMINED = "ELIGIBLE", "NOT_ELIGIBLE", "UNDETERMINED"
-AVAILABLE, MISSING = "AVAILABLE", "MISSING"
-COMPLETE, INCOMPLETE = "COMPLETE", "INCOMPLETE"
-READY, NEEDS_PREPARATION, NOT_READY = "READY", "NEEDS_PREPARATION", "NOT_READY"
-DOCS_INCOMPLETE = NEEDS_PREPARATION  # alias kompatibilitas mundur
-
-STATUS_LABEL = {
-    PASS: "Terpenuhi",
-    FAIL: "Tidak terpenuhi",
-    UNKNOWN: "Belum diketahui",
-    NA: "Tidak berlaku",
-    ELIGIBLE: "Memenuhi kriteria",
-    NOT_ELIGIBLE: "Tidak memenuhi kriteria",
-    UNDETERMINED: "Belum dapat dipastikan",
-    AVAILABLE: "Sudah ada",
-    MISSING: "Perlu disiapkan",
-    COMPLETE: "Lengkap",
-    INCOMPLETE: "Belum lengkap",
-    READY: "Siap mendaftar",
-    NEEDS_PREPARATION: "Layak, perlu persiapan",
-    NOT_READY: "Belum dapat mendaftar",
-}
-
-GATE_LABEL = {
-    "fixed": "Profil tetap",
-    "preparable": "Persiapan / zona abu-abu",
-    "commitment": "Komitmen program",
-}
-
-MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
-          "Agustus", "September", "Oktober", "November", "Desember"]
-
-OP_SYMBOL = {"gte": "≥", "lte": "≤", "eq": "=", "in": "∈", "in_known_list": "∈"}
-
-
-# formatting untuk tampilan & penjelasan
-def fmt_month(ym: str) -> str:
-    if ym == "9999-12":
-        return "sekarang"
-    y, m = ym.split("-")
-    return f"{MONTHS[int(m) - 1]} {y}"
-
-
-def fmt_date(iso: str | None) -> str:
-    if not iso:
-        return "—"
-    d = date.fromisoformat(iso)
-    return f"{d.day} {MONTHS[d.month - 1]} {d.year}"
+if TYPE_CHECKING:
+    from beasiswa.knowledge.models import KnowledgeBase, Scheme
 
 
 def fmt_idr(amount: int | float) -> str:

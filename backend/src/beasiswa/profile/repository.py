@@ -7,8 +7,7 @@ import shutil
 import threading
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-SEED_FILE = ROOT / "data" / "seed_students.json"
+from beasiswa.config import SEED_FILE
 
 
 class StudentStore:
