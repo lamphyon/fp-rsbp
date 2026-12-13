@@ -2,14 +2,17 @@
   "_comment": "Profil contoh untuk demo. Disalin ke data/students.json saat aplikasi pertama kali dijalankan.",
   "students": {
     "contoh-proposal": {
-      "name": "Contoh Proposal 5.1 (IPS kosong)",
+      "name": "Contoh: Sem. 4 (IPS belum diisi)",
       "profile": {
         "kampus": "ITS",
+        "prodi": "INFORMATIKA",
         "jenjang": "S1",
         "status_aktif": true,
         "semester": 4,
+        "sks_ditempuh": 72,
         "ipk": 3.3,
         "wni": true,
+        "domisili_kota": "Surabaya",
         "aktif_organisasi": true,
         "menerima_beasiswa_lain": false,
         "bebas_pidana_napza": true
@@ -17,46 +20,64 @@
       "documents": {
         "DOK-LISTRIK": true,
         "DOK-SK-FAKULTAS": true
-      }
+      },
+      "commitments": {}
     },
     "profil-lengkap": {
-      "name": "Profil Lengkap (semester 4)",
+      "name": "Contoh: Sem. 4 Lengkap (IPK 3,52)",
       "profile": {
         "kampus": "ITS",
+        "prodi": "INFORMATIKA",
         "jenjang": "S1",
         "status_aktif": true,
         "semester": 4,
+        "sks_ditempuh": 76,
         "ipk": 3.52,
         "ips_terakhir": 3.6,
         "wni": true,
+        "domisili_kota": "Surabaya",
         "tanggal_lahir": "2005-03-14",
         "aktif_organisasi": true,
         "prestasi_non_akademis": "kabupaten_kota",
         "toefl": 520,
+        "penghasilan_ortu": 3500000,
+        "jumlah_tanggungan": 4,
+        "terdaftar_dtks": true,
+        "desil_dtks": 4,
         "menerima_beasiswa_lain": false,
         "belum_menikah": true,
         "bebas_pidana_napza": true,
-        "bekerja_full_time": false,
-        "bersedia_program_pengembangan": true
+        "bekerja_full_time": false
       },
       "documents": {
         "DOK-SKTM": true,
         "DOK-LISTRIK": true,
         "DOK-SK-FAKULTAS": true,
         "DOK-KARYA-TULIS": true,
-        "DOK-TOEFL": true
+        "DOK-TOEFL": true,
+        "DOK-KTP-KTM": true,
+        "DOK-KRSM": true,
+        "DOK-TRANSKRIP": true
+      },
+      "commitments": {
+        "bersedia_program_pengembangan": true
       }
     },
     "ipk-315": {
-      "name": "IPK 3,15 (uji kasus 12)",
+      "name": "Contoh: Sem. 4 (IPK 3,15)",
       "profile": {
         "kampus": "ITS",
+        "prodi": "SISTEM_INFORMASI",
         "jenjang": "S1",
         "status_aktif": true,
         "semester": 4,
+        "sks_ditempuh": 68,
         "ipk": 3.15,
         "ips_terakhir": 3.2,
         "wni": true,
+        "domisili_kota": "Sidoarjo",
+        "penghasilan_ortu": 5500000,
+        "jumlah_tanggungan": 3,
         "aktif_organisasi": true,
         "menerima_beasiswa_lain": false,
         "bebas_pidana_napza": true
@@ -65,32 +86,41 @@
         "DOK-KARYA-TULIS": true,
         "DOK-ORGANISASI": true,
         "DOK-SKTM": true
-      }
+      },
+      "commitments": {}
     },
     "semester-3-prestasi": {
-      "name": "Semester 3 dengan prestasi provinsi",
+      "name": "Contoh: Sem. 3 Prestasi Provinsi",
       "profile": {
         "kampus": "ITS",
+        "prodi": "TEKNIK_INDUSTRI",
         "jenjang": "S1",
         "status_aktif": true,
         "semester": 3,
+        "sks_ditempuh": 44,
         "ipk": 3.12,
         "ips_terakhir": 3.3,
         "wni": true,
+        "domisili_kota": "Surabaya",
         "tanggal_lahir": "2006-07-01",
         "aktif_organisasi": true,
+        "prestasi_akademis": "nasional",
         "prestasi_non_akademis": "provinsi",
+        "penghasilan_ortu": 3800000,
+        "jumlah_tanggungan": 4,
         "menerima_beasiswa_lain": true,
         "beasiswa_lain_mulai": "2025-09",
         "beasiswa_lain_selesai": "2026-02",
         "belum_menikah": true,
         "bebas_pidana_napza": true,
-        "bekerja_full_time": false,
-        "bersedia_program_pengembangan": true
+        "bekerja_full_time": false
       },
       "documents": {
         "DOK-ORGANISASI": true,
         "DOK-PRESTASI-NONAKADEMIS": true
+      },
+      "commitments": {
+        "bersedia_program_pengembangan": true
       }
     }
   }
