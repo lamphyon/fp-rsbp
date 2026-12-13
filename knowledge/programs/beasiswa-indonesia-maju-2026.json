@@ -1,0 +1,185 @@
+{
+  "id": "PRG-BIM",
+  "name": "Beasiswa Indonesia Maju (BIM) Bergelar S1 Dalam Negeri 2026",
+  "provider": "Pusat Prestasi Nasional, Kemendikdasmen",
+  "description": "Beasiswa bergelar S1 dalam negeri bagi talenta berprestasi hasil kurasi Puspresnas dengan LoA unconditional.",
+  "benefit": "Bantuan biaya pendidikan BIM Bergelar S1 dalam negeri sesuai pedoman Puspresnas.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-BIM-01",
+    "SRC-BIM-02"
+  ],
+  "period": {
+    "id": "PER-BIM-2026",
+    "name": "Siklus 2026 (rentang tahunan, jadwal belum diumumkan)",
+    "registration_start": "2026-01-01",
+    "registration_end": "2026-12-31",
+    "source_ids": [
+      "SRC-BIM-01",
+      "SRC-BIM-02"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-BIM-1",
+      "order": 1,
+      "name": "Pendaftaran daring dan seleksi administrasi/prestasi",
+      "description": "",
+      "source_ids": [
+        "SRC-BIM-01",
+        "SRC-BIM-02"
+      ]
+    },
+    {
+      "id": "STG-BIM-2",
+      "order": 2,
+      "name": "Seleksi substansi, esai, dan wawancara",
+      "description": "Tanggal rinci mengikuti pengumuman Puspresnas.",
+      "source_ids": [
+        "SRC-BIM-02"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-BIM-2026",
+      "name": "BIM Bergelar S1 Dalam Negeri 2026",
+      "description": "Lulusan SMA sederajat berprestasi nasional/internasional yang diterima di PT dalam negeri."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-BIM-01",
+      "label": "Warga Negara Indonesia",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BIM-02"
+      ],
+      "field": "wni",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-BIM-02",
+      "label": "Jenjang S1 atau D4 (skema bergelar dalam negeri)",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BIM-02"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-BIM-03",
+      "label": "Memiliki prestasi akademis atau non-akademis tingkat nasional/internasional hasil kurasi Puspresnas",
+      "type": "AchievementCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BIM-02"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-BIM-03a",
+          "label": "Prestasi akademis tingkat nasional",
+          "field": "prestasi_akademis",
+          "operator": "level_gte",
+          "value": "nasional"
+        },
+        {
+          "id": "K-BIM-03b",
+          "label": "Prestasi non-akademis tingkat nasional",
+          "field": "prestasi_non_akademis",
+          "operator": "level_gte",
+          "value": "nasional"
+        }
+      ]
+    },
+    {
+      "id": "K-BIM-04",
+      "label": "Tidak sedang menerima beasiswa lain dengan komponen biaya yang sama",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BIM-02"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-01",
+        "end": "2026-12"
+      },
+      "note": "Untuk S1 dalam negeri tidak ada batas usia dan tidak ada skor bahasa minimal menurut pedoman yang diberitakan."
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-BIM-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-BIM-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BIM-02"
+      ]
+    },
+    {
+      "id": "REQ-BIM-RAPOR",
+      "document_id": "DOK-RAPOR-IJAZAH",
+      "stage_id": "STG-BIM-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BIM-02"
+      ]
+    },
+    {
+      "id": "REQ-BIM-LOA",
+      "document_id": "DOK-LOA",
+      "stage_id": "STG-BIM-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BIM-02"
+      ]
+    },
+    {
+      "id": "REQ-BIM-ESAI",
+      "document_id": "DOK-MOTIVATION-LETTER",
+      "stage_id": "STG-BIM-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BIM-02"
+      ]
+    },
+    {
+      "id": "REQ-BIM-REKOM",
+      "document_id": "DOK-REKOM-TOKOH",
+      "stage_id": "STG-BIM-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BIM-02"
+      ]
+    },
+    {
+      "id": "REQ-BIM-PRESTASI",
+      "document_id": "DOK-PRESTASI-AKADEMIS",
+      "stage_id": "STG-BIM-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-BIM-02"
+      ]
+    },
+    {
+      "id": "REQ-BIM-PRESTASI-NON",
+      "document_id": "DOK-PRESTASI-NONAKADEMIS",
+      "stage_id": "STG-BIM-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-BIM-02"
+      ]
+    }
+  ]
+}

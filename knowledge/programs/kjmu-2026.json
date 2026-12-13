@@ -1,0 +1,184 @@
+{
+  "id": "PRG-KJMU",
+  "name": "Kartu Jakarta Mahasiswa Unggul (KJMU) 2026",
+  "provider": "Pemerintah Provinsi DKI Jakarta",
+  "description": "Bantuan biaya pendidikan bagi mahasiswa ber-KTP DKI dari keluarga kurang mampu yang berprestasi di PTN/PTS mitra hingga lulus.",
+  "benefit": "Bantuan biaya pendidikan per semester bagi penerima KJMU (tahap reguler APBD DKI Jakarta).",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-KJMU-01",
+    "SRC-KJMU-02",
+    "SRC-KJMU-03"
+  ],
+  "period": {
+    "id": "PER-KJMU-2026",
+    "name": "Pendataan Tahap I 2026",
+    "registration_start": "2026-03-09",
+    "registration_end": "2026-03-27",
+    "source_ids": [
+      "SRC-KJMU-01",
+      "SRC-KJMU-02",
+      "SRC-KJMU-03"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-KJMU-1",
+      "order": 1,
+      "name": "Pendataan mandiri Tahap I",
+      "description": "",
+      "source_ids": [
+        "SRC-KJMU-01",
+        "SRC-KJMU-02"
+      ],
+      "start": "2026-03-09",
+      "end": "2026-03-27"
+    },
+    {
+      "id": "STG-KJMU-2",
+      "order": 2,
+      "name": "Pendataan mandiri Tahap II",
+      "description": "Tahap II dibuka 30 September-6 Oktober 2026 dan diperpanjang hingga 11 Oktober 2026 menurut pemberitaan perpanjangan.",
+      "source_ids": [
+        "SRC-KJMU-03"
+      ],
+      "start": "2026-09-30",
+      "end": "2026-10-06"
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-KJMU-2026",
+      "name": "KJMU 2026",
+      "description": "Mahasiswa ber-KTP DKI Jakarta dari keluarga kurang mampu di PTN/PTS mitra."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-KJMU-01",
+      "label": "Berdomisili dan memiliki KTP/KK DKI Jakarta",
+      "type": "DomicileCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KJMU-01"
+      ],
+      "field": "domisili_kota",
+      "operator": "eq",
+      "value": "Jakarta"
+    },
+    {
+      "id": "K-KJMU-02",
+      "label": "Jenjang S1 atau D4 (jenjang D3 di luar cakupan katalog ini)",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KJMU-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-KJMU-03",
+      "label": "Terdaftar dalam DTKS/DTSEN daerah atau warga binaan sosial panti asuhan",
+      "type": "EconomicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KJMU-01"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-KJMU-03a",
+          "label": "Terdaftar di DTKS/DTSEN",
+          "field": "terdaftar_dtks",
+          "operator": "is_true"
+        },
+        {
+          "id": "K-KJMU-03b",
+          "label": "Yatim/piatu atau tinggal di panti asuhan",
+          "field": "status_yatim_panti",
+          "operator": "is_true"
+        }
+      ]
+    },
+    {
+      "id": "K-KJMU-04",
+      "label": "Lulus PTN jalur reguler, atau PTS terakreditasi Unggul/A di DKI Jakarta",
+      "type": "InstitutionCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KJMU-01"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-KJMU-04a",
+          "label": "Kuliah di perguruan tinggi negeri",
+          "field": "jenis_pt",
+          "operator": "eq",
+          "value": "PTN"
+        },
+        {
+          "id": "K-KJMU-04b",
+          "label": "Akreditasi perguruan tinggi Unggul/A",
+          "field": "akreditasi_kampus",
+          "operator": "in",
+          "value": [
+            "Unggul",
+            "A"
+          ]
+        }
+      ],
+      "note": "Jalur PTS memakai akreditasi kampus sebagai pendekatan; akreditasi prodi A/Unggul dibuktikan lewat dokumen LoA/transkrip kampus."
+    },
+    {
+      "id": "K-KJMU-05",
+      "label": "Tidak menerima beasiswa/bantuan pendidikan lain dari APBN dan/atau APBD",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KJMU-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-03",
+        "end": "2026-03"
+      },
+      "note": "Syarat lulus pendidikan menengah di DKI maksimal 3 tahun sebelumnya dibuktikan dengan ijazah/rapor pada dokumen."
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-KJMU-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-KJMU-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KJMU-01"
+      ]
+    },
+    {
+      "id": "REQ-KJMU-RAPOR",
+      "document_id": "DOK-RAPOR-IJAZAH",
+      "stage_id": "STG-KJMU-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KJMU-01"
+      ]
+    },
+    {
+      "id": "REQ-KJMU-LOA",
+      "document_id": "DOK-LOA",
+      "stage_id": "STG-KJMU-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-KJMU-01"
+      ]
+    }
+  ]
+}

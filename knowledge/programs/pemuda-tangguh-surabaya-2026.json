@@ -1,0 +1,44 @@
+{
+  "id": "PRG-PTS",
+  "name": "Beasiswa Pemuda Tangguh Surabaya",
+  "provider": "Pemerintah Kota Surabaya",
+  "description": "Program beasiswa dari Pemerintah Kota Surabaya bagi mahasiswa ber-KTP Surabaya yang berkuliah di PTN terakreditasi Unggul/Baik Sekali dan membutuhkan dukungan ekonomi.",
+  "benefit": "Bantuan biaya UKT, uang saku bulanan, dan bantuan penunjang kuliah sesuai ketentuan Pemkot Surabaya.",
+  "verified_at": "2026-12-13",
+  "source_ids": ["SRC-PTS-PEMKOT", "SRC-PTS-ITS"],
+  "period": {
+    "id": "PER-PTS-2026",
+    "name": "Periode 2026",
+    "registration_start": "2026-01-15",
+    "registration_end": "2026-02-28",
+    "source_ids": ["SRC-PTS-PEMKOT"]
+  },
+  "stages": [
+    {"id": "STG-PTS-1", "order": 1, "name": "Pendaftaran daring & verifikasi berkas", "start": "2026-01-15", "end": "2026-02-28", "description": "Pendaftaran melalui portal BeSmart Pemkot Surabaya beserta unggah dokumen administrasi.", "source_ids": ["SRC-PTS-PEMKOT"]},
+    {"id": "STG-PTS-2", "order": 2, "name": "Verifikasi lapangan / survei kondisi ekonomi", "start": "2026-03-05", "end": "2026-03-25", "description": "Pengecekan kondisi rumah dan data ekonomi keluarga bagi pendaftar lolos berkas.", "source_ids": ["SRC-PTS-PEMKOT"]}
+  ],
+  "schemes": [
+    {"id": "SCH-PTS-2026", "name": "Pemuda Tangguh Surabaya 2026", "description": "Skema mahasiswa PTN berdomisili KTP/KK Kota Surabaya."}
+  ],
+  "criteria": [
+    {"id": "K-PTS-01", "label": "Warga Negara Indonesia", "type": "PersonalCriterion", "field": "wni", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]},
+    {"id": "K-PTS-02", "label": "Berdomisili KTP/KK Kota Surabaya", "type": "DomicileCriterion", "field": "domisili_kota", "operator": "eq", "value": "Surabaya", "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]},
+    {"id": "K-PTS-03", "label": "Berkuliah di Perguruan Tinggi Negeri (PTN)", "type": "InstitutionCriterion", "field": "jenis_pt", "operator": "eq", "value": "PTN", "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]},
+    {"id": "K-PTS-04", "label": "Akreditasi perguruan tinggi minimal Baik Sekali / Unggul", "type": "InstitutionCriterion", "field": "akreditasi_kampus", "operator": "in", "value": ["Unggul", "Baik Sekali"], "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]},
+    {"id": "K-PTS-05", "label": "Jenjang S1 / D4 / D3", "type": "AdministrativeCriterion", "field": "jenjang", "operator": "in", "value": ["S1", "D4", "D3"], "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]},
+    {"id": "K-PTS-06", "label": "Mahasiswa aktif (tidak sedang cuti)", "type": "AdministrativeCriterion", "field": "status_aktif", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]},
+    {"id": "K-PTS-07", "label": "Semester 1 s.d. 8", "type": "SemesterCriterion", "field": "semester", "operator": "between", "value": [1, 8], "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]},
+    {"id": "K-PTS-08", "label": "Kondisi ekonomi keluarga (Desil DTKS ≤ 5 atau penghasilan orang tua ≤ Rp4.000.000/bulan)", "type": "EconomicCriterion", "operator": "any_of", "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT", "SRC-PTS-ITS"],
+     "parts": [
+       {"id": "K-PTS-08a", "label": "Desil DTKS maksimal 5", "field": "desil_dtks", "operator": "lte", "value": 5},
+       {"id": "K-PTS-08b", "label": "Penghasilan gabungan orang tua maksimal Rp4.000.000/bulan", "field": "penghasilan_ortu", "operator": "lte", "value": 4000000}
+     ]},
+    {"id": "K-PTS-09", "label": "Tidak sedang menerima beasiswa lain selama 2026", "type": "ExclusivityCriterion", "field": "periode_beasiswa_lain", "operator": "no_overlap", "value": {"start": "2026-01", "end": "2026-12"}, "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]}
+  ],
+  "document_requirements": [
+    {"id": "REQ-PTS-KTP", "document_id": "DOK-KTP-KTM", "stage_id": "STG-PTS-1", "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]},
+    {"id": "REQ-PTS-KRSM", "document_id": "DOK-KRSM", "stage_id": "STG-PTS-1", "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]},
+    {"id": "REQ-PTS-SKTM", "document_id": "DOK-SKTM", "stage_id": "STG-PTS-1", "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]},
+    {"id": "REQ-PTS-RUMAH", "document_id": "DOK-FOTO-RUMAH", "stage_id": "STG-PTS-2", "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]}
+  ]
+}

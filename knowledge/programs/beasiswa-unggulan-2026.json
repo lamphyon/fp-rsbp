@@ -1,0 +1,216 @@
+{
+  "id": "PRG-BU",
+  "name": "Beasiswa Unggulan Masyarakat Berprestasi 2026",
+  "provider": "Kementerian Pendidikan Dasar dan Menengah",
+  "description": "Beasiswa bagi calon mahasiswa dan mahasiswa on-going D4/S1 berprestasi dengan sertifikat UKBI dan esai Indonesia Emas.",
+  "benefit": "Bantuan biaya pendidikan bagi penerima Beasiswa Unggulan Masyarakat Berprestasi D4/S1.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-BU-01"
+  ],
+  "period": {
+    "id": "PER-BU-2026",
+    "name": "Siklus 2026 (rentang tahunan, perlu verifikasi jadwal)",
+    "registration_start": "2026-01-01",
+    "registration_end": "2026-12-31",
+    "source_ids": [
+      "SRC-BU-01"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-BU-1",
+      "order": 1,
+      "name": "Pendaftaran daring dan seleksi administrasi",
+      "description": "",
+      "source_ids": [
+        "SRC-BU-01"
+      ]
+    },
+    {
+      "id": "STG-BU-2",
+      "order": 2,
+      "name": "Verifikasi UKBI, esai, dan penetapan penerima",
+      "description": "Tanggal rinci mengikuti pengumuman Kemendikdasmen siklus 2026.",
+      "source_ids": [
+        "SRC-BU-01"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-BU-2026",
+      "name": "Beasiswa Unggulan Masyarakat Berprestasi D4/S1 2026",
+      "description": "Calon dan mahasiswa on-going D4/S1 kelas reguler dengan UKBI minimal Madya."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-BU-01",
+      "label": "Warga Negara Indonesia dan tidak sedang menerima beasiswa sejenis",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-01",
+        "end": "2026-12"
+      }
+    },
+    {
+      "id": "K-BU-02",
+      "label": "Program D4 atau S1",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-BU-03",
+      "label": "Kelas reguler",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ],
+      "field": "jalur_kelas",
+      "operator": "eq",
+      "value": "Reguler"
+    },
+    {
+      "id": "K-BU-04",
+      "label": "Mahasiswa aktif pada tahun ajaran berjalan",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ],
+      "field": "status_aktif",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-BU-05",
+      "label": "IPK minimal 2,75 bagi mahasiswa on-going (mahasiswa baru dinilai dari rapor dan LoA)",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ],
+      "field": "ipk",
+      "operator": "gte",
+      "value": 2.75,
+      "note": "Kriteria IPK ini berlaku untuk jalur on-going; calon mahasiswa baru dibuktikan dengan ijazah/rapor dan LoA pada dokumen."
+    },
+    {
+      "id": "K-BU-06",
+      "label": "Sertifikat UKBI Paket 1 minimal predikat Madya (skor 482)",
+      "type": "PreparationCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ],
+      "field": "ukbi",
+      "operator": "gte",
+      "value": 482,
+      "gate": "preparable"
+    },
+    {
+      "id": "K-BU-07",
+      "label": "Memiliki pengalaman organisasi",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ],
+      "field": "aktif_organisasi",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-BU-08",
+      "label": "Memiliki prestasi akademis atau non-akademis tingkat nasional/internasional dalam 3 tahun terakhir (diutamakan)",
+      "type": "AchievementCriterion",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-BU-01"
+      ],
+      "field": "prestasi_akademis",
+      "operator": "level_gte",
+      "value": "nasional"
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-BU-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-BU-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ]
+    },
+    {
+      "id": "REQ-BU-RAPOR",
+      "document_id": "DOK-RAPOR-IJAZAH",
+      "stage_id": "STG-BU-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ]
+    },
+    {
+      "id": "REQ-BU-LOA",
+      "document_id": "DOK-LOA",
+      "stage_id": "STG-BU-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ]
+    },
+    {
+      "id": "REQ-BU-UKBI",
+      "document_id": "DOK-UKBI",
+      "stage_id": "STG-BU-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ]
+    },
+    {
+      "id": "REQ-BU-ESAI",
+      "document_id": "DOK-MOTIVATION-LETTER",
+      "stage_id": "STG-BU-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ]
+    },
+    {
+      "id": "REQ-BU-REKOM",
+      "document_id": "DOK-REKOM-TOKOH",
+      "stage_id": "STG-BU-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BU-01"
+      ]
+    },
+    {
+      "id": "REQ-BU-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-BU-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-BU-01"
+      ]
+    }
+  ]
+}

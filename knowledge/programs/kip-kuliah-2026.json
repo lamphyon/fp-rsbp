@@ -1,0 +1,210 @@
+{
+  "id": "PRG-KIPK",
+  "name": "KIP Kuliah 2026",
+  "provider": "Kementerian Pendidikan Tinggi, Sains, dan Teknologi (Puslapdik)",
+  "description": "Bantuan biaya pendidikan dan biaya hidup bagi mahasiswa baru S1/D4 dari keluarga miskin/rentan miskin yang lulus SNBP, UTBK-SNBT, atau Mandiri.",
+  "benefit": "Biaya kuliah dan bantuan biaya hidup sesuai ketentuan KIP Kuliah 2026.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-KIPK-01"
+  ],
+  "period": {
+    "id": "PER-KIPK-2026",
+    "name": "Pendaftaran Akun KIP Kuliah 2026",
+    "registration_start": "2026-02-03",
+    "registration_end": "2026-11-01",
+    "source_ids": [
+      "SRC-KIPK-01"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-KIPK-1",
+      "order": 1,
+      "name": "Pendaftaran akun dan seleksi jalur SNBP/UTBK-SNBT/Mandiri",
+      "description": "SNBP 10-18 Februari, UTBK-SNBT 25 Maret-7 April, Mandiri 15 Juni-1 November 2026.",
+      "source_ids": [
+        "SRC-KIPK-01"
+      ],
+      "start": "2026-02-03",
+      "end": "2026-11-01"
+    },
+    {
+      "id": "STG-KIPK-2",
+      "order": 2,
+      "name": "Verifikasi kelayakan oleh perguruan tinggi",
+      "description": "Validasi DTSEN/desil dan dokumen ekonomi oleh PT penyelenggara.",
+      "source_ids": [
+        "SRC-KIPK-01"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-KIPK-2026",
+      "name": "KIP Kuliah 2026",
+      "description": "Calon mahasiswa baru S1/D4 jalur SNBP, UTBK-SNBT, atau Mandiri."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-KIPK-01",
+      "label": "Warga Negara Indonesia",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KIPK-01"
+      ],
+      "field": "wni",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-KIPK-02",
+      "label": "Jenjang S1 atau D4 (jenjang lain berada di luar cakupan katalog ini)",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KIPK-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-KIPK-03",
+      "label": "Mahasiswa baru semester pertama dan bukan mahasiswa paruh waktu",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KIPK-01"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "K-KIPK-04",
+      "label": "Mahasiswa aktif pada program studi terakreditasi di PT penyelenggara KIP Kuliah",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KIPK-01"
+      ],
+      "field": "status_aktif",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-KIPK-05",
+      "label": "Berasal dari keluarga miskin/rentan miskin: pemegang KIP/kartu bansos, terdata DTSEN maks desil 4, anak panti asuhan, atau penghasilan ortu maksimal Rp4.000.000",
+      "type": "EconomicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KIPK-01"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-KIPK-05a",
+          "label": "Penerima KIP/KKS/PKH/BPNT",
+          "field": "penerima_kipk_pkh",
+          "operator": "is_true"
+        },
+        {
+          "id": "K-KIPK-05b",
+          "label": "Terdaftar di DTKS/DTSEN",
+          "field": "terdaftar_dtks",
+          "operator": "is_true"
+        },
+        {
+          "id": "K-KIPK-05c",
+          "label": "Desil DTKS/DTSEN maksimal 4",
+          "field": "desil_dtks",
+          "operator": "lte",
+          "value": 4
+        },
+        {
+          "id": "K-KIPK-05d",
+          "label": "Yatim/piatu atau tinggal di panti asuhan",
+          "field": "status_yatim_panti",
+          "operator": "is_true"
+        },
+        {
+          "id": "K-KIPK-05e",
+          "label": "Penghasilan gabungan orang tua maksimal Rp4.000.000 per bulan",
+          "field": "penghasilan_ortu",
+          "operator": "lte",
+          "value": 4000000
+        }
+      ]
+    },
+    {
+      "id": "K-KIPK-06",
+      "label": "Tidak sedang menerima beasiswa/bantuan biaya pendidikan lain dari APBN/APBD",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KIPK-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-02",
+        "end": "2026-11"
+      },
+      "note": "Tidak dimodelkan syarat kelulusan SMA maksimal dua tahun sebelumnya karena tidak ada atribut tahun lulus; dibuktikan lewat dokumen ijazah/rapor."
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-KIPK-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-KIPK-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KIPK-01"
+      ]
+    },
+    {
+      "id": "REQ-KIPK-RAPOR",
+      "document_id": "DOK-RAPOR-IJAZAH",
+      "stage_id": "STG-KIPK-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-KIPK-01"
+      ]
+    },
+    {
+      "id": "REQ-KIPK-KARTU",
+      "document_id": "DOK-KIPK-KARTU",
+      "stage_id": "STG-KIPK-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-KIPK-01"
+      ]
+    },
+    {
+      "id": "REQ-KIPK-SKTM",
+      "document_id": "DOK-SKTM",
+      "stage_id": "STG-KIPK-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-KIPK-01"
+      ]
+    },
+    {
+      "id": "REQ-KIPK-FOTORUMAH",
+      "document_id": "DOK-FOTO-RUMAH",
+      "stage_id": "STG-KIPK-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-KIPK-01"
+      ]
+    }
+  ]
+}

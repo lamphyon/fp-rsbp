@@ -1,0 +1,208 @@
+{
+  "id": "PRG-JFLS",
+  "name": "Jabar Future Leaders Scholarship (JFLS) 2026",
+  "provider": "Pemerintah Provinsi Jawa Barat",
+  "description": "Beasiswa bagi masyarakat Jawa Barat yang menempuh pendidikan tinggi D3/D4/S1/S2/S3 berprestasi akademik atau non-akademik.",
+  "benefit": "Uang pendidikan Rp8.000.000 dan/atau beasiswa penuh sesuai kategori (jenjang katalog ini S1/D4).",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-JFLS-01",
+    "SRC-JFLS-02"
+  ],
+  "period": {
+    "id": "PER-JFLS-2026",
+    "name": "Pendaftaran 2026",
+    "registration_start": "2026-06-20",
+    "registration_end": "2026-07-20",
+    "source_ids": [
+      "SRC-JFLS-01",
+      "SRC-JFLS-02"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-JFLS-1",
+      "order": 1,
+      "name": "Masa pendaftaran beasiswa JFLS 2026",
+      "description": "",
+      "source_ids": [
+        "SRC-JFLS-01"
+      ],
+      "start": "2026-06-20",
+      "end": "2026-07-20"
+    },
+    {
+      "id": "STG-JFLS-2",
+      "order": 2,
+      "name": "Seleksi administrasi, verifikasi perguruan tinggi, dan seleksi Pemprov",
+      "description": "Administrasi 24 Jul-9 Agt; verifikasi PT 14-23 Agt; seleksi Pemprov 28 Agt-6 Sep 2026.",
+      "source_ids": [
+        "SRC-JFLS-01",
+        "SRC-JFLS-02"
+      ],
+      "start": "2026-07-24",
+      "end": "2026-09-06"
+    },
+    {
+      "id": "STG-JFLS-3",
+      "order": 3,
+      "name": "Pengumuman penerima",
+      "description": "",
+      "source_ids": [
+        "SRC-JFLS-01"
+      ],
+      "start": "2026-09-25",
+      "end": "2026-09-25"
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-JFLS-2026",
+      "name": "JFLS 2026",
+      "description": "Masyarakat Jawa Barat mahasiswa S1/D4 berprestasi akademik atau non-akademik."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-JFLS-01",
+      "label": "Berdomisili di provinsi Jawa Barat (dibuktikan KTP/KK)",
+      "type": "DomicileCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-JFLS-01"
+      ],
+      "field": "domisili_provinsi",
+      "operator": "eq",
+      "value": "Jawa Barat"
+    },
+    {
+      "id": "K-JFLS-02",
+      "label": "Program S1 atau D4 (jenjang lain di luar cakupan katalog ini)",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-JFLS-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1",
+        "D4"
+      ]
+    },
+    {
+      "id": "K-JFLS-03",
+      "label": "Mahasiswa aktif",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-JFLS-01"
+      ],
+      "field": "status_aktif",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-JFLS-04",
+      "label": "IPK minimal 3,00 skala 4",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-JFLS-02"
+      ],
+      "field": "ipk",
+      "operator": "gte",
+      "value": 3.0,
+      "note": "Ambang IPK dari persyaratan umum kategori akademik JFLS; kategori non-akademik memakai prestasi sesuai ketentuan kategori."
+    },
+    {
+      "id": "K-JFLS-05",
+      "label": "Berprestasi akademik atau non-akademik",
+      "type": "AchievementCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-JFLS-01"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-JFLS-05a",
+          "label": "Prestasi akademis minimal tingkat kabupaten/kota",
+          "field": "prestasi_akademis",
+          "operator": "level_gte",
+          "value": "kabupaten_kota"
+        },
+        {
+          "id": "K-JFLS-05b",
+          "label": "Prestasi non-akademis minimal tingkat kabupaten/kota",
+          "field": "prestasi_non_akademis",
+          "operator": "level_gte",
+          "value": "kabupaten_kota"
+        }
+      ],
+      "note": "Tingkat prestasi rinci mengikuti kategori khusus JFLS yang dipilih pendaftar."
+    },
+    {
+      "id": "K-JFLS-06",
+      "label": "Usia maksimal 25 tahun",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-JFLS-02"
+      ],
+      "field": "tanggal_lahir",
+      "operator": "age_lte",
+      "value": {
+        "max": 25,
+        "reference_date": "2026-12-31"
+      },
+      "note": "Batas usia dari persyaratan umum JFLS siklus berjalan; dicocokkan ulang per kategori."
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-JFLS-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-JFLS-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-JFLS-01"
+      ]
+    },
+    {
+      "id": "REQ-JFLS-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-JFLS-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-JFLS-01"
+      ]
+    },
+    {
+      "id": "REQ-JFLS-ESAI",
+      "document_id": "DOK-MOTIVATION-LETTER",
+      "stage_id": "STG-JFLS-2",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-JFLS-02"
+      ]
+    },
+    {
+      "id": "REQ-JFLS-PRESTASI",
+      "document_id": "DOK-PRESTASI-AKADEMIS",
+      "stage_id": "STG-JFLS-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-JFLS-01"
+      ]
+    },
+    {
+      "id": "REQ-JFLS-PRESTASI-NON",
+      "document_id": "DOK-PRESTASI-NONAKADEMIS",
+      "stage_id": "STG-JFLS-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-JFLS-01"
+      ]
+    }
+  ]
+}
