@@ -103,17 +103,18 @@ def _local_alternatives_for(ev: dict, evals: list[dict], limit: int = 3) -> list
 
 
 def create_app(config: dict | None = None) -> Flask:
+    cfg = config or {}
+    if not cfg.get("TESTING"):
+        neo4j_sync.load_env(ROOT / ".env")
     app = Flask(__name__, template_folder=str(ROOT / "templates"), static_folder=str(ROOT / "static"))
     app.config.update(
-        SECRET_KEY=os.environ.get("SECRET_KEY", "dev-rsbp-beasiswa"),
+        SECRET_KEY=os.environ.get("SECRET_KEY") or "dev-rsbp-beasiswa",
         STUDENTS_FILE=ROOT / "data" / "students.json",
         TODAY=None,
     )
-    app.config.update(config or {})
+    app.config.update(cfg)
     if "NEO4J" not in app.config:
         # Testing tidak pernah menulis ke Neo4j kecuali konfigurasinya diberikan eksplisit.
-        if not app.config.get("TESTING"):
-            neo4j_sync.load_env(ROOT / ".env")
         app.config["NEO4J"] = None if app.config.get("TESTING") else neo4j_sync.settings()
     kb = get_kb()
     store = StudentStore(app.config["STUDENTS_FILE"])

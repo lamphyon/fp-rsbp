@@ -601,3 +601,22 @@ def test_halaman_error_404_health_dan_redirect_aman(client):
     assert rd.status_code == 302
     assert "evil.example" not in rd.location
     assert rd.location.endswith("/profil#dokumen")
+
+
+def test_create_app_membaca_secret_key_dari_dotenv(tmp_path, monkeypatch):
+    from pathlib import Path
+    import beasiswa.app as app_mod
+
+    env_file = tmp_path / ".env"
+    env_file.write_text('SECRET_KEY="kunci-uji-dotenv"\n', encoding="utf-8")
+    students_file = tmp_path / "students.json"
+    shutil.copy(SEED_FILE, students_file)
+
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    monkeypatch.setattr(app_mod, "ROOT", tmp_path)
+    # Buat symlink templates/static agar create_app tetap menemukan folder asli
+    (tmp_path / "templates").symlink_to(Path(__file__).resolve().parents[1] / "templates")
+    (tmp_path / "static").symlink_to(Path(__file__).resolve().parents[1] / "static")
+
+    app = create_app({"STUDENTS_FILE": students_file, "NEO4J": None})
+    assert app.config["SECRET_KEY"] == "kunci-uji-dotenv"
