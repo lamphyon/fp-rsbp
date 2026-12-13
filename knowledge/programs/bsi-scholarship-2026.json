@@ -1,0 +1,280 @@
+{
+  "id": "PRG-BSI",
+  "name": "BSI Scholarship 2026",
+  "provider": "Bank Syariah Indonesia dan BSI Maslahat",
+  "description": "Dua jalur: Inspirasi bagi mahasiswa berjalan dari keluarga prasejahtera, dan Unggulan bagi mahasiswa baru SNBP/SNBT dari 10 PTN teratas.",
+  "benefit": "Biaya pendidikan/UKT, uang saku, dan pembinaan kepemimpinan ekonomi syariah.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-BSI-01",
+    "SRC-BSI-02"
+  ],
+  "period": {
+    "id": "PER-BSI-2026",
+    "name": "Siklus 2026 (Inspirasi)",
+    "registration_start": "2026-06-08",
+    "registration_end": "2026-07-03",
+    "source_ids": [
+      "SRC-BSI-01",
+      "SRC-BSI-02"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-BSI-1",
+      "order": 1,
+      "name": "Open recruitment dan seleksi administrasi",
+      "description": "Inspirasi: seleksi administrasi 6-13 Juli 2026.",
+      "source_ids": [
+        "SRC-BSI-01"
+      ],
+      "start": "2026-06-08",
+      "end": "2026-07-13"
+    },
+    {
+      "id": "STG-BSI-2",
+      "order": 2,
+      "name": "Paper test, wawancara, dan pengumuman",
+      "description": "Inspirasi: paper test 17-19 Juli, pengumuman akhir 3 Agustus 2026. Jalur Unggulan berjalan dengan jadwal terpisah (ditutup 12 April 2026).",
+      "source_ids": [
+        "SRC-BSI-01"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-BSI-INSP",
+      "name": "BSI Scholarship Inspirasi 2026",
+      "description": "Mahasiswa semester 2/tahun kedua dari keluarga prasejahtera."
+    },
+    {
+      "id": "SCH-BSI-UNG",
+      "name": "BSI Scholarship Unggulan 2026",
+      "description": "Mahasiswa baru jalur SNBP/SNBT pada 10 PTN dengan keterbatasan ekonomi."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-BSI-01",
+      "label": "Tidak sedang menerima beasiswa sejenis dari lembaga lain (Inspirasi)",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-06",
+        "end": "2026-07"
+      },
+      "schemes": [
+        "SCH-BSI-INSP"
+      ]
+    },
+    {
+      "id": "K-BSI-INSP-01",
+      "label": "Mahasiswa aktif tahun kedua atau semester 2-3 (Inspirasi)",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-01"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        2,
+        3
+      ],
+      "schemes": [
+        "SCH-BSI-INSP"
+      ]
+    },
+    {
+      "id": "K-BSI-INSP-02",
+      "label": "IPK minimal 3,00 (Inspirasi)",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-01"
+      ],
+      "field": "ipk",
+      "operator": "gte",
+      "value": 3.0,
+      "schemes": [
+        "SCH-BSI-INSP"
+      ]
+    },
+    {
+      "id": "K-BSI-UNG-01",
+      "label": "Program S1 sebagai mahasiswa baru (Unggulan)",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-02"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1"
+      ],
+      "schemes": [
+        "SCH-BSI-UNG"
+      ]
+    },
+    {
+      "id": "K-BSI-UNG-02",
+      "label": "Semester pertama sebagai mahasiswa baru (Unggulan)",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-02"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        1,
+        1
+      ],
+      "schemes": [
+        "SCH-BSI-UNG"
+      ]
+    },
+    {
+      "id": "K-BSI-UNG-03",
+      "label": "Kuliah di 10 perguruan tinggi negeri teratas jalur SNBP/SNBT (Unggulan)",
+      "type": "InstitutionCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-02"
+      ],
+      "field": "kampus",
+      "operator": "in_known_list",
+      "value": [
+        "ITS",
+        "UI",
+        "ITB",
+        "UGM",
+        "UNAIR",
+        "IPB",
+        "UNDIP",
+        "UNPAD",
+        "UB",
+        "UNHAS"
+      ],
+      "schemes": [
+        "SCH-BSI-UNG"
+      ],
+      "note": "Daftar top 10 PTN jalur SNBP/SNBT mengikuti katalog; kampus lain menghasilkan BELUM DIKETAHUI (open-world)."
+    },
+    {
+      "id": "K-BSI-UNG-04",
+      "label": "Keluarga tidak mampu yang dibuktikan KIP/DTKS, alternatifnya SKTM via dokumen (Unggulan)",
+      "type": "EconomicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-02"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-BSI-UNG-04a",
+          "label": "Penerima KIP-K/PKH/BPNT",
+          "field": "penerima_kipk_pkh",
+          "operator": "is_true"
+        },
+        {
+          "id": "K-BSI-UNG-04b",
+          "label": "Terdaftar di DTKS/DTSEN",
+          "field": "terdaftar_dtks",
+          "operator": "is_true"
+        }
+      ],
+      "schemes": [
+        "SCH-BSI-UNG"
+      ],
+      "note": "SKTM dimodelkan sebagai dokumen wajib jalur Unggulan bila belum terdaftar."
+    },
+    {
+      "id": "K-BSI-UNG-05",
+      "label": "Tidak sedang menerima beasiswa sejenis dari lembaga lain (Unggulan)",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-02"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-04",
+        "end": "2026-04"
+      },
+      "schemes": [
+        "SCH-BSI-UNG"
+      ]
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-BSI-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-BSI-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-01"
+      ]
+    },
+    {
+      "id": "REQ-BSI-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-BSI-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-01"
+      ],
+      "schemes": [
+        "SCH-BSI-INSP"
+      ]
+    },
+    {
+      "id": "REQ-BSI-SKTM",
+      "document_id": "DOK-SKTM",
+      "stage_id": "STG-BSI-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-01",
+        "SRC-BSI-02"
+      ]
+    },
+    {
+      "id": "REQ-BSI-UKT",
+      "document_id": "DOK-BUKTI-UKT",
+      "stage_id": "STG-BSI-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-01"
+      ],
+      "schemes": [
+        "SCH-BSI-INSP"
+      ]
+    },
+    {
+      "id": "REQ-BSI-FOTORUMAH",
+      "document_id": "DOK-FOTO-RUMAH",
+      "stage_id": "STG-BSI-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BSI-01"
+      ]
+    },
+    {
+      "id": "REQ-BSI-PRESTASI",
+      "document_id": "DOK-PRESTASI-AKADEMIS",
+      "stage_id": "STG-BSI-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-BSI-01"
+      ]
+    }
+  ]
+}

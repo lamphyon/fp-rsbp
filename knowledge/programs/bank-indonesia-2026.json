@@ -1,0 +1,43 @@
+{
+  "id": "PRG-BI",
+  "name": "Beasiswa Bank Indonesia (GenBI)",
+  "provider": "Bank Indonesia",
+  "description": "Beasiswa S1 Reguler dari Bank Indonesia disertai komunitas Generasi Baru Indonesia (GenBI) bagi mahasiswa PTN mitra yang berprestasi dan aktif berorganisasi.",
+  "benefit": "Bantuan biaya pendidikan bulanan serta pengembangan kepemimpinan dan komunitas Generasi Baru Indonesia (GenBI).",
+  "verified_at": "2026-12-13",
+  "source_ids": ["SRC-BI-OFFICIAL", "SRC-BI-ITS"],
+  "period": {
+    "id": "PER-BI-2026",
+    "name": "Periode 2026",
+    "registration_start": "2026-02-01",
+    "registration_end": "2026-03-15",
+    "source_ids": ["SRC-BI-OFFICIAL", "SRC-BI-ITS"]
+  },
+  "stages": [
+    {"id": "STG-BI-1", "order": 1, "name": "Pendaftaran & seleksi berkas kampus", "start": "2026-02-01", "end": "2026-03-15", "description": "Pengumpulan berkas administrasi melalui direktorat kemahasiswaan kampus mitra.", "source_ids": ["SRC-BI-ITS"]},
+    {"id": "STG-BI-2", "order": 2, "name": "Seleksi wawancara Bank Indonesia", "start": "2026-03-25", "end": "2026-04-10", "description": "Wawancara bagi kandidat yang lolos seleksi berkas kampus.", "source_ids": ["SRC-BI-OFFICIAL"]}
+  ],
+  "schemes": [
+    {"id": "SCH-BI-2026", "name": "Beasiswa Bank Indonesia (GenBI) 2026", "description": "Skema S1 Reguler bagi mahasiswa PTN mitra yang telah menempuh minimal 40 SKS."}
+  ],
+  "criteria": [
+    {"id": "K-BI-01", "label": "Warga Negara Indonesia", "type": "PersonalCriterion", "field": "wni", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]},
+    {"id": "K-BI-02", "label": "Kuliah di perguruan tinggi mitra Bank Indonesia", "type": "InstitutionCriterion", "field": "kampus", "operator": "in_known_list", "value": ["ITS", "UI", "ITB", "UGM", "UNAIR", "IPB", "UNDIP", "UNPAD", "UB", "UNHAS"], "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL", "SRC-BI-ITS"], "note": "Daftar kampus mitra di basis pengetahuan tidak lengkap (open-world): kampus di luar daftar menghasilkan BELUM DIKETAHUI, bukan GAGAL."},
+    {"id": "K-BI-03", "label": "Program S1", "type": "AdministrativeCriterion", "field": "jenjang", "operator": "in", "value": ["S1"], "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]},
+    {"id": "K-BI-04", "label": "Mahasiswa aktif (tidak sedang cuti)", "type": "AdministrativeCriterion", "field": "status_aktif", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]},
+    {"id": "K-BI-05", "label": "Sedang menempuh semester 3 s.d. 6", "type": "SemesterCriterion", "field": "semester", "operator": "between", "value": [3, 6], "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]},
+    {"id": "K-BI-06", "label": "Telah menempuh minimal 40 SKS", "type": "AcademicCriterion", "field": "sks_ditempuh", "operator": "gte", "value": 40, "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]},
+    {"id": "K-BI-07", "label": "IPK minimal 3,00", "type": "AcademicCriterion", "field": "ipk", "operator": "gte", "value": 3.00, "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]},
+    {"id": "K-BI-08", "label": "Usia maksimal 23 tahun per 31 Desember 2026", "type": "PersonalCriterion", "field": "tanggal_lahir", "operator": "age_lte", "value": {"max": 23, "reference_date": "2026-12-31"}, "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]},
+    {"id": "K-BI-09", "label": "Tidak sedang menerima beasiswa lain selama 2026", "type": "ExclusivityCriterion", "field": "periode_beasiswa_lain", "operator": "no_overlap", "value": {"start": "2026-01", "end": "2026-12"}, "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]},
+    {"id": "K-BI-10", "label": "Aktif berorganisasi / kegiatan sosial kemasyarakatan", "type": "PersonalCriterion", "field": "aktif_organisasi", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]}
+  ],
+  "document_requirements": [
+    {"id": "REQ-BI-KTP", "document_id": "DOK-KTP-KTM", "stage_id": "STG-BI-1", "mandatory": true, "source_ids": ["SRC-BI-ITS"]},
+    {"id": "REQ-BI-TRANSKRIP", "document_id": "DOK-TRANSKRIP", "stage_id": "STG-BI-1", "mandatory": true, "source_ids": ["SRC-BI-ITS"]},
+    {"id": "REQ-BI-MOTLET", "document_id": "DOK-MOTIVATION-LETTER", "stage_id": "STG-BI-1", "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]},
+    {"id": "REQ-BI-REKOM", "document_id": "DOK-REKOM-TOKOH", "stage_id": "STG-BI-1", "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]},
+    {"id": "REQ-BI-SKFAK", "document_id": "DOK-SK-FAKULTAS", "stage_id": "STG-BI-1", "mandatory": true, "source_ids": ["SRC-BI-ITS"]},
+    {"id": "REQ-BI-SKTM", "document_id": "DOK-SKTM", "stage_id": "STG-BI-1", "mandatory": false, "source_ids": ["SRC-BI-OFFICIAL"]}
+  ]
+}

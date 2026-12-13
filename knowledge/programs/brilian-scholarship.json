@@ -1,0 +1,169 @@
+{
+  "id": "PRG-BRI",
+  "name": "BRILiaN Scholarship Program (BRI)",
+  "provider": "PT Bank Rakyat Indonesia (Persero) Tbk",
+  "description": "Beasiswa S1 berjenjang kurikulum BRILiaN menuju BRILiaN Future Leader Program; syarat rinci siklus berjalan wajib diverifikasi ulang di portal BRI.",
+  "benefit": "Biaya pendidikan per semester, uang saku, bantuan skripsi, laptop, pelatihan, dan magang di BRI.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-BRI-01",
+    "SRC-BRI-02"
+  ],
+  "period": {
+    "id": "PER-BRI-2026",
+    "name": "Siklus berjalan (rentang tahunan, perlu verifikasi)",
+    "registration_start": "2026-01-01",
+    "registration_end": "2026-12-31",
+    "source_ids": [
+      "SRC-BRI-01",
+      "SRC-BRI-02"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-BRI-1",
+      "order": 1,
+      "name": "Pendaftaran daring dan seleksi administrasi",
+      "description": "",
+      "source_ids": [
+        "SRC-BRI-01",
+        "SRC-BRI-02"
+      ]
+    },
+    {
+      "id": "STG-BRI-2",
+      "order": 2,
+      "name": "Tes kemampuan dasar, psikotes bahasa Inggris, wawancara, dan medical check up",
+      "description": "Tahapan mengacu pengumuman kampus siklus terakhir terdokumentasi.",
+      "source_ids": [
+        "SRC-BRI-01"
+      ]
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-BRI-2026",
+      "name": "BRILiaN Scholarship Program",
+      "description": "Mahasiswa S1 semester 5-8 berprestasi dari prodi terakreditasi Unggul/A."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-BRI-01",
+      "label": "Program S1",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BRI-01"
+      ],
+      "field": "jenjang",
+      "operator": "in",
+      "value": [
+        "S1"
+      ]
+    },
+    {
+      "id": "K-BRI-02",
+      "label": "Sedang menempuh semester 5-8",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BRI-01"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        5,
+        8
+      ]
+    },
+    {
+      "id": "K-BRI-03",
+      "label": "IPK minimal 3,25",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BRI-01"
+      ],
+      "field": "ipk",
+      "operator": "gte",
+      "value": 3.25
+    },
+    {
+      "id": "K-BRI-04",
+      "label": "Berusia maksimal 22 tahun (belum berulang tahun ke-23) saat pendaftaran siklus terakhir",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BRI-01"
+      ],
+      "field": "tanggal_lahir",
+      "operator": "age_lte",
+      "value": {
+        "max": 22,
+        "reference_date": "2026-12-31"
+      },
+      "note": "Ambang usia dari pengumuman kampus siklus 2021; wajib dicocokkan ulang."
+    },
+    {
+      "id": "K-BRI-05",
+      "label": "Akreditasi program studi minimal A/Unggul",
+      "type": "InstitutionCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BRI-01"
+      ],
+      "field": "akreditasi_prodi",
+      "operator": "in",
+      "value": [
+        "Unggul",
+        "A"
+      ]
+    },
+    {
+      "id": "K-BRI-06",
+      "label": "Tidak sedang mendapatkan beasiswa lainnya",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BRI-01"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-01",
+        "end": "2026-12"
+      }
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-BRI-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-BRI-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BRI-01"
+      ]
+    },
+    {
+      "id": "REQ-BRI-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-BRI-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BRI-01"
+      ]
+    },
+    {
+      "id": "REQ-BRI-ESAI",
+      "document_id": "DOK-MOTIVATION-LETTER",
+      "stage_id": "STG-BRI-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-BRI-01"
+      ],
+      "note": "Esai inovasi pada siklus terakhir bertema Digital Finance Services; tema siklus berjalan wajib diverifikasi ulang."
+    }
+  ]
+}

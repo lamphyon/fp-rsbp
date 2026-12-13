@@ -1,0 +1,193 @@
+{
+  "id": "PRG-CIMB",
+  "name": "Beasiswa CIMB Niaga 2026",
+  "provider": "PT Bank CIMB Niaga Tbk",
+  "description": "Beasiswa bagi mahasiswa S1 semester 5 berprestasi dengan bantuan skripsi dan pengembangan diri.",
+  "benefit": "Biaya kuliah/operasional pendidikan, fasilitas penunjang, bantuan skripsi, dan pengembangan diri.",
+  "verified_at": "2026-12-13",
+  "source_ids": [
+    "SRC-CIMB-01",
+    "SRC-CIMB-02",
+    "SRC-CIMB-03"
+  ],
+  "period": {
+    "id": "PER-CIMB-2026",
+    "name": "Pendaftaran 2026",
+    "registration_start": "2026-07-18",
+    "registration_end": "2026-08-18",
+    "source_ids": [
+      "SRC-CIMB-01",
+      "SRC-CIMB-02",
+      "SRC-CIMB-03"
+    ]
+  },
+  "stages": [
+    {
+      "id": "STG-CIMB-1",
+      "order": 1,
+      "name": "Registrasi daring dan screening dokumen",
+      "description": "Screening dokumen 19-23 Agustus 2026.",
+      "source_ids": [
+        "SRC-CIMB-03"
+      ],
+      "start": "2026-07-18",
+      "end": "2026-08-23"
+    },
+    {
+      "id": "STG-CIMB-2",
+      "order": 2,
+      "name": "Aptitude test, LGD, dan wawancara",
+      "description": "Aptitude test 27-31 Agustus; LGD 11-21 September; wawancara 28 September-15 Oktober 2026.",
+      "source_ids": [
+        "SRC-CIMB-03"
+      ],
+      "start": "2026-08-27",
+      "end": "2026-10-15"
+    },
+    {
+      "id": "STG-CIMB-3",
+      "order": 3,
+      "name": "Pengumuman dan penganugerahan",
+      "description": "",
+      "source_ids": [
+        "SRC-CIMB-03"
+      ],
+      "start": "2026-10-22",
+      "end": "2026-11-04"
+    }
+  ],
+  "schemes": [
+    {
+      "id": "SCH-CIMB-2026",
+      "name": "Beasiswa CIMB Niaga 2026",
+      "description": "Mahasiswa S1 semester 5 dengan IPK>=3,25."
+    }
+  ],
+  "criteria": [
+    {
+      "id": "K-CIMB-01",
+      "label": "Mahasiswa aktif semester 5",
+      "type": "AdministrativeCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-CIMB-03"
+      ],
+      "field": "status_aktif",
+      "operator": "is_true"
+    },
+    {
+      "id": "K-CIMB-02",
+      "label": "Sedang menempuh semester 5",
+      "type": "SemesterCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-CIMB-02",
+        "SRC-CIMB-03"
+      ],
+      "field": "semester",
+      "operator": "between",
+      "value": [
+        5,
+        5
+      ]
+    },
+    {
+      "id": "K-CIMB-03",
+      "label": "IPK minimal 3,25 (semester 1-4)",
+      "type": "AcademicCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-CIMB-02",
+        "SRC-CIMB-03"
+      ],
+      "field": "ipk",
+      "operator": "gte",
+      "value": 3.25
+    },
+    {
+      "id": "K-CIMB-04",
+      "label": "Usia maksimal 22 tahun saat registrasi",
+      "type": "PersonalCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-CIMB-02"
+      ],
+      "field": "tanggal_lahir",
+      "operator": "age_lte",
+      "value": {
+        "max": 22,
+        "reference_date": "2026-08-18"
+      }
+    },
+    {
+      "id": "K-CIMB-05",
+      "label": "Aktif berorganisasi dengan prestasi akademik atau non-akademik",
+      "type": "AchievementCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-CIMB-03"
+      ],
+      "operator": "any_of",
+      "parts": [
+        {
+          "id": "K-CIMB-05a",
+          "label": "Memiliki prestasi akademis",
+          "field": "prestasi_akademis",
+          "operator": "level_gte",
+          "value": "kampus"
+        },
+        {
+          "id": "K-CIMB-05b",
+          "label": "Aktif berorganisasi",
+          "field": "aktif_organisasi",
+          "operator": "is_true"
+        }
+      ],
+      "note": "Kemahiran berbahasa Inggris dinyatakan sebagai keunggulan, bukan syarat keras bertingkat, sehingga tidak dimodelkan sebagai kriteria skor."
+    },
+    {
+      "id": "K-CIMB-06",
+      "label": "Tidak sedang menerima beasiswa sejenis",
+      "type": "ExclusivityCriterion",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-CIMB-03"
+      ],
+      "field": "periode_beasiswa_lain",
+      "operator": "no_overlap",
+      "value": {
+        "start": "2026-07",
+        "end": "2026-08"
+      }
+    }
+  ],
+  "document_requirements": [
+    {
+      "id": "REQ-CIMB-KTP",
+      "document_id": "DOK-KTP-KTM",
+      "stage_id": "STG-CIMB-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-CIMB-01"
+      ]
+    },
+    {
+      "id": "REQ-CIMB-TRANSKRIP",
+      "document_id": "DOK-TRANSKRIP",
+      "stage_id": "STG-CIMB-1",
+      "mandatory": true,
+      "source_ids": [
+        "SRC-CIMB-01"
+      ]
+    },
+    {
+      "id": "REQ-CIMB-PRESTASI",
+      "document_id": "DOK-PRESTASI-AKADEMIS",
+      "stage_id": "STG-CIMB-1",
+      "mandatory": false,
+      "source_ids": [
+        "SRC-CIMB-01"
+      ]
+    }
+  ]
+}
