@@ -1,21 +1,58 @@
-{% macro badge(status, extra='') -%}
-<span class="badge b-{{ status }} {{ extra }}">{{ S[status] }}</span>
+{% set SHORT_STATUS = {
+  'ELIGIBLE': 'Cocok',
+  'UNDETERMINED': 'Belum pasti',
+  'NOT_ELIGIBLE': 'Tidak cocok',
+  'READY': 'Siap daftar',
+  'NEEDS_PREPARATION': 'Perlu persiapan',
+  'NOT_READY': 'Belum siap',
+  'PASS': 'Lolos',
+  'FAIL': 'Gagal',
+  'UNKNOWN': 'Kosong',
+  'NOT_APPLICABLE': 'Tidak berlaku',
+  'AVAILABLE': 'Ada',
+  'MISSING': 'Belum',
+  'COMPLETE': 'Lengkap',
+  'INCOMPLETE': 'Belum lengkap'
+} %}
+
+{% set PILL_KIND = {
+  'ELIGIBLE': 'pass',
+  'READY': 'pass',
+  'PASS': 'pass',
+  'AVAILABLE': 'pass',
+  'COMPLETE': 'pass',
+  'UNDETERMINED': 'warn',
+  'NEEDS_PREPARATION': 'warn',
+  'UNKNOWN': 'warn',
+  'MISSING': 'warn',
+  'INCOMPLETE': 'warn',
+  'NOT_ELIGIBLE': 'fail',
+  'NOT_READY': 'fail',
+  'FAIL': 'fail',
+  'NOT_APPLICABLE': 'neutral'
+} %}
+
+{% macro badge(status, extra='', label=none) -%}
+<span class="oy-pill oy-pill-{{ PILL_KIND.get(status, 'neutral') }} {{ extra }}" title="{{ S.get(status, status) }}">{{ label if label is not none else SHORT_STATUS.get(status, S.get(status, status)) }}</span>
 {%- endmacro %}
 
 {% macro changes_box(changes) -%}
 {% if changes %}
-<div class="card changes" id="perubahan" style="margin-bottom:16px">
-  <h3>Perubahan hasil setelah pembaruan terakhir</h3>
-  <ul class="small">
+<div class="oy-changes" id="perubahan">
+  <h3 class="oy-h3">Perubahan hasil setelah pembaruan terakhir</h3>
+  <ul>
     {% for c in changes %}
     <li>
       <a href="{{ url_for('detail', scheme_id=c.scheme_id) }}"><b>{{ c.scheme_name }}</b></a>:
       {% if c.before != c.after %}
-        {{ badge(c.before) }} <span class="arrow">→</span> {{ badge(c.after) }}
+        {{ badge(c.before) }} → {{ badge(c.after) }}
       {% else %}
         kesimpulan tetap {{ badge(c.after) }}
       {% endif %}
-      {% if c.criteria or c.documents %}
+      {% if c.readiness_before and c.readiness_after and c.readiness_before != c.readiness_after %}
+        · kesiapan: {{ badge(c.readiness_before) }} → {{ badge(c.readiness_after) }}
+      {% endif %}
+      {% if c.criteria or c.documents or c.commitments %}
       <ul>
         {% for k in c.criteria %}
         <li>{{ k.label }}: {{ S[k.before] if k.before else '—' }} → <b>{{ S[k.after] }}</b></li>
@@ -32,18 +69,23 @@
   </ul>
 </div>
 {% elif changes is not none %}
-<div class="card changes" style="margin-bottom:16px"><span class="small">Pembaruan disimpan; tidak ada hasil pemeriksaan yang berubah.</span></div>
+<div class="oy-changes"><span class="oy-small oy-muted">Pembaruan disimpan; tidak ada hasil pemeriksaan yang berubah.</span></div>
 {% endif %}
 {%- endmacro %}
 
-{% macro source_link(sid) -%}
+{% macro source_link(sid, show_verified_at=false) -%}
 {% set s = kb.sources[sid] %}
 {% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener" title="{{ s.title }}">{{ s.publisher }}</a>{% else %}<span title="{{ s.note }}">{{ s.publisher }}</span>{% endif %}
-{%- if s.verification != 'terverifikasi' %} <span class="badge b-UNKNOWN" title="{{ s.note }}">perlu verifikasi</span>{% endif %}
+{%- if show_verified_at and s.get('verified_at') %} <span class="oy-muted2">(dicek {{ fmt_date(s.verified_at) }})</span>{% endif %}
+{%- if s.verification != 'terverifikasi' %} <span class="oy-pill oy-pill-warn" title="{{ s.note }}">perlu verifikasi</span>{% endif %}
 {%- endmacro %}
 
 {% macro graph_error(graph) -%}
-<div class="card kg"><div class="kg-head"><h3>Dari knowledge graph</h3><span class="badge b-neutral">Neo4j</span></div>
-  <p class="small muted" style="margin:0">Knowledge graph sedang tidak dapat dihubungi, jadi bagian ini disembunyikan. Hasil kelayakan di bawah tetap dihitung oleh mesin inferensi.</p>
+<div class="oy-card-alt">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px">
+    <h3 class="oy-h3">Dari knowledge graph</h3>
+    <span class="oy-pill oy-pill-neutral">Neo4j</span>
+  </div>
+  <p class="oy-small oy-muted" style="margin:0">Knowledge graph sedang tidak dapat dihubungi, jadi bagian ini disembunyikan. Hasil kelayakan di bawah tetap dihitung oleh mesin inferensi.</p>
 </div>
 {%- endmacro %}

@@ -3,38 +3,187 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Beasiswa ITS{% endblock %} · SBP Beasiswa</title>
+  <title>{% block title %}Katalog{% endblock %} · ScholarSearch</title>
+  <meta name="description" content="ScholarSearch — Cek kelayakan 29 skema beasiswa S1 Indonesia berdasarkan syarat resmi dan transparan.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230071e3'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-size='18' font-weight='700' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('oy-theme') === 'dark') {
+          document.documentElement.classList.add('is-dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<header class="top">
-  <div class="top-inner">
-    <a class="brand" href="{{ url_for('catalog') }}">SBP Beasiswa ITS<small>Pemeriksaan kelayakan beasiswa</small></a>
-    <nav class="main">
-      {% set ep = request.endpoint %}
-      <a href="{{ url_for('catalog') }}" class="{{ 'active' if ep in ('catalog','detail') }}">Katalog</a>
-      <a href="{{ url_for('profile') }}" class="{{ 'active' if ep == 'profile' }}">Profil</a>
-      <a href="{{ url_for('knowledge') }}" class="{{ 'active' if ep == 'knowledge' }}">Basis Pengetahuan</a>
-    </nav>
-    <form class="who" method="post" action="{{ url_for('students') }}">
-      <input type="hidden" name="next" value="{{ request.path }}">
-      <span>Profil aktif:</span>
-      <select name="student_id" onchange="this.form.submit()" aria-label="Pilih profil mahasiswa">
-        {% for sid, st in students.items() %}
-        <option value="{{ sid }}" {{ 'selected' if sid == current_id }}>{{ st.name }}</option>
+{% set ep = request.endpoint %}
+{% set active_scheme = request.view_args.get('scheme_id') if request.view_args else None %}
+<div id="oyApp" class="oy-app">
+  <div id="mobileOverlay" class="oy-mobile-overlay" onclick="toggleSidebar()" aria-hidden="true"></div>
+
+  <aside id="sidebar" class="oy-sidebar" aria-label="Navigasi utama">
+    <div class="oy-sidebar-top">
+      <div class="oy-brand-row">
+        <a class="oy-brand" href="{{ url_for('catalog') }}">
+          <span class="oy-brand-mark">S</span>
+          <span>ScholarSearch</span>
+        </a>
+        <button type="button" class="oy-icon-btn" onclick="toggleSidebar()" aria-label="Tutup sidebar">✕</button>
+      </div>
+
+      <div class="oy-search-wrap">
+        <span class="oy-search-icon" aria-hidden="true">⌕</span>
+        <input id="sideSearch" type="text" class="oy-search-input" placeholder="Cari…" oninput="filterSidebar(this.value)" aria-label="Cari beasiswa">
+        <kbd class="oy-search-kbd">/</kbd>
+      </div>
+
+      <nav class="oy-side-group" aria-label="Menu utama">
+        <a href="{{ url_for('catalog') }}" class="oy-side-item {{ 'active' if ep == 'catalog' }}">
+          <span class="oy-side-text">Katalog</span>
+          <span class="oy-side-tag">{{ sidebar_evals|length }}</span>
+        </a>
+        <a href="{{ url_for('profile') }}" class="oy-side-item {{ 'active' if ep == 'profile' }}">
+          <span class="oy-side-text">Profil</span>
+        </a>
+        <a href="{{ url_for('knowledge') }}" class="oy-side-item {{ 'active' if ep == 'knowledge' }}">
+          <span class="oy-side-text">Sumber &amp; Cara Kerja</span>
+        </a>
+      </nav>
+
+      <div class="oy-side-group" id="sidePrograms" aria-label="Daftar skema beasiswa">
+        <div class="oy-side-label">Beasiswa</div>
+        {% for se in sidebar_evals %}
+        <a href="{{ url_for('detail', scheme_id=se.scheme_id) }}"
+           class="oy-side-item oy-side-scheme {{ 'active' if ep == 'detail' and active_scheme == se.scheme_id }}"
+           data-search="{{ (se.scheme_name ~ ' ' ~ se.provider)|lower }}">
+          <span class="oy-dot oy-dot-{{ se.eligibility.status }}" title="{{ S[se.eligibility.status] }}"></span>
+          <span class="oy-side-text">{{ se.scheme_name }}</span>
+        </a>
         {% endfor %}
-        <option value="__new__">+ Profil baru…</option>
-      </select>
-      <noscript><button>Ganti</button></noscript>
-    </form>
+      </div>
+    </div>
+
+    <div class="oy-sidebar-foot">
+      <form method="post" action="{{ url_for('students') }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <select name="student_id" class="oy-input oy-input-sm" onchange="this.form.submit()" aria-label="Pilih profil mahasiswa">
+          <optgroup label="Profil Saya">
+            {% for sid, st in students.items() if sid not in demo_ids %}
+            <option value="{{ sid }}" {{ 'selected' if sid == current_id }}>{{ st.name }}</option>
+            {% endfor %}
+          </optgroup>
+          <optgroup label="Simulasi Profil Contoh">
+            {% for sid, st in students.items() if sid in demo_ids %}
+            <option value="{{ sid }}" {{ 'selected' if sid == current_id }}>{{ st.name }}</option>
+            {% endfor %}
+          </optgroup>
+          <option value="__new__">+ Buat profil baru…</option>
+        </select>
+        <noscript><button type="submit" class="oy-btn-primary" style="margin-top:6px;width:100%">Ganti</button></noscript>
+      </form>
+
+      <div class="oy-theme-row">
+        <span class="oy-theme-label">Tema</span>
+        <div class="oy-seg" role="group" aria-label="Pilih tema">
+          <button type="button" id="lookLight" onclick="setLook(false)">Terang</button>
+          <button type="button" id="lookDark" onclick="setLook(true)">Gelap</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="oy-main-col">
+    <header class="oy-topbar">
+      <div class="oy-topbar-left">
+        <button type="button" class="oy-icon-btn" onclick="toggleSidebar()" aria-label="Buka atau tutup sidebar">☰</button>
+        <span class="oy-topbar-title">{% block top_title %}Katalog{% endblock %}</span>
+      </div>
+      <div class="oy-topbar-right">
+        <a href="{{ url_for('catalog') }}" class="oy-top-link">Katalog</a>
+        <a href="{{ url_for('profile') }}" class="oy-top-link">Profil</a>
+        <a href="{{ url_for('knowledge') }}" class="oy-top-link">Sumber &amp; Cara Kerja</a>
+        <a href="{{ url_for('profile') }}" class="oy-btn-primary">Edit Profil</a>
+      </div>
+    </header>
+
+    <main class="oy-main">
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div style="padding:0 20px">
+            {% for msg in messages %}<div class="oy-flash">{{ msg }}</div>{% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
   </div>
-</header>
-<main>
-  {% with messages = get_flashed_messages() %}
-    {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
-  {% endwith %}
-  {% block content %}{% endblock %}
-</main>
+</div>
+
+<script>
+(function () {
+  var sb = document.getElementById('sidebar');
+  var ov = document.getElementById('mobileOverlay');
+
+  window.toggleSidebar = function () {
+    if (!sb) return;
+    if (window.innerWidth < 1024) {
+      var open = sb.classList.toggle('open-mobile');
+      if (ov) ov.classList.toggle('is-open', open);
+    } else {
+      sb.classList.toggle('closed-desktop');
+    }
+  };
+
+  window.filterSidebar = function (q) {
+    var needle = (q || '').trim().toLowerCase();
+    document.querySelectorAll('#sidePrograms .oy-side-scheme').forEach(function (el) {
+      var hay = el.getAttribute('data-search') || '';
+      el.style.display = (!needle || hay.indexOf(needle) !== -1) ? '' : 'none';
+    });
+  };
+
+  window.setLook = function (dark) {
+    document.documentElement.classList.toggle('is-dark', !!dark);
+    var l = document.getElementById('lookLight');
+    var d = document.getElementById('lookDark');
+    if (l) l.classList.toggle('active', !dark);
+    if (d) d.classList.toggle('active', !!dark);
+    try { localStorage.setItem('oy-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  };
+
+  var isDark = document.documentElement.classList.contains('is-dark');
+  var lBtn = document.getElementById('lookLight');
+  var dBtn = document.getElementById('lookDark');
+  if (lBtn) lBtn.classList.toggle('active', !isDark);
+  if (dBtn) dBtn.classList.toggle('active', isDark);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      var tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+        var inp = document.getElementById('sideSearch');
+        if (inp) {
+          e.preventDefault();
+          if (window.innerWidth < 1024 && sb && !sb.classList.contains('open-mobile')) {
+            window.toggleSidebar();
+          } else if (window.innerWidth >= 1024 && sb && sb.classList.contains('closed-desktop')) {
+            sb.classList.remove('closed-desktop');
+          }
+          inp.focus();
+        }
+      }
+    }
+  });
+
+  document.querySelectorAll('dialog.oy-sheet').forEach(function (dlg) {
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg) dlg.close();
+    });
+  });
+})();
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
