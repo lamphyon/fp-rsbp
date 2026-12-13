@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ code }} · {{ title }} · ScholarSearch</title>
+  <meta name="description" content="ScholarSearch — Cek kelayakan 29 skema beasiswa S1 Indonesia berbasis syarat resmi dan transparan.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230071e3'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='system-ui,sans-serif' font-size='18' font-weight='700' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E">
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('oy-theme') === 'dark') {
+          document.documentElement.classList.add('is-dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="oy-error-page">
+    <div class="oy-error-card">
+      <a class="oy-brand" href="{{ url_for('catalog') }}" style="justify-content:center;margin-bottom:18px">
+        <span class="oy-brand-mark">S</span>
+        <span>ScholarSearch</span>
+      </a>
+      <div class="oy-error-code">{{ code }}</div>
+      <h1 class="oy-h1" style="margin-top:6px">{{ title }}</h1>
+      <p class="oy-muted" style="margin:10px 0 22px">{{ message }}</p>
+      <a href="{{ url_for('catalog') }}" class="oy-btn-primary" style="padding:10px 22px">Kembali ke Katalog</a>
+    </div>
+  </div>
+</body>
+</html>

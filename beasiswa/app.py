@@ -487,4 +487,34 @@ def create_app(config: dict | None = None) -> Flask:
         return jsonify({"stats": kb.stats(), "validation_errors": kb.validate(),
                         "graph": neo4j_sync.graph_stats(neo4j_sync.build_graph(kb, store.all(), today()))})
 
+    @app.get("/health")
+    def health():
+        errs = kb.validate()
+        ok = len(errs) == 0
+        return jsonify({
+            "status": "ok" if ok else "degraded",
+            "programs": len(kb.programs),
+            "schemes": len(kb.schemes),
+            "kb_valid": ok,
+        }), (200 if ok else 503)
+
+    @app.errorhandler(404)
+    def not_found(_exc):
+        return render_template(
+            "error.html",
+            code=404,
+            title="Halaman tidak ditemukan",
+            message="Tautan atau skema beasiswa yang kamu cari tidak tersedia.",
+        ), 404
+
+    @app.errorhandler(500)
+    def server_error(_exc):
+        tpl = app.jinja_env.get_template("error.html")
+        return tpl.render(
+            url_for=url_for,
+            code=500,
+            title="Terjadi gangguan",
+            message="Maaf, sistem mengalami kendala saat memproses permintaan. Silakan coba lagi.",
+        ), 500
+
     return app
