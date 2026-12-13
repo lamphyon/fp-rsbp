@@ -5,16 +5,16 @@ Empat label node:
     (:Mahasiswa)  profil mahasiswa; nilai profil disimpan sebagai properti
     (:Beasiswa)   satu skema beasiswa (program + kategori digabung)
     (:Syarat)     satu syarat dalam kalimat biasa, mis. "IPK minimal 3,30 (PTN)";
-                  syarat yang sama persis di beberapa beasiswa digabung jadi satu node
+                  syarat yang sama persis (termasuk sifat/gerbangnya) digabung jadi satu node
     (:Dokumen)    dokumen yang perlu disiapkan, mis. "Surat Keterangan Tidak Mampu (SKTM)"
 
 dan relasi:
 
-    (:Beasiswa)-[:MEMBUTUHKAN {wajib}]->(:Syarat)
+    (:Beasiswa)-[:MEMBUTUHKAN {wajib, sifat}]->(:Syarat)
     (:Beasiswa)-[:MEMERLUKAN_DOKUMEN {wajib, kapan, tahap}]->(:Dokumen)   (kapan = nama tahap seleksi)
     (:Mahasiswa)-[:SUDAH_PUNYA]->(:Dokumen)            (dicentang sendiri oleh mahasiswa)
     (:Mahasiswa)-[:LOLOS | GAGAL | BELUM_DIISI | BELUM_DIKETAHUI {karena}]->(:Syarat)
-    (:Mahasiswa)-[:COCOK | BELUM_PASTI | TIDAK_COCOK {penjelasan, aturan}]->(:Beasiswa)
+    (:Mahasiswa)-[:COCOK | BELUM_PASTI | TIDAK_COCOK {penjelasan, aturan, kesiapan}]->(:Beasiswa)
 
 Status selalu ada di relasi, bukan di node, karena hasilnya bergantung pada
 mahasiswa. Relasi dari mahasiswa adalah hasil mesin inferensi Python
@@ -40,6 +40,11 @@ SCHEME_REL = {engine.ELIGIBLE: "COCOK", engine.UNDETERMINED: "BELUM_PASTI",
               engine.NOT_ELIGIBLE: "TIDAK_COCOK"}
 RESULT_REL_TYPES = ["LOLOS", "GAGAL", "BELUM_DIISI", "BELUM_DIKETAHUI", *SCHEME_REL.values(),
                     "SUDAH_PUNYA"]
+GATE_TO_SIFAT = {
+    "fixed": "tetap",
+    "preparable": "persiapan",
+    "commitment": "komitmen",
+}
 
 
 # --------------------------------------------------------------- kalimat syarat
@@ -47,26 +52,58 @@ def _num(v) -> str:
     return f"{v:.2f}".replace(".", ",") if isinstance(v, float) else str(v)
 
 
+def _fmt_thresh(field: str, v: Any, kb: KnowledgeBase) -> str:
+    attr = kb.attributes.get(field, {})
+    if attr.get("unit") == "idr" and isinstance(v, (int, float)):
+        return engine.fmt_idr(v)
+    if attr.get("options_from") and isinstance(v, str):
+        return engine.fmt_value(kb, field, v)
+    return _num(v)
+
+
 def _condition_caption(cond: dict, kb: KnowledgeBase) -> str:
     field, op, v = cond.get("field"), cond["operator"], cond.get("value")
     label = kb.attributes.get(field, {}).get("label", field)
-    short = {"ipk": "IPK", "ips_terakhir": "IPS terakhir", "toefl": "TOEFL", "semester": "Semester"}.get(field, label)
+    short = {
+        "ipk": "IPK",
+        "ips_terakhir": "IPS terakhir",
+        "toefl": "TOEFL",
+        "ielts": "IELTS",
+        "ukbi": "UKBI",
+        "semester": "Semester",
+        "sks_ditempuh": "Total SKS",
+        "domisili_kota": "Domisili",
+        "domisili_provinsi": "Provinsi domisili",
+        "desil_dtks": "Desil DTKS",
+        "penghasilan_ortu": "Penghasilan orang tua",
+        "penghasilan_per_kapita": "Penghasilan per kapita",
+        "akreditasi_kampus": "Akreditasi kampus",
+        "akreditasi_prodi": "Akreditasi prodi",
+        "rumpun_ilmu": "Rumpun ilmu",
+        "nilai_rapor_sma": "Nilai rapor SMA",
+        "skor_utbk": "Skor UTBK",
+        "golongan_ukt": "Golongan UKT",
+    }.get(field, label)
     if op == "gte":
-        return f"{short} minimal {_num(v)}"
+        return f"{short} minimal {_fmt_thresh(field, v, kb)}"
     if op == "lte":
-        return f"{short} maksimal {_num(v)}"
+        return f"{short} maksimal {_fmt_thresh(field, v, kb)}"
     if op == "between":
         return f"{short} {v[0]}" if v[0] == v[1] else f"{short} {v[0]}–{v[1]}"
     if op == "in":
-        return f"{label} {'/'.join(v)}"
+        vals = "/".join(_fmt_thresh(field, x, kb) for x in v)
+        return f"{short} {vals}"
     if op == "eq":
-        return f"{label} {v}"
+        return f"{short} {_fmt_thresh(field, v, kb)}"
     if op == "is_true":
         return label
     if op == "is_false":
         return f"Tidak: {label.lower()}"
     if op == "no_overlap":
-        return f"Tidak menerima beasiswa lain ({engine.fmt_month(v['start'])} – {engine.fmt_month(v['end'])})"
+        excl = v.get("exclude_types")
+        suffix = f", kecuali {', '.join(excl)}" if excl else ""
+        return (f"Tidak menerima beasiswa lain ({engine.fmt_month(v['start'])} – "
+                f"{engine.fmt_month(v['end'])}{suffix})")
     if op == "age_lte":
         return f"Usia maksimal {v['max']} tahun per {engine.fmt_date(v['reference_date'])}"
     if op == "level_gte":
@@ -83,14 +120,17 @@ def criterion_caption(crit: dict, kb: KnowledgeBase) -> str:
         text = _condition_caption(crit, kb)
     if "applies_when" in crit:
         text += f" ({crit['applies_when']['value']})"
+    if crit.get("gate") == "commitment" and not text.lower().startswith(("bersedia", "berkomitmen")):
+        text += " (komitmen)"
     if not crit.get("mandatory", True):
         text += " (nilai tambah)"
     return text
 
 
 def _criterion_key(crit: dict) -> str:
-    """Dua kriteria dianggap syarat yang sama bila kondisinya identik."""
+    """Dua kriteria dianggap syarat yang sama bila kondisi dan gerbangnya identik."""
     keep = {k: crit.get(k) for k in ("field", "operator", "value", "applies_when", "mandatory")}
+    keep["gate"] = crit.get("gate", "fixed")
     keep["parts"] = [{k: p.get(k) for k in ("field", "operator", "value")} for p in crit.get("parts", [])]
     return json.dumps(keep, sort_keys=True)
 
@@ -117,12 +157,14 @@ def knowledge_graph(kb: KnowledgeBase) -> dict:
     by_key: dict[str, str] = {}
     for _, crit in kb.all_criteria():
         key = _criterion_key(crit)
+        sifat = GATE_TO_SIFAT.get(crit.get("gate", "fixed"), "tetap")
         if key not in by_key:
             caption = criterion_caption(crit, kb)
             sid = "syarat-" + _slug(caption)
             assert sid not in syarat, f"dua syarat berbeda dengan kalimat sama: {caption}"
             by_key[key] = sid
-            syarat[sid] = {"id": sid, "nama": caption, "aturan": engine.rule_text(crit, kb),
+            syarat[sid] = {"id": sid, "nama": caption, "sifat": sifat,
+                           "aturan": engine.rule_text(crit, kb),
                            "kode": [], "sumber": []}
         sid = by_key[key]
         crit_to_syarat[crit["id"]] = sid
@@ -144,8 +186,9 @@ def knowledge_graph(kb: KnowledgeBase) -> dict:
             "sumber": [kb.sources[s].get("url") or kb.sources[s]["title"] for s in prog.get("source_ids", [])],
         }))
         for crit in scheme.criteria:
+            sifat = GATE_TO_SIFAT.get(crit.get("gate", "fixed"), "tetap")
             membutuhkan.append({"beasiswa": scheme.id, "syarat": crit_to_syarat[crit["id"]],
-                                "wajib": bool(crit.get("mandatory", True))})
+                                "wajib": bool(crit.get("mandatory", True)), "sifat": sifat})
         stage = {st["id"]: st for st in scheme.stages}
         for req in scheme.document_requirements:
             st = stage[req["stage_id"]]
@@ -164,18 +207,28 @@ def student_graph(kb: KnowledgeBase, sid: str, student: dict, today: date | None
     static = static or knowledge_graph(kb)
     profile = student.get("profile", {})
     documents = student.get("documents") or {}
-    evals = engine.evaluate_all(profile, kb, today)
-    node = _clean({"id": sid, "nama": student.get("name", sid),
-                   **{k: v for k, v in profile.items() if k in kb.attributes}})
+    commitments = student.get("commitments") or {}
+    facts = {**profile, "documents": documents, "commitments": commitments}
+    evals = engine.evaluate_all(facts, kb, today)
+    node = _clean({
+        "id": sid, "nama": student.get("name", sid),
+        **{k: v for k, v in profile.items() if k in kb.attributes},
+        **{k: v for k, v in commitments.items() if k in kb.attributes},
+    })
 
     rels: dict[str, list[dict]] = {t: [] for t in RESULT_REL_TYPES}
     seen_syarat = set()
     for ev in evals:
-        rels[SCHEME_REL[ev["eligibility"]["status"]]].append({
+        rel_type = SCHEME_REL[ev["eligibility"]["status"]]
+        scheme_props = {
+            "penjelasan": ev["eligibility"]["explanation"],
+            "aturan": ev["eligibility"]["rule_id"],
+            "data_kurang": [m["label"] for m in ev["missing_fields"]],
+            "kesiapan": ev["readiness"]["status"],
+        }
+        rels[rel_type].append({
             "to": ev["scheme_id"],
-            "props": _clean({"penjelasan": ev["eligibility"]["explanation"],
-                             "aturan": ev["eligibility"]["rule_id"],
-                             "data_kurang": [m["label"] for m in ev["missing_fields"]]}),
+            "props": _clean(scheme_props),
         })
         for c in ev["criteria"]:
             target = static["crit_to_syarat"][c["id"]]
@@ -227,7 +280,7 @@ Q_SYARAT = "UNWIND $rows AS row MERGE (s:Syarat {id: row.id}) SET s = row"
 Q_MEMBUTUHKAN_RESET = "MATCH (:Beasiswa)-[r:MEMBUTUHKAN]->(:Syarat) DELETE r"
 Q_MEMBUTUHKAN = """UNWIND $rows AS row
 MATCH (b:Beasiswa {id: row.beasiswa}), (s:Syarat {id: row.syarat})
-MERGE (b)-[r:MEMBUTUHKAN]->(s) SET r.wajib = row.wajib"""
+MERGE (b)-[r:MEMBUTUHKAN]->(s) SET r.wajib = row.wajib, r.sifat = row.sifat"""
 Q_DOKUMEN = "UNWIND $rows AS row MERGE (d:Dokumen {id: row.id}) SET d = row"
 Q_MEMERLUKAN_RESET = "MATCH (:Beasiswa)-[r:MEMERLUKAN_DOKUMEN]->(:Dokumen) DELETE r"
 Q_MEMERLUKAN = """UNWIND $rows AS row
