@@ -9,6 +9,7 @@
       "published": "2025-02-04",
       "kind": "pengumuman kampus",
       "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
       "note": "Sumber terinci untuk syarat Sobat Bumi 2025. Daftar dokumen dan tahap seleksi tidak dicantumkan pada teks halaman."
     },
     {
@@ -19,6 +20,7 @@
       "published": "2025",
       "kind": "pengumuman kampus",
       "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
       "note": "Disebut di proposal sebagai sumber awal. Tautan belum diisi; tim perlu melengkapi URL pengumuman ITS. Dipakai sebagai dasar fakta 'ITS adalah kampus mitra'."
     },
     {
@@ -29,6 +31,7 @@
       "published": "2026-05-12",
       "kind": "pengumuman resmi",
       "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
       "note": "Sumber utama syarat, ambang IPK/IPS PTN/PTS, dan dokumen yang dikirim setelah lolos Tahap 1."
     },
     {
@@ -39,6 +42,7 @@
       "published": "2026-05-19",
       "kind": "pengumuman kampus",
       "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
       "note": "Sumber pendukung; menegaskan dokumen pendukung diminta setelah lolos Seleksi Tahap 1."
     },
     {
@@ -49,6 +53,7 @@
       "published": "2026-08-01",
       "kind": "pengumuman kampus",
       "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
       "note": "Sumber siklus pendaftaran 2026: kriteria umum, kategori, dan jadwal seleksi. Tidak memuat ambang IPK per kategori."
     },
     {
@@ -59,6 +64,7 @@
       "published": "2025-08-25",
       "kind": "pengumuman kampus",
       "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
       "note": "Diterbitkan untuk siklus pendaftaran 2025. Satu-satunya sumber yang memuat ambang IPK dan dokumen per kategori; perlu dicocokkan dengan panduan resmi BCA 2026."
     },
     {
@@ -69,7 +75,481 @@
       "published": "2026",
       "kind": "panduan resmi",
       "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
       "note": "Rujukan panduan resmi penyelenggara. Belum dibaca langsung; dipakai untuk mencocokkan data dari halaman kampus."
+    },
+    {
+      "id": "SRC-BI-OFFICIAL",
+      "title": "Panduan Beasiswa Bank Indonesia (GenBI) 2026",
+      "publisher": "Bank Indonesia",
+      "url": "https://www.bi.go.id/id/tentang-bi/dedikasi-untuk-negeri/beasiswa-bi/default.aspx",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Rujukan umum syarat Beasiswa Bank Indonesia (GenBI) S1 Reguler; perlu dicocokkan dengan jadwal dan ketentuan resmi siklus 2026."
+    },
+    {
+      "id": "SRC-BI-ITS",
+      "title": "Pengumuman Beasiswa Bank Indonesia (GenBI) 2026 — Direktorat Kemahasiswaan ITS",
+      "publisher": "Direktorat Kemahasiswaan ITS",
+      "url": "https://www.its.ac.id/kemahasiswaan/beasiswa/",
+      "published": "2026",
+      "kind": "pengumuman kampus",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Rujukan portal kemahasiswaan ITS untuk pendaftaran dan dokumen Beasiswa Bank Indonesia; perlu verifikasi tautan spesifik siklus 2026."
+    },
+    {
+      "id": "SRC-PTS-PEMKOT",
+      "title": "Program Beasiswa Pemuda Tangguh Surabaya 2026 — Disbudporapar Kota Surabaya",
+      "publisher": "Pemerintah Kota Surabaya",
+      "url": "https://besmart.surabaya.go.id/",
+      "published": "2026",
+      "kind": "pengumuman resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Portal resmi pendaftaran Beasiswa Pemuda Tangguh Surabaya; syarat domisili, akreditasi PTN, ekonomi keluarga, dan dokumen perlu dicocokkan dengan juknis 2026."
+    },
+    {
+      "id": "SRC-PTS-ITS",
+      "title": "Informasi Beasiswa Pemuda Tangguh Surabaya 2026 — Direktorat Kemahasiswaan ITS",
+      "publisher": "Direktorat Kemahasiswaan ITS",
+      "url": "https://www.its.ac.id/kemahasiswaan/beasiswa/",
+      "published": "2026",
+      "kind": "pengumuman kampus",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Rujukan informasi kampus bagi mahasiswa PTN ber-KTP Surabaya; perlu verifikasi tautan pengumuman siklus 2026."
+    },
+    {
+      "id": "SRC-DJARUM-01",
+      "title": "Persyaratan Djarum Beasiswa Plus",
+      "publisher": "Djarum Foundation",
+      "url": "https://djarumbeasiswaplus.org/tentang_kami/persyaratan-untuk-menjadi-penerima-program-djarum-beasiswa-plus",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Syarat semester IV, IPK semester III, organisasi, tidak menerima beasiswa lain, kampus mitra. Pendaftaran 2026: 8 April s.d. 10 Juni 2026."
+    },
+    {
+      "id": "SRC-DJARUM-02",
+      "title": "Portal Pendaftaran Djarum Beasiswa Plus 2026",
+      "publisher": "Djarum Foundation",
+      "url": "https://www.register.djarumbeasiswaplus.org/register",
+      "published": "2026",
+      "kind": "pengumuman resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Jadwal tahap 2026: seleksi berkas 11-29 Juni, tes online 1-14 Juli, tes offline dan wawancara 20 Juli-26 September, pengumuman 12 Oktober 2026. Dokumen: KTM/KTP, surat tidak menerima beasiswa, transkrip s.d. semester III, sertifikat organisasi/prestasi."
+    },
+    {
+      "id": "SRC-KSE-01",
+      "title": "Beasiswa Karya Salemba Empat (KSE) Tahun Akademik 2026/2027",
+      "publisher": "Yayasan KSE (via Fakultas Pertanian UGM)",
+      "url": "https://epa.faperta.ugm.ac.id/id/2026/03/04/informasi-beasiswa-karya-salemba-empat-kse-tahun-akademik-2026-2027",
+      "published": "2026-03-04",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "S1/D4 aktif, minimal semester 2, belum menikah, IPK minimal 3,00, tidak menerima beasiswa lain. Batas UGM 7 Maret 2026."
+    },
+    {
+      "id": "SRC-KSE-02",
+      "title": "Informasi Pendaftaran Beasiswa KSE 2026/2027",
+      "publisher": "Fakultas Hukum Universitas Brawijaya",
+      "url": "https://hukum.ub.ac.id/informasi-pendaftaran-beasiswa-karya-salemba-empat-kse-tahun-akademik-2026-2027",
+      "published": "2026",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Semester 2-6 dan bersedia mengikuti program pengembangan diri KSE. Registrasi diperpanjang sampai 19 April 2026. Website resmi kse.or.id."
+    },
+    {
+      "id": "SRC-KSE-03",
+      "title": "Website Resmi Yayasan Karya Salemba Empat",
+      "publisher": "Yayasan Karya Salemba Empat",
+      "url": "https://kse.or.id",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Portal resmi penyelenggara; jadwal rinci mengikuti masing-masing universitas mitra."
+    },
+    {
+      "id": "SRC-TANOTO-01",
+      "title": "Registration for the TELADAN Scholarship Program 2026 cohort",
+      "publisher": "Tanoto Foundation",
+      "url": "https://www.tanotofoundation.org/registration-for-the-teladan-scholarship-program-by-tanoto-foundation-is-now-open",
+      "published": "2025",
+      "kind": "pengumuman resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Angkatan 2026: pendaftaran 1 Juli-7 September 2025. Syarat: WNI, S1 semester 1 di 10 PT mitra, rapor kelas XII min 8/10, organisasi, komitmen kepemimpinan semester 2-8, tidak menerima beasiswa lain kecuali KIP-K."
+    },
+    {
+      "id": "SRC-PARAGON-01",
+      "title": "ParagonCorp Buka Scholarship Program 2026, Hadirkan Dua Jalur Beasiswa",
+      "publisher": "RRI Semarang",
+      "url": "https://rri.co.id/semarang/regional/2652353/paragoncorp-buka-scholarship-program-2026-hadirkan-dua-jalur-beasiswa",
+      "published": "2026",
+      "kind": "pengumuman resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "PSP Excellence (S1 sem 1, rapor>=88 atau UTBK>=640) dan PSP Elevate (D3/D4/S1 sem 1, rapor>=80 atau UTBK>=550, ekonomi terbatas, kecuali KIP-K/Beasiswa Unggulan). Pendaftaran 10 Agustus-10 September 2026."
+    },
+    {
+      "id": "SRC-PARAGON-02",
+      "title": "Paragon Scholarship Program 2026 Dibuka (mahasiswa UBB)",
+      "publisher": "BAKK Universitas Bangka Belitung",
+      "url": "https://www.bakk.ubb.ac.id/berita/paragon-scholarship-program-2026-mahasiswa-ubb",
+      "published": "2026",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Dokumen PSP 2026: KTP, KK, foto rumah, SKTM/DTKS opsional, surat tidak menerima beasiswa lain selain KIP-K."
+    },
+    {
+      "id": "SRC-BSI-01",
+      "title": "BSI Scholarship Inspirasi 2026 Resmi Dibuka",
+      "publisher": "BSI Maslahat",
+      "url": "https://bsimaslahat.or.id/bsi-scholarship-inspirasi-2026-resmi-dibuka-wujud-nyata-manfaat-dana-ziswaf-untuk-pendidikan-indonesia",
+      "published": "2026",
+      "kind": "pengumuman resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Syarat Inspirasi 2026: semester 2/tahun kedua, prasejahtera (SKTM), IPK>=3,00, tidak menerima beasiswa sejenis, kampus peserta. Pendaftaran 8 Juni-3 Juli 2026."
+    },
+    {
+      "id": "SRC-BSI-02",
+      "title": "Syarat BSI Scholarship Unggulan, Beasiswa untuk Maba SNBP 2026",
+      "publisher": "Kompas.com (merujuk buku panduan BSI Scholarship)",
+      "url": "https://edukasi.kompas.com/read/2026/04/04/161500771/syarat-bsi-scholarship-unggulan-beasiswa-untuk-maba-jalur-snbp-2026",
+      "published": "2026-04-04",
+      "kind": "pengumuman resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Unggulan 2026: mahasiswa baru SNBP top 10 PTN, keluarga tidak mampu (SKTM/KIP), tidak menerima beasiswa sejenis; pendaftaran dibuka hingga 12 April 2026 dengan siklus terpisah dari Inspirasi."
+    },
+    {
+      "id": "SRC-BAZNAS-01",
+      "title": "Pembukaan Beasiswa Cendekia BAZNAS Tahun 2026",
+      "publisher": "Direktorat Kemahasiswaan dan Alumni UNDIP",
+      "url": "https://kemahasiswaan.undip.ac.id/beasiswa-cendekia-baznas-tahun-2026",
+      "published": "2026",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "BCB Dalam Negeri 2026: S1/D4 semester 5, IPK>=3,00, rumpun STEM/SHARE, kategori prestasi/aktivis/disabilitas. Pendaftaran 9-27 September 2026."
+    },
+    {
+      "id": "SRC-BAZNAS-02",
+      "title": "Portal Beasiswa BAZNAS (Cendekia BAZNAS Dalam Negeri)",
+      "publisher": "BAZNAS RI",
+      "url": "https://beasiswa.baznas.go.id",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Portal pendaftaran dan panduan BCB Dalam Negeri 2026 (bazn.as/PanduanBCBDN2026)."
+    },
+    {
+      "id": "SRC-ADARO-01",
+      "title": "Pembukaan Beasiswa Kolaborasi YABN dan YPKAAR",
+      "publisher": "Direktorat Kemahasiswaan IPB University",
+      "url": "https://kemahasiswaan.ipb.ac.id/pembukaan-beasiswa-ypkaar",
+      "published": "2026",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "S1/D4 bidang teknik/MIPA/pertanian/perikanan/kehutanan/kedokteran, semester III-VIII, IPK>=3,00. Batas pengumpulan kolektif IPB 27 April 2026."
+    },
+    {
+      "id": "SRC-ADARO-02",
+      "title": "Beasiswa PT Adaro Indonesia 2026-2027 (kolaborasi YABN-YPKAAR)",
+      "publisher": "Fakultas MIPA Universitas Sumatera Utara",
+      "url": "https://fmipa.usu.ac.id/id/pengumuman/beasiswa-pt-adaro-indonesia-20262027-resmi-dibuka-mahasiswa-fmipa-berkesempatan-raih-bantuan-pendidikan",
+      "published": "2026-04-28",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Jendela USU 1 Mei-30 Juni 2026; dokumen KTM, KK, KHS, SKTM/bukti penghasilan. Deadline antar-kampus dapat berbeda (IPB 27 April 2026)."
+    },
+    {
+      "id": "SRC-CIMB-01",
+      "title": "Program Beasiswa CIMB Niaga",
+      "publisher": "PT Bank CIMB Niaga Tbk",
+      "url": "https://www.cimbniaga.co.id/id/kejar-mimpi/beasiswa",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Halaman resmi Kejar Mimpi Beasiswa CIMB Niaga; detail siklus 2026 dicocokkan dari pengumuman kampus dan pemberitaan jadwal resmi."
+    },
+    {
+      "id": "SRC-CIMB-02",
+      "title": "Beasiswa CIMB Niaga 2026 Resmi Dibuka",
+      "publisher": "Fakultas Ilmu Kesehatan Universitas Brawijaya",
+      "url": "https://fikes.ub.ac.id/id/beasiswa/beasiswa-cimb-niaga-2026-resmi-dibuka",
+      "published": "2026",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Ringkasan syarat 2026: IPK>=3,25 semester 1-4, aktif organisasi, prestasi, usia maks 22 tahun saat registrasi."
+    },
+    {
+      "id": "SRC-CIMB-03",
+      "title": "Beasiswa CIMB Niaga Dibuka, Ada Dana Kuliah-Bantuan Skripsi",
+      "publisher": "detikEdu (dikutip dari laman resmi CIMB Niaga)",
+      "url": "https://www.detik.com/edu/beasiswa/d-8579924/beasiswa-cimb-niaga-dibuka-ada-dana-kuliah-bantuan-skripsi",
+      "published": "2026",
+      "kind": "pengumuman resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Jadwal 2026: pendaftaran 18 Juli-18 Agustus, screening 19-23 Agustus, aptitude test 27-31 Agustus, LGD 11-21 September, wawancara 28 September-15 Oktober, pengumuman 22 Oktober 2026."
+    },
+    {
+      "id": "SRC-KIPK-01",
+      "title": "KIP Kuliah 2026 (jadwal pendaftaran akun dan seleksi jalur)",
+      "publisher": "Pusat Pembiayaan dan Asesmen Pendidikan Tinggi, Kemdiktisaintek",
+      "url": "https://kip-kuliah.kemdiktisaintek.go.id",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Dibaca langsung 2026-12-13. Jadwal 2026: pendaftaran akun 3 Feb-1 Nov, SNBP 10-18 Feb, UTBK-SNBT 25 Mar-7 Apr, Mandiri PTN/PTS 15 Jun-1 Nov 2026. Syarat ekonomi: DTSEN/desil, KIP/KKS/PKH, panti asuhan, atau penghasilan ortu terbatas."
+    },
+    {
+      "id": "SRC-BU-01",
+      "title": "Beasiswa Unggulan Kemendikdasmen 2026 Dibuka (Masyarakat Berprestasi)",
+      "publisher": "detikEdu (merujuk pedoman resmi Kemendikdasmen)",
+      "url": "https://www.detik.com/edu/beasiswa/d-8626878/beasiswa-unggulan-kemendikdasmen-2026-dibuka-buat-maba-mahasiswa-s1-s3",
+      "published": "2026",
+      "kind": "pengumuman resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Syarat S1/D4: UKBI Paket 1 minimal Madya (482-577), IPK ongoing>=2,75, pengalaman organisasi, prestasi diutamakan, esai. Portal khusus beasiswaunggulan tidak terjangkau saat pengecekan 2026-12-13; jendela tanggal memakai rentang tahunan dan wajib verifikasi ulang."
+    },
+    {
+      "id": "SRC-ASTRA-01",
+      "title": "Beasiswa Astra (Astra1st)",
+      "publisher": "PT Astra International Tbk",
+      "url": "https://www.astra.co.id/blogs-and-articles/beasiswa-astra",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Astra1st: S1 semester 4 atau 6, IPK>=3,00, prestasi nonakademis, pengalaman organisasi/kepanitiaan/magang, tidak menerima beasiswa atau program pengembangan perusahaan lain, bersedia menjadi Astra Ambassador."
+    },
+    {
+      "id": "SRC-ASTRA-02",
+      "title": "Astra1st 2026 Resmi Dibuka (deadline 8 Mei 2026)",
+      "publisher": "Yayasan Dharma Bhakti Astra",
+      "url": "https://www.facebook.com/ydba.astra/posts/-astra1st-2026-is-officially-open-for-applicationcalling-all-4th-6th-semester-un/1387190670111734",
+      "published": "2026-04-23",
+      "kind": "pengumuman resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Program 5 bulan Juni-November 2026 bagi mahasiswa semester 4 dan 6; batas pendaftaran 8 Mei 2026."
+    },
+    {
+      "id": "SRC-BRI-01",
+      "title": "Beasiswa Bank BRI BRILiaN Scholarship untuk Mahasiswa S1 (siklus terakhir terdokumentasi)",
+      "publisher": "Teknik Lingkungan UPN Veteran Jawa Timur",
+      "url": "https://teklingk.upnjatim.ac.id/beasiswa-bank-bri-untuk-mahasiswa-i-s1-indonesia-2",
+      "published": "2021-04-21",
+      "kind": "pengumuman kampus",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Halaman kampus siklus 2021: semester 5-8, IPK>=3,25, akreditasi prodi minimal A, essay inovasi, tidak menerima beasiswa lain, TOEFL boleh 0. Siklus 2026 yang setara belum ditemukan jendela resminya saat pengecekan."
+    },
+    {
+      "id": "SRC-BRI-02",
+      "title": "Sumber Informasi Resmi BRILiaN Scholarship (e-recruitment BRI)",
+      "publisher": "PT Bank Rakyat Indonesia (Persero) Tbk",
+      "url": "https://e-recruitment.bri.co.id/beasiswabrilian",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Portal informasi resmi BRILiaN Scholarship yang dirujuk pengumuman kampus; syarat 2026 wajib dicocokkan saat pendaftaran dibuka."
+    },
+    {
+      "id": "SRC-GRAB-01",
+      "title": "GrabScholar 2026 Program Beasiswa Grab (jenjang S1)",
+      "publisher": "BenihBaik.com (mitra pelaksana GrabScholar)",
+      "url": "https://www.benihbaik.com/beasiswa-grab",
+      "published": "2026",
+      "kind": "pengumuman resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "S1 STEM/Bisnis/Sustainability, rapor SMA>=90, tidak boleh terikat beasiswa lain, terbuka mitra Grab dan masyarakat umum. Registrasi 17 Juni-31 Juli 2026."
+    },
+    {
+      "id": "SRC-BIM-01",
+      "title": "Portal Beasiswa Indonesia Maju, Pusat Prestasi Nasional",
+      "publisher": "Pusat Prestasi Nasional, Kemendikbudristek",
+      "url": "https://bim-pusatprestasinasional.kemdikbud.go.id",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Portal dijangkau dari daftar kanal resmi; tidak terjangkau saat pengecekan 2026-12-13. Syarat dirujuk dari pedoman BIM yang diberitakan (WNI, ijazah/rapor, prestasi hasil kurasi Puspresnas, esai, rekomendasi)."
+    },
+    {
+      "id": "SRC-BIM-02",
+      "title": "Beasiswa Indonesia Maju S1: syarat dan cara daftar (BIM Bergelar dalam negeri)",
+      "publisher": "detikSumbagsel (merujuk pedoman BIM)",
+      "url": "https://www.detik.com/sumbagsel/berita/d-7139511/beasiswa-indonesia-maju-s1-segera-dibuka-simak-persyaratan-cara-daftarnya",
+      "published": "2026",
+      "kind": "pengumuman resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "BIM Bergelar S1 dalam negeri: ijazah+rapor, esai 1000-1500 kata, rekomendasi akademisi dan Puspresnas, tanpa syarat skor bahasa minimum. Jadwal 2026 belum diumumkan resmi; memakai rentang tahunan."
+    },
+    {
+      "id": "SRC-RK-01",
+      "title": "Pendaftaran PAW Rumah Kepemimpinan Angkatan XIII",
+      "publisher": "Rumah Kepemimpinan (Instagram resmi)",
+      "url": "https://www.instagram.com/rumah_kepemimpinan",
+      "published": "2026-12-08",
+      "kind": "pengumuman resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "PAW Angkatan XIII 2-16 Desember 2026: S1/D4 angkatan 2024-2025, muslim, belum menikah dan bersedia tidak menikah selama pembinaan, komitmen hingga Mei 2028."
+    },
+    {
+      "id": "SRC-RK-02",
+      "title": "Open Recruitment Rumah Kepemimpinan (kriteria dasar)",
+      "publisher": "Universitas Mulawarman",
+      "url": "https://unmul.ac.id/announcement/open-recruitment-rumah-kepemimpinan-angkatan-9",
+      "published": "2018",
+      "kind": "pengumuman kampus",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Kriteria dasar yang konsisten lintas angkatan: WNI, berkelakuan baik/bebas pidana-narkoba, aktif organisasi. Dipakai hanya untuk kriteria non-jadwal."
+    },
+    {
+      "id": "SRC-BAKTINUSA-01",
+      "title": "Program Beasiswa BAKTI NUSA Periode 2026 (Semester 7)",
+      "publisher": "Departemen Biologi FMIPA Universitas Padjadjaran",
+      "url": "https://biologi.unpad.ac.id/program-beasiswa-bakti-nusa-mulai-membuka-pendaftaran-untuk-mahasiswa-d4-s1-semester-7-periode-tahun-2026",
+      "published": "2026",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "GREAT Edunesia Dompet Dhuafa: muslim D4/S1 sem 7 angkatan 2023, IPK>=3,00, pengurus organisasi, rekomendasi. Pendaftaran ditutup 18 Oktober 2026."
+    },
+    {
+      "id": "SRC-BAKTINUSA-02",
+      "title": "ETOS ID dan BAKTI NUSA, Beasiswa Dompet Dhuafa untuk Mahasiswa",
+      "publisher": "Dompet Dhuafa",
+      "url": "https://www.dompetdhuafa.org/etos-id-dan-bakti-nusa-dua-beasiswa-dompet-dhuafa-untuk-mahasiswa",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "BAKTI NUSA: muslim semester 7 IPK>=3,00, bahasa internasional, tidak menerima beasiswa kepemimpinan sejenis, rekomendasi akademisi, kampus mitra."
+    },
+    {
+      "id": "SRC-ETOS-01",
+      "title": "Frequently Asked Questions ETOS ID",
+      "publisher": "ETOS ID Dompet Dhuafa",
+      "url": "https://etos-id.net/frequently-asked-questions",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "ETOS ID khusus calon mahasiswa baru: prestasi akademik dan organisasi, komitmen program, ekonomi prasejahtera, kampus mitra."
+    },
+    {
+      "id": "SRC-ETOS-02",
+      "title": "ETOS ID dan BAKTI NUSA, Beasiswa Dompet Dhuafa untuk Mahasiswa",
+      "publisher": "Dompet Dhuafa",
+      "url": "https://www.dompetdhuafa.org/etos-id-dan-bakti-nusa-dua-beasiswa-dompet-dhuafa-untuk-mahasiswa",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Persyaratan pokok ETOS ID: prestasi akademik baik, keluarga keterbatasan ekonomi, komitmen 8 semester, persetujuan orang tua, kampus mitra."
+    },
+    {
+      "id": "SRC-ETOS-03",
+      "title": "Hari terakhir pendaftaran Etos ID Scholarship 2026",
+      "publisher": "ETOS ID (Instagram resmi)",
+      "url": "https://www.instagram.com/p/DZZbuI0S3UK",
+      "published": "2026",
+      "kind": "pengumuman resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Pendaftaran Etos ID 2026 ditutup 10 Juni 2026."
+    },
+    {
+      "id": "SRC-YKK-01",
+      "title": "Beasiswa DJITU 2026 Yayasan Khouw Kalbe",
+      "publisher": "Yayasan Khouw Kalbe",
+      "url": "https://www.yayasankhouwkalbe.org/djitu-regular/djitu-2026",
+      "published": "2026-02-25",
+      "kind": "pengumuman resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Dibaca langsung. Perempuan usia 17-22 tahun, 22 provinsi target, rapor>=80 atau IPS sem1>=3,30 maks sem 2, aktif organisasi/prestasi, tidak menerima beasiswa lain, komitmen program DJITU. Wawancara 23 Mei-14 Juni 2026."
+    },
+    {
+      "id": "SRC-JFLS-01",
+      "title": "Jabar Future Leaders Scholarship (JFLS) 2026, timeline pendaftaran",
+      "publisher": "PMB ITENAS (meneruskan Pemprov Jawa Barat)",
+      "url": "https://pmb.itenas.ac.id/beasiswa/detail/jabar-future-leaders-scholarship-jfls-2026",
+      "published": "2026",
+      "kind": "pengumuman kampus",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Pendaftaran JFLS 2026: 20 Juni-20 Juli 2026; seleksi administrasi, verifikasi PT, seleksi Pemprov, pengumuman 25 September 2026."
+    },
+    {
+      "id": "SRC-JFLS-02",
+      "title": "Beasiswa Pemprov Jawa Barat/JFLS (tahapan seleksi)",
+      "publisher": "Pascakomunikasi FISIP UI",
+      "url": "https://pascakomunikasi.fisip.ui.ac.id/program-magister/beasiswa-untuk-mahasiswa-magister-ilmu-komunikasi-universitas-indonesia",
+      "published": "2026",
+      "kind": "pengumuman kampus",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Menyebut portal beasiswa-jfl.jabarprov.go.id dan tahapan pendaftaran, seleksi administratif, verifikasi PT, seleksi Pemprov. Syarat IPK>=3,0 dan domisili Jabar dari pengumuman kampus siklus JFLS."
+    },
+    {
+      "id": "SRC-KJMU-01",
+      "title": "KJMU (Kartu Jakarta Mahasiswa Unggul)",
+      "publisher": "Pemerintah Provinsi DKI Jakarta",
+      "url": "https://www.jakarta.go.id/kjmu",
+      "published": "2026",
+      "kind": "panduan resmi",
+      "verification": "terverifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Syarat umum KJMU: KTP/KK DKI, terdaftar DTKS/DTKS daerah atau warga binaan sosial, tidak menerima bantuan APBN/APBD lain."
+    },
+    {
+      "id": "SRC-KJMU-02",
+      "title": "Syarat dan Jadwal KJMU Tahap 1 Tahun 2026",
+      "publisher": "Kompas.com",
+      "url": "https://www.kompas.com/edu/read/2026/03/10/101037771/syarat-dan-jadwal-kjmu-tahap-1-tahun-2026-dapat-rp-9-juta-per-semester",
+      "published": "2026-03-10",
+      "kind": "pengumuman resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Pendataan Tahap I 2026 dibuka 9-27 Maret 2026 melalui P4OP Disdik DKI."
+    },
+    {
+      "id": "SRC-KJMU-03",
+      "title": "KJMU Tahap II 2026 Dibuka (30 September-6 Oktober 2026)",
+      "publisher": "detikNews (keterangan Kadisdik DKI)",
+      "url": "https://news.detik.com/berita/d-8688149/kjmu-tahap-ii-2026-dibuka-mahasiswa-jakarta-bisa-daftar-hingga-6-oktober",
+      "published": "2026-10-01",
+      "kind": "pengumuman resmi",
+      "verification": "perlu_verifikasi",
+      "verified_at": "2026-12-13",
+      "note": "Tahap II 2026: 30 September-6 Oktober 2026 di p4op.jakarta.go.id/kjmu."
     }
   ]
 }

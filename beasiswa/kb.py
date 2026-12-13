@@ -3,12 +3,13 @@
 Basis pengetahuan disimpan sebagai JSON terstruktur. Modul ini memuatnya ke
 objek KnowledgeBase, menyelesaikan rujukan antar-instans (skema -> kriteria,
 fakta -> sumber), dan memeriksa konsistensinya terhadap
-skema ontologi ringan (kelas kriteria dan atribut profil yang dikenal).
+skema ontologi ringan (kelas kriteria, gerbang, dan atribut profil yang dikenal).
 """
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parent.parent / "knowledge"
@@ -21,7 +22,28 @@ CRITERION_TYPES = {
     "PersonalCriterion",
     "InstitutionCriterion",
     "AchievementCriterion",
+    "EconomicCriterion",
+    "DomicileCriterion",
+    "CommitmentCriterion",
+    "PreparationCriterion",
 }
+
+CRITERION_GATES = {"fixed", "preparable", "commitment"}
+ATTRIBUTE_TIERS = {"core", "additional", "program"}
+ATTRIBUTE_NATURES = {"fixed", "preparable", "commitment"}
+ATTRIBUTE_GROUPS = {
+    "identitas_domisili",
+    "institusi_prodi",
+    "capaian_akademik",
+    "ekonomi_keluarga",
+    "status_rekam_jejak",
+    "rekam_jejak_prestasi",
+    "afirmasi_khusus",
+    "persiapan_bahasa",
+    "komitmen_program",
+}
+CATALOG_COLLECTIONS = {"institutions", "study_programs", "regions"}
+COMPUTE_OPS = {"div_int"}
 
 OPERATORS = {
     "gte", "lte", "between", "eq", "in", "in_known_list",
@@ -62,7 +84,9 @@ class KnowledgeBase:
         self.attributes = {a["id"]: a for a in attrs["attributes"]}
 
         catalog = _load(self.directory / "catalog.json")
-        self.institutions = {i["id"]: i for i in catalog["institutions"]}
+        self.institutions = {i["id"]: i for i in catalog.get("institutions", [])}
+        self.study_programs = {sp["id"]: sp for sp in catalog.get("study_programs", [])}
+        self.regions = {r["id"]: r for r in catalog.get("regions", [])}
         self.documents = {d["id"]: d for d in catalog.get("documents", [])}
 
         self.rules = _load(self.directory / "rules.json")
@@ -84,12 +108,22 @@ class KnowledgeBase:
                 ]
                 self.schemes[sch["id"]] = scheme
 
-    # lookups (skema ini punya program beasiswa yg mana?)
+    # lookups
     def program_of(self, scheme_id: str) -> dict:
         return self.schemes[scheme_id].program
-    # ngelist semua kriteria dari semua program beasiswa
+
     def all_criteria(self) -> list[tuple[dict, dict]]:
         return [(p, c) for p in self.programs for c in p["criteria"]]
+
+    def attributes_by_tier(self, tier: str) -> list[dict]:
+        return [a for a in self.attributes.values() if a.get("tier") == tier]
+
+    def options_of(self, attr_id: str) -> list[str]:
+        attr = self.attributes.get(attr_id, {})
+        coll_name = attr.get("options_from")
+        if coll_name and hasattr(self, coll_name):
+            return [*getattr(self, coll_name).keys(), "LAINNYA"]
+        return list(attr.get("options", []))
 
     # validation (error checker)
     def validate(self) -> list[str]:
@@ -109,16 +143,52 @@ class KnowledgeBase:
                 if sid not in self.sources:
                     errors.append(f"{owner} merujuk sumber tidak dikenal {sid}")
 
-        for sid in self.sources:
+        def check_verified_at(owner: str, value):
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"{owner}: verified_at wajib diisi (YYYY-MM-DD)")
+                return
+            try:
+                date.fromisoformat(value)
+            except ValueError:
+                errors.append(f"{owner}: format verified_at tidak valid {value!r}")
+
+        for sid, src in self.sources.items():
             unique("OfficialSource", sid)
+            check_verified_at(f"OfficialSource {sid}", src.get("verified_at"))
         for iid in self.institutions:
             unique("Institution", iid)
+        for spid in self.study_programs:
+            unique("StudyProgram", spid)
+        for rid in self.regions:
+            unique("Region", rid)
         for did in self.documents:
             unique("Document", did)
+
+        for aid, attr in self.attributes.items():
+            if attr.get("tier") not in ATTRIBUTE_TIERS:
+                errors.append(f"ProfileAttribute {aid}: tier tidak dikenal {attr.get('tier')}")
+            if attr.get("group") not in ATTRIBUTE_GROUPS:
+                errors.append(f"ProfileAttribute {aid}: group tidak dikenal {attr.get('group')}")
+            if attr.get("nature") not in ATTRIBUTE_NATURES:
+                errors.append(f"ProfileAttribute {aid}: nature tidak dikenal {attr.get('nature')}")
+            if "options_from" in attr and attr["options_from"] not in CATALOG_COLLECTIONS:
+                errors.append(
+                    f"ProfileAttribute {aid}: options_from tidak dikenal {attr['options_from']}"
+                )
+            for key in ("auto_derived_from", "derived_from"):
+                if key in attr:
+                    sources = attr[key]
+                    if not isinstance(sources, list) or not sources:
+                        errors.append(f"ProfileAttribute {aid}: {key} harus berupa daftar tidak kosong")
+                    else:
+                        for src in sources:
+                            if src not in self.attributes:
+                                errors.append(f"ProfileAttribute {aid}: {key} merujuk atribut tidak dikenal {src}")
 
         for program in self.programs:
             pid = program["id"]
             unique("ScholarshipProgram", pid)
+            check_verified_at(f"ScholarshipProgram {pid}", program.get("verified_at"))
             check_sources(pid, program.get("source_ids", []))
             period = program["period"]
             unique("ScholarshipPeriod", period["id"])
@@ -142,16 +212,26 @@ class KnowledgeBase:
                 check_sources(cid, crit.get("source_ids", []))
                 if crit.get("type") not in CRITERION_TYPES:
                     errors.append(f"{cid}: tipe kriteria tidak dikenal {crit.get('type')}")
+                gate = crit.get("gate", "fixed")
+                if gate not in CRITERION_GATES:
+                    errors.append(f"{cid}: gate kriteria tidak dikenal {gate}")
                 for sch in crit.get("schemes", []):
                     if sch not in scheme_ids:
                         errors.append(f"{cid}: skema tidak dikenal {sch}")
                 for part in [crit, *crit.get("parts", [])]:
                     self._validate_condition(part, errors, part.get("id", cid))
+                if gate == "commitment":
+                    for part in [crit, *crit.get("parts", [])]:
+                        fid = part.get("field")
+                        if fid and fid in self.attributes and self.attributes[fid].get("tier") != "program":
+                            errors.append(
+                                f"{cid}: kriteria commitment wajib merujuk atribut tier 'program', "
+                                f"bukan '{self.attributes[fid].get('tier')}' ({fid})"
+                            )
                 if "applies_when" in crit:
                     self._validate_condition(crit["applies_when"], errors, f"{cid}.applies_when")
                 if crit["operator"] == "any_of" and not crit.get("parts"):
                     errors.append(f"{cid}: any_of tanpa bagian")
-
 
             for req in program.get("document_requirements", []):
                 unique("DocumentRequirement", req["id"])
@@ -165,11 +245,26 @@ class KnowledgeBase:
                         errors.append(f"{req['id']}: skema tidak dikenal {sch}")
 
         for rule in self.rules["derivation_rules"]:
+            rid = rule["id"]
             for cond in rule["if"]:
                 if cond["field"] not in self.attributes:
-                    errors.append(f"{rule['id']}: atribut tidak dikenal {cond['field']}")
-            if rule["then"]["set"] not in self.attributes:
-                errors.append(f"{rule['id']}: atribut tidak dikenal {rule['then']['set']}")
+                    errors.append(f"{rid}: atribut tidak dikenal {cond['field']}")
+            then = rule["then"]
+            if then["set"] not in self.attributes:
+                errors.append(f"{rid}: atribut tidak dikenal {then['set']}")
+            if "lookup" in then:
+                lk = then["lookup"]
+                if lk.get("collection") not in CATALOG_COLLECTIONS or not hasattr(self, lk.get("collection", "")):
+                    errors.append(f"{rid}: koleksi lookup tidak dikenal {lk.get('collection')}")
+                if lk.get("key_field") not in self.attributes:
+                    errors.append(f"{rid}: key_field lookup tidak dikenal {lk.get('key_field')}")
+            if "compute" in then:
+                comp = then["compute"]
+                if comp.get("op") not in COMPUTE_OPS:
+                    errors.append(f"{rid}: operasi compute tidak dikenal {comp.get('op')}")
+                for arg in ("numerator", "denominator"):
+                    if comp.get(arg) not in self.attributes:
+                        errors.append(f"{rid}: atribut compute {arg} tidak dikenal {comp.get(arg)}")
         return errors
 
     def _validate_condition(self, cond: dict, errors: list[str], owner: str):
@@ -205,6 +300,8 @@ class KnowledgeBase:
             ),
             "OfficialSource": len(self.sources),
             "Institution": len(self.institutions),
+            "StudyProgram": len(self.study_programs),
+            "Region": len(self.regions),
             "SelectionStage": sum(len(p.get("stages", [])) for p in self.programs),
             "Document": len(self.documents),
             "DocumentRequirement": sum(len(p.get("document_requirements", [])) for p in self.programs),

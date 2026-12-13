@@ -4,6 +4,7 @@
   "provider": "PT BCA Finance",
   "description": "Bantuan dana pendidikan bagi mahasiswa PTN/PTS jenjang S1/D4 yang aktif berorganisasi.",
   "benefit": "Rp3.500.000 per semester untuk semester 5 s.d. maksimal semester 8; pembekalan dunia kerja bagi penerima semester 8.",
+  "verified_at": "2026-12-13",
   "source_ids": ["SRC-BF-OFFICIAL", "SRC-BF-ITK"],
   "period": {
     "id": "PER-BCAF-2026",

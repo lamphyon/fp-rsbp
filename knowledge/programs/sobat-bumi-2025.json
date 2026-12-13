@@ -4,6 +4,7 @@
   "provider": "Pertamina Foundation",
   "description": "Beasiswa bagi mahasiswa kampus mitra Pertamina Foundation yang aktif dalam kegiatan sosial atau lingkungan hidup.",
   "benefit": "Tidak dicantumkan pada teks pengumuman yang dibaca; cek poster/pengumuman penyelenggara.",
+  "verified_at": "2026-12-13",
   "source_ids": ["SRC-SB-ITB", "SRC-SB-ITS"],
   "period": {
     "id": "PER-SB-2025",
@@ -32,7 +33,7 @@
     {"id": "K-SB-07", "label": "Aktif berorganisasi / kegiatan sosial / lingkungan hidup", "type": "PersonalCriterion", "field": "aktif_organisasi", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
     {"id": "K-SB-08", "label": "Tidak menerima beasiswa lain (Januari 2025 – Desember 2026)", "type": "ExclusivityCriterion", "field": "periode_beasiswa_lain", "operator": "no_overlap", "value": {"start": "2025-01", "end": "2026-12"}, "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
     {"id": "K-SB-09", "label": "Tidak pernah terlibat narkoba/tindak kriminal", "type": "PersonalCriterion", "field": "bebas_pidana_napza", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
-    {"id": "K-SB-10", "label": "TOEFL ≥ 500 (nilai tambah)", "type": "AcademicCriterion", "field": "toefl", "operator": "gte", "value": 500, "mandatory": false, "source_ids": ["SRC-SB-ITB"], "note": "Bukan syarat wajib; tidak memengaruhi kesimpulan kelayakan."}
+    {"id": "K-SB-10", "label": "TOEFL ≥ 500 (nilai tambah)", "type": "PreparationCriterion", "gate": "preparable", "field": "toefl", "operator": "gte", "value": 500, "mandatory": false, "source_ids": ["SRC-SB-ITB"], "note": "Bukan syarat wajib; masuk zona persiapan dan tidak memengaruhi kesimpulan kelayakan."}
   ],
   "document_requirements": [
     {"id": "REQ-SB-KARYA", "document_id": "DOK-KARYA-TULIS", "stage_id": "STG-SB-1", "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
