@@ -46,46 +46,42 @@
 {%- endmacro %}
 
 {% block content %}
-<form method="post" id="profileForm" style="display:flex;flex-direction:column;flex:1">
-  <section class="oy-band oy-band-bg oy-band-pb" style="flex:1">
-    <div class="oy-container oy-container-narrow">
-      <div class="oy-hero-row">
-        <div class="oy-hero-stack">
+<form method="post" id="profileForm" class="ss-profile-form">
+  <section class="ss-page ss-page-narrow">
+    <header class="ss-page-header">
       <div class="ss-title">
         {{ m.back_button(url_for('catalog'), 'Kembali ke daftar beasiswa') }}
         <h1 class="ss-h1">Profil Saya</h1>
       </div>
-          <div class="oy-small oy-muted">Kolom kosong dianggap belum diketahui, bukan gagal.</div>
-        </div>
-        <div class="oy-seg" role="tablist" aria-label="Bagian profil">
-          <button type="button" role="tab" id="btn-tab-core" class="active" aria-selected="true" onclick="showProfileTab('core')">Profil Inti</button>
-          <button type="button" role="tab" id="btn-tab-additional" aria-selected="false" onclick="showProfileTab('additional')">Tambahan</button>
-          <button type="button" role="tab" id="btn-tab-docs" aria-selected="false" onclick="showProfileTab('docs')">Dokumen</button>
-        </div>
+      <div class="ss-tabs" role="tablist" aria-label="Bagian profil">
+        <button type="button" role="tab" id="btn-tab-core" class="active" aria-selected="true" onclick="showProfileTab('core')">Profil Inti</button>
+        <button type="button" role="tab" id="btn-tab-additional" aria-selected="false" onclick="showProfileTab('additional')">Tambahan</button>
+        <button type="button" role="tab" id="btn-tab-docs" aria-selected="false" onclick="showProfileTab('docs')">Dokumen</button>
       </div>
+    </header>
 
-      {% set pct = (100 * core_filled / core_total)|round|int if core_total else 0 %}
-      <div class="oy-progress-box">
-        <div class="oy-progress-head">
-          <span class="oy-small"><b>{{ core_filled }} dari {{ core_total }} data inti terisi</b></span>
-          <span class="oy-small oy-muted2">{{ pct }}%</span>
-        </div>
-        <div class="oy-progress-track" aria-hidden="true">
-          <span class="oy-progress-fill" style="width: {{ pct }}%"></span>
-        </div>
+    {% set pct = (100 * core_filled / core_total)|round|int if core_total else 0 %}
+    <div class="oy-progress-box ss-progress-compact">
+      <div class="oy-progress-head">
+        <span class="oy-small"><b>{{ core_filled }} dari {{ core_total }} data inti terisi</b> · <span class="oy-muted">Kolom kosong dianggap belum diketahui, bukan gagal.</span></span>
+        <span class="oy-small oy-muted2">{{ pct }}%</span>
       </div>
+      <div class="oy-progress-track" aria-hidden="true">
+        <span class="oy-progress-fill" style="width: {{ pct }}%"></span>
+      </div>
+    </div>
 
-      <!-- TAB 1: PROFIL INTI -->
-      <div id="tab-core" class="oy-card-alt oy-tab-panel" role="tabpanel" aria-labelledby="btn-tab-core">
-        {% set shown_derivs = derivations|rejectattr('derived', 'equalto', 'periode_beasiswa_lain')|list %}
-        {% if shown_derivs %}
-        <div class="oy-chip-strip derived-strip">
-          <span class="oy-small oy-muted2">Fakta diturunkan otomatis:</span>
-          {% for d in shown_derivs %}
-            <span class="oy-pill oy-pill-neutral">{{ kb.attributes[d.derived].label }}: {{ d.value }}</span>
-          {% endfor %}
-        </div>
-        {% endif %}
+    <!-- TAB 1: PROFIL INTI -->
+    <section id="tab-core" class="ss-panel" role="tabpanel" aria-labelledby="btn-tab-core">
+      {% set shown_derivs = derivations|rejectattr('derived', 'equalto', 'periode_beasiswa_lain')|list %}
+      {% if shown_derivs %}
+      <div class="ss-tags derived-strip">
+        <em class="ss-tags-label">Fakta diturunkan otomatis:</em>
+        {% for d in shown_derivs %}
+          <span title="{{ kb.attributes[d.derived].label }}">{{ d.value }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
 
         <div class="oy-fieldset-group">
           <h2 class="oy-h3">Identitas &amp; Domisili</h2>
@@ -119,10 +115,12 @@
             {{ field('jenis_beasiswa_lain') }}{{ field('beasiswa_lain_mulai') }}{{ field('beasiswa_lain_selesai') }}
           </div>
         </div>
-      </div>
+    </section>
 
-      <!-- TAB 2: TAMBAHAN (OPSIONAL) -->
-      <div id="tab-additional" class="oy-card-alt oy-tab-panel" role="tabpanel" aria-labelledby="btn-tab-additional" hidden>
+    <!-- TAB 2: TAMBAHAN (OPSIONAL) -->
+    <section id="tab-additional" class="ss-panel" role="tabpanel" aria-labelledby="btn-tab-additional" hidden>
+      <p class="ss-panel-intro">Isi bagian yang sesuai dengan kondisimu. Kolom lainnya boleh kosong.</p>
+
         <div class="oy-fieldset-group">
           <h2 class="oy-h3">Ekonomi Keluarga</h2>
           <div class="oy-form-grid">
@@ -167,46 +165,48 @@
             {% endfor %}
           </div>
         </div>
-      </div>
+    </section>
 
-      <!-- TAB 3: DOKUMEN -->
-      <div id="tab-docs" class="oy-card-alt" role="tabpanel" aria-labelledby="btn-tab-docs" hidden>
-        <h2 class="oy-h3" style="margin-bottom:8px">Dokumen yang sudah kamu punya</h2>
-        <div>
-          {% for d in kb.documents.values() %}
-          {% set has_doc = documents.get(d.id) %}
-          <div class="oy-doc-row">
-            <div class="oy-doc-main">
-              <label class="oy-doc-label" style="cursor:pointer">
-                <input type="checkbox" name="doc_{{ d.id }}" value="1" {{ 'checked' if has_doc }}>
-                <span>
-                  <b>{{ d.name }}</b>
-                  <div class="oy-small oy-muted2">{{ d.description }}</div>
-                </span>
-              </label>
-              {% set ns = namespace(uses=[]) %}
-              {% for sch in kb.schemes.values() %}
-                {% for r in sch.document_requirements if r.document_id == d.id %}
-                  {% set st = sch.stages|selectattr('id', 'equalto', r.stage_id)|first %}
-                  {% set _ = ns.uses.append(sch.name ~ ' (' ~ st.name|lower ~ (', opsional' if not r.mandatory else '') ~ ')') %}
-                {% endfor %}
-              {% endfor %}
-              {% if ns.uses %}
-              <div class="oy-small oy-muted2 oy-doc-uses">
-                Dibutuhkan: {{ ns.uses[:3]|join('; ') }}{% if ns.uses|length > 3 %}
-                <details class="oy-inline-more">
-                  <summary>+{{ ns.uses|length - 3 }} lainnya</summary>
-                  <span>{{ ns.uses[3:]|join('; ') }}</span>
-                </details>{% endif %}
-              </div>
-              {% endif %}
-            </div>
-            {{ m.badge('AVAILABLE' if has_doc else 'MISSING') }}
-          </div>
-          {% endfor %}
-        </div>
+    <!-- TAB 3: DOKUMEN -->
+    <section id="tab-docs" class="ss-panel" role="tabpanel" aria-labelledby="btn-tab-docs" hidden>
+      <div>
+        <h2 class="oy-h3">Dokumen yang sudah kamu punya</h2>
+        <p class="ss-panel-intro" style="margin-top:4px">Centang dokumen yang sudah kamu siapkan.</p>
       </div>
-    </div>
+      <div>
+        {% for d in kb.documents.values() %}
+        {% set has_doc = documents.get(d.id) %}
+        <div class="oy-doc-row">
+          <div class="oy-doc-main">
+            <label class="oy-doc-label" style="cursor:pointer">
+              <input type="checkbox" name="doc_{{ d.id }}" value="1" {{ 'checked' if has_doc }}>
+              <span>
+                <b>{{ d.name }}</b>
+                <div class="oy-small oy-muted2">{{ d.description }}</div>
+              </span>
+            </label>
+            {% set ns = namespace(uses=[]) %}
+            {% for sch in kb.schemes.values() %}
+              {% for r in sch.document_requirements if r.document_id == d.id %}
+                {% set st = sch.stages|selectattr('id', 'equalto', r.stage_id)|first %}
+                {% set _ = ns.uses.append(sch.name ~ ' (' ~ st.name|lower ~ (', opsional' if not r.mandatory else '') ~ ')') %}
+              {% endfor %}
+            {% endfor %}
+            {% if ns.uses %}
+            <div class="oy-small oy-muted2 oy-doc-uses">
+              Dibutuhkan: {{ ns.uses[:3]|join('; ') }}{% if ns.uses|length > 3 %}
+              <details class="oy-inline-more">
+                <summary>+{{ ns.uses|length - 3 }} lainnya</summary>
+                <span>{{ ns.uses[3:]|join('; ') }}</span>
+              </details>{% endif %}
+            </div>
+            {% endif %}
+          </div>
+          {{ m.badge('AVAILABLE' if has_doc else 'MISSING') }}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
   </section>
 
   <div class="oy-sticky-bar">
@@ -251,7 +251,6 @@
   window.addEventListener('hashchange', syncFromHash);
   syncFromHash();
 
-  // Native validation fires once per invalid control before focusing the first one.
   var handlingInvalid = false;
   document.getElementById('profileForm').addEventListener('invalid', function (event) {
     if (handlingInvalid) return;

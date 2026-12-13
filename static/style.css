@@ -1448,11 +1448,28 @@ dialog.oy-sheet::backdrop {
   padding: 0 20px;
 }
 
+.ss-page {
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 34px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ss-page-narrow {
+  max-width: 752px;
+}
+
+.ss-page-header,
 .ss-catalog-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+.ss-page-header {
+  flex-wrap: wrap;
 }
 .ss-catalog-header {
   flex-wrap: nowrap;
@@ -1654,6 +1671,82 @@ html.is-dark .ss-arrow {
   }
 }
 
+/* Profile Tabs & Soft Rounded Panel */
+.ss-profile-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.ss-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  background: var(--oy-seg-bg);
+  border-radius: 24px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--oy-gray);
+}
+.ss-tabs button {
+  padding: 7px 14px;
+  border-radius: 20px;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+}
+.ss-tabs button:hover {
+  color: var(--oy-ink);
+}
+.ss-tabs button.active {
+  background: var(--oy-seg-active);
+  color: var(--oy-ink);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.ss-progress-compact {
+  padding: 12px 16px;
+}
+
+.ss-panel {
+  background: var(--oy-alt);
+  border-radius: 28px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ss-panel[hidden] {
+  display: none;
+}
+.ss-panel-intro {
+  margin: 0;
+  color: var(--oy-gray);
+  font-size: 13px;
+}
+
+.ss-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.ss-tags-label {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--oy-gray2);
+  margin-right: 2px;
+}
+.ss-tags span {
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--oy-pill-bg);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--oy-gray);
+}
+
 /* Catalog Card Initial Monogram */
 .ss-scheme-ident {
   display: flex;
@@ -1730,11 +1823,31 @@ html.is-dark .ss-tone-5 { background: rgba(148, 163, 184, 0.18); color: #cbd5e1;
 }
 
 @media (max-width: 680px) {
+  .ss-page {
+    padding: 24px 16px 24px;
+  }
   .ss-h1 {
     font-size: 30px;
   }
   .ss-title {
     gap: 9px;
+  }
+  .ss-tabs {
+    width: 100%;
+  }
+  .ss-tabs button {
+    flex: 1;
+    text-align: center;
+    padding: 10px 4px;
+    font-size: 12px;
+  }
+  .ss-panel {
+    padding: 18px 14px;
+    border-radius: 20px;
+  }
+  .ss-tags span {
+    padding: 2px 8px;
+    font-size: 11px;
   }
   .ss-brand-logo img {
     height: 38px;
