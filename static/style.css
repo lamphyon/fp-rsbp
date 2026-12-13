@@ -1500,3 +1500,13 @@ html.is-dark .ss-foot-brand {
 .ss-foot-brand:hover {
   text-decoration: none;
 }
+.ss-foot-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.ss-profile-switch select {
+  width: auto;
+  max-width: 230px;
+}

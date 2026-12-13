@@ -47,9 +47,6 @@
         <a href="{{ url_for('profile') }}" class="oy-side-item {{ 'active' if ep == 'profile' }}">
           <span class="oy-side-text">Profil</span>
         </a>
-        <a href="{{ url_for('knowledge') }}" class="oy-side-item {{ 'active' if ep == 'knowledge' }}">
-          <span class="oy-side-text">Sumber &amp; Cara Kerja</span>
-        </a>
       </nav>
 
       <div class="oy-side-group" id="sidePrograms" aria-label="Daftar skema beasiswa">
@@ -65,33 +62,6 @@
       </div>
     </div>
 
-    <div class="oy-sidebar-foot">
-      <form method="post" action="{{ url_for('students') }}">
-        <input type="hidden" name="next" value="{{ request.path }}">
-        <select name="student_id" class="oy-input oy-input-sm" onchange="this.form.submit()" aria-label="Pilih profil mahasiswa">
-          <optgroup label="Profil Saya">
-            {% for sid, st in students.items() if sid not in demo_ids %}
-            <option value="{{ sid }}" {{ 'selected' if sid == current_id }}>{{ st.name }}</option>
-            {% endfor %}
-          </optgroup>
-          <optgroup label="Simulasi Profil Contoh">
-            {% for sid, st in students.items() if sid in demo_ids %}
-            <option value="{{ sid }}" {{ 'selected' if sid == current_id }}>{{ st.name }}</option>
-            {% endfor %}
-          </optgroup>
-          <option value="__new__">+ Buat profil baru…</option>
-        </select>
-        <noscript><button type="submit" class="oy-btn-primary" style="margin-top:6px;width:100%">Ganti</button></noscript>
-      </form>
-
-      <div class="oy-theme-row">
-        <span class="oy-theme-label">Tema</span>
-        <div class="oy-seg" role="group" aria-label="Pilih tema">
-          <button type="button" id="lookLight" onclick="setLook(false)">Terang</button>
-          <button type="button" id="lookDark" onclick="setLook(true)">Gelap</button>
-        </div>
-      </div>
-    </div>
   </aside>
 
   <div class="oy-main-col">
@@ -103,7 +73,6 @@
       <div class="oy-topbar-right">
         <a href="{{ url_for('catalog') }}" class="oy-top-link">Katalog</a>
         <a href="{{ url_for('profile') }}" class="oy-top-link">Profil</a>
-        <a href="{{ url_for('knowledge') }}" class="oy-top-link">Sumber &amp; Cara Kerja</a>
         <a href="{{ url_for('profile') }}" class="oy-btn-primary">Edit Profil</a>
       </div>
     </header>
@@ -124,6 +93,33 @@
         <a class="ss-foot-brand" href="{{ url_for('catalog') }}" aria-label="ScholarSearch">
           <img src="{{ url_for('static', filename='logo.png') }}" alt="ScholarSearch" class="ss-foot-logo" width="182" height="64">
         </a>
+        <a href="{{ url_for('knowledge') }}" class="oy-small oy-muted">Sumber &amp; Cara Kerja</a>
+      </div>
+
+      <div class="ss-foot-controls">
+        <form method="post" action="{{ url_for('students') }}" class="ss-profile-switch">
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <select name="student_id" class="oy-input oy-input-sm" onchange="this.form.submit()" aria-label="Pilih profil mahasiswa">
+            <optgroup label="Profil Saya">
+              {% for sid, st in students.items() if sid not in demo_ids %}
+              <option value="{{ sid }}" {{ 'selected' if sid == current_id }}>{{ st.name }}</option>
+              {% endfor %}
+            </optgroup>
+            <optgroup label="Simulasi Profil Contoh">
+              {% for sid, st in students.items() if sid in demo_ids %}
+              <option value="{{ sid }}" {{ 'selected' if sid == current_id }}>{{ st.name }}</option>
+              {% endfor %}
+            </optgroup>
+            <option value="__new__">+ Buat profil baru…</option>
+          </select>
+          <noscript><button type="submit" class="oy-btn-secondary">Ganti</button></noscript>
+        </form>
+
+        <div class="oy-seg" role="group" aria-label="Pilih tema">
+          <button type="button" id="lookLight" onclick="setLook(false)">Terang</button>
+          <button type="button" id="lookDark" onclick="setLook(true)">Gelap</button>
+        </div>
+      </div>
     </div>
   </footer>
   </div>
