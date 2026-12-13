@@ -1,18 +1,379 @@
 {
-  "_comment": "Instans bersama: data perguruan tinggi dan katalog dokumen. Dokumen hanya dicentang oleh mahasiswa (sudah punya/belum), tidak diunggah dan tidak diperiksa keabsahannya.",
+  "_comment": "Instans bersama: data perguruan tinggi, program studi umum, wilayah domisili, dan katalog dokumen. Dokumen hanya dicentang oleh mahasiswa (sudah punya/belum), tidak diunggah dan tidak diperiksa keabsahannya.",
   "institutions": [
-    {"id": "ITS", "name": "Institut Teknologi Sepuluh Nopember", "jenis": "PTN", "source_ids": []}
+    {
+      "id": "ITS",
+      "name": "Institut Teknologi Sepuluh Nopember",
+      "jenis": "PTN",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "UI",
+      "name": "Universitas Indonesia",
+      "jenis": "PTN",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "ITB",
+      "name": "Institut Teknologi Bandung",
+      "jenis": "PTN",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "UGM",
+      "name": "Universitas Gadjah Mada",
+      "jenis": "PTN",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "UNAIR",
+      "name": "Universitas Airlangga",
+      "jenis": "PTN",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "IPB",
+      "name": "Institut Pertanian Bogor",
+      "jenis": "PTN",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "UNDIP",
+      "name": "Universitas Diponegoro",
+      "jenis": "PTN",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "UNPAD",
+      "name": "Universitas Padjadjaran",
+      "jenis": "PTN",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "UB",
+      "name": "Universitas Brawijaya",
+      "jenis": "PTN",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "UNHAS",
+      "name": "Universitas Hasanuddin",
+      "jenis": "PTN",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "BINUS",
+      "name": "Universitas Bina Nusantara",
+      "jenis": "PTS",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "UC",
+      "name": "Universitas Ciputra Surabaya",
+      "jenis": "PTS",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    },
+    {
+      "id": "TELKOM",
+      "name": "Universitas Telkom",
+      "jenis": "PTS",
+      "akreditasi": "Unggul",
+      "source_ids": []
+    }
+  ],
+  "study_programs": [
+    {
+      "id": "INFORMATIKA",
+      "name": "Teknik Informatika",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "SISTEM_INFORMASI",
+      "name": "Sistem Informasi",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "TEKNIK_ELEKTRO",
+      "name": "Teknik Elektro",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "TEKNIK_MESIN",
+      "name": "Teknik Mesin",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "TEKNIK_SIPIL",
+      "name": "Teknik Sipil",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "TEKNIK_INDUSTRI",
+      "name": "Teknik Industri",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "TEKNIK_KIMIA",
+      "name": "Teknik Kimia",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "ARSITEKTUR",
+      "name": "Arsitektur",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "MATEMATIKA",
+      "name": "Matematika",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "STATISTIKA",
+      "name": "Statistika",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "KEDOKTERAN",
+      "name": "Kedokteran",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "FARMASI",
+      "name": "Farmasi",
+      "rumpun_ilmu": "STEM"
+    },
+    {
+      "id": "MANAJEMEN",
+      "name": "Manajemen",
+      "rumpun_ilmu": "Non-STEM"
+    },
+    {
+      "id": "AKUNTANSI",
+      "name": "Akuntansi",
+      "rumpun_ilmu": "Non-STEM"
+    },
+    {
+      "id": "ILMU_EKONOMI",
+      "name": "Ilmu Ekonomi",
+      "rumpun_ilmu": "Non-STEM"
+    },
+    {
+      "id": "ILMU_HUKUM",
+      "name": "Ilmu Hukum",
+      "rumpun_ilmu": "Non-STEM"
+    },
+    {
+      "id": "ILMU_KOMUNIKASI",
+      "name": "Ilmu Komunikasi",
+      "rumpun_ilmu": "Non-STEM"
+    },
+    {
+      "id": "PSIKOLOGI",
+      "name": "Psikologi",
+      "rumpun_ilmu": "Non-STEM"
+    },
+    {
+      "id": "DKV",
+      "name": "Desain Komunikasi Visual",
+      "rumpun_ilmu": "Non-STEM"
+    },
+    {
+      "id": "DESAIN_PRODUK",
+      "name": "Desain Produk",
+      "rumpun_ilmu": "Non-STEM"
+    }
+  ],
+  "regions": [
+    {
+      "id": "Surabaya",
+      "name": "Kota Surabaya",
+      "provinsi": "Jawa Timur",
+      "daerah_3t": false
+    },
+    {
+      "id": "Sidoarjo",
+      "name": "Kabupaten Sidoarjo",
+      "provinsi": "Jawa Timur",
+      "daerah_3t": false
+    },
+    {
+      "id": "Gresik",
+      "name": "Kabupaten Gresik",
+      "provinsi": "Jawa Timur",
+      "daerah_3t": false
+    },
+    {
+      "id": "Malang",
+      "name": "Kota Malang",
+      "provinsi": "Jawa Timur",
+      "daerah_3t": false
+    },
+    {
+      "id": "Jakarta",
+      "name": "DKI Jakarta",
+      "provinsi": "DKI Jakarta",
+      "daerah_3t": false
+    },
+    {
+      "id": "Bandung",
+      "name": "Kota Bandung",
+      "provinsi": "Jawa Barat",
+      "daerah_3t": false
+    },
+    {
+      "id": "Yogyakarta",
+      "name": "Kota Yogyakarta",
+      "provinsi": "DI Yogyakarta",
+      "daerah_3t": false
+    },
+    {
+      "id": "Semarang",
+      "name": "Kota Semarang",
+      "provinsi": "Jawa Tengah",
+      "daerah_3t": false
+    },
+    {
+      "id": "Makassar",
+      "name": "Kota Makassar",
+      "provinsi": "Sulawesi Selatan",
+      "daerah_3t": false
+    },
+    {
+      "id": "Medan",
+      "name": "Kota Medan",
+      "provinsi": "Sumatera Utara",
+      "daerah_3t": false
+    },
+    {
+      "id": "Sumba-Timur",
+      "name": "Kabupaten Sumba Timur",
+      "provinsi": "Nusa Tenggara Timur",
+      "daerah_3t": true
+    },
+    {
+      "id": "Jayawijaya",
+      "name": "Kabupaten Jayawijaya",
+      "provinsi": "Papua Pegunungan",
+      "daerah_3t": true
+    }
   ],
   "documents": [
-    {"id": "DOK-SKTM", "name": "Surat Keterangan Tidak Mampu (SKTM)", "description": "Dari kelurahan sesuai daerah asal pada KTP (softcopy)."},
-    {"id": "DOK-LISTRIK", "name": "Tagihan rekening listrik 2 bulan terakhir", "description": "Sesuai alamat rumah pada KTP (softcopy)."},
-    {"id": "DOK-SK-FAKULTAS", "name": "Surat keterangan fakultas: tidak menerima beasiswa lain", "description": "Diterbitkan fakultas (softcopy)."},
-    {"id": "DOK-KARYA-TULIS", "name": "Karya tulis sesuai tema Sobat Bumi", "description": "Mengikuti ketentuan penulisan karya tulis dari penyelenggara."},
-    {"id": "DOK-TOEFL", "name": "Sertifikat TOEFL", "description": "Nilai tambah bila skor ≥ 500; tidak wajib."},
-    {"id": "DOK-ORGANISASI", "name": "Dokumen kegiatan organisasi/kepanitiaan", "description": "Misalnya sertifikat kepanitiaan atau SK organisasi."},
-    {"id": "DOK-REKOM-FINANSIAL", "name": "Surat rekomendasi terkendala finansial", "description": "Minimal dari RT/RW domisili asal, format bebas."},
-    {"id": "DOK-PRESTASI-AKADEMIS", "name": "Sertifikat prestasi/penghargaan akademis", "description": "Misalnya sertifikat lomba ilmiah."},
-    {"id": "DOK-PRESTASI-NONAKADEMIS", "name": "Sertifikat prestasi non-akademis (min. tingkat provinsi)", "description": "Piagam/sertifikat 3 tahun terakhir."},
-    {"id": "DOK-VIDEO-BAKAT", "name": "Video keahlian/bakat (maks. 30 detik)", "description": "Dikumpulkan sebagai tautan YouTube/Google Drive."}
+    {
+      "id": "DOK-SKTM",
+      "name": "Surat Keterangan Tidak Mampu (SKTM)",
+      "description": "Dari kelurahan sesuai daerah asal pada KTP (softcopy)."
+    },
+    {
+      "id": "DOK-LISTRIK",
+      "name": "Tagihan rekening listrik 2 bulan terakhir",
+      "description": "Sesuai alamat rumah pada KTP (softcopy)."
+    },
+    {
+      "id": "DOK-SK-FAKULTAS",
+      "name": "Surat keterangan fakultas: tidak menerima beasiswa lain",
+      "description": "Diterbitkan fakultas (softcopy)."
+    },
+    {
+      "id": "DOK-KARYA-TULIS",
+      "name": "Karya tulis sesuai tema Sobat Bumi",
+      "description": "Mengikuti ketentuan penulisan karya tulis dari penyelenggara."
+    },
+    {
+      "id": "DOK-TOEFL",
+      "name": "Sertifikat TOEFL",
+      "description": "Nilai tambah bila skor ≥ 500; tidak wajib."
+    },
+    {
+      "id": "DOK-ORGANISASI",
+      "name": "Dokumen kegiatan organisasi/kepanitiaan",
+      "description": "Misalnya sertifikat kepanitiaan atau SK organisasi."
+    },
+    {
+      "id": "DOK-REKOM-FINANSIAL",
+      "name": "Surat rekomendasi terkendala finansial",
+      "description": "Minimal dari RT/RW domisili asal, format bebas."
+    },
+    {
+      "id": "DOK-PRESTASI-AKADEMIS",
+      "name": "Sertifikat prestasi/penghargaan akademis",
+      "description": "Misalnya sertifikat lomba ilmiah."
+    },
+    {
+      "id": "DOK-PRESTASI-NONAKADEMIS",
+      "name": "Sertifikat prestasi non-akademis (min. tingkat provinsi)",
+      "description": "Piagam/sertifikat 3 tahun terakhir."
+    },
+    {
+      "id": "DOK-VIDEO-BAKAT",
+      "name": "Video keahlian/bakat (maks. 30 detik)",
+      "description": "Dikumpulkan sebagai tautan YouTube/Google Drive."
+    },
+    {
+      "id": "DOK-KTP-KTM",
+      "name": "Fotokopi / pindaian KTP dan KTM",
+      "description": "Kartu Tanda Penduduk sesuai domisili dan Kartu Tanda Mahasiswa aktif."
+    },
+    {
+      "id": "DOK-KRSM",
+      "name": "Kartu Rencana Studi Mahasiswa (KRSM) terbaru",
+      "description": "Bukti mata kuliah dan SKS yang sedang ditempuh pada semester berjalan."
+    },
+    {
+      "id": "DOK-TRANSKRIP",
+      "name": "Transkrip nilai akademik sementara",
+      "description": "Memuat IPK, IPS terakhir, dan total SKS yang telah ditempuh."
+    },
+    {
+      "id": "DOK-MOTIVATION-LETTER",
+      "name": "Motivation letter / esai pribadi",
+      "description": "Esai motivasi mengikuti program beasiswa sesuai ketentuan penyelenggara."
+    },
+    {
+      "id": "DOK-REKOM-TOKOH",
+      "name": "Surat rekomendasi tokoh / dosen / kampus",
+      "description": "Surat rekomendasi dari dosen wali, pimpinan fakultas, atau tokoh masyarakat."
+    },
+    {
+      "id": "DOK-FOTO-RUMAH",
+      "name": "Foto kondisi rumah / tempat tinggal",
+      "description": "Foto tampak depan dan bagian dalam rumah sesuai alamat pada KTP/KK."
+    },
+    {
+      "id": "DOK-KIPK-KARTU",
+      "name": "Kartu Indonesia Pintar (KIP) / Kartu KIP Kuliah Digital",
+      "description": "Kartu KIP SMA/sederajat atau identitas digital KIP Kuliah bila sudah ditetapkan."
+    },
+    {
+      "id": "DOK-UKBI",
+      "name": "Sertifikat Uji Kemahiran Berbahasa Indonesia (UKBI) Paket 1",
+      "description": "Sertifikat UKBI resmi Badan Bahasa Kemendikdasmen sesuai predikat yang disyaratkan penyelenggara."
+    },
+    {
+      "id": "DOK-RAPOR-IJAZAH",
+      "name": "Rapor dan ijazah/surat keterangan lulus SMA/sederajat",
+      "description": "Rapor semester yang disyaratkan dan ijazah atau surat keterangan lulus dengan nilai terbaca jelas."
+    },
+    {
+      "id": "DOK-BUKTI-UKT",
+      "name": "Bukti pembayaran/tagihan UKT semester terakhir",
+      "description": "Bukti bayar UKT terakhir sesuai ketentuan penyelenggara (dipakai BSI Inspirasi 2026)."
+    },
+    {
+      "id": "DOK-LOA",
+      "name": "Letter of Acceptance (LoA) / surat keterangan diterima di perguruan tinggi",
+      "description": "Bukti diterima unconditional atau surat keterangan aktif kuliah dari perguruan tinggi."
+    }
   ]
 }

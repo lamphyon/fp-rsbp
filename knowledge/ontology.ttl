@@ -8,11 +8,13 @@
 
 <http://example.org/beasiswa> a owl:Ontology ;
     rdfs:label "Ontologi Beasiswa Mahasiswa ITS"@id ;
-    rdfs:comment "Skema pengetahuan untuk pemeriksaan kelayakan dan kelengkapan dokumen beasiswa."@id .
+    rdfs:comment "Skema pengetahuan untuk pemeriksaan kelayakan dan persiapan pendaftaran beasiswa."@id .
 
 # ------------------------------------------------------------------ Kelas
 bs:Student            a owl:Class ; rdfs:label "Mahasiswa"@id .
 bs:Institution        a owl:Class ; rdfs:label "Perguruan tinggi"@id .
+bs:StudyProgram       a owl:Class ; rdfs:label "Program studi"@id .
+bs:Region             a owl:Class ; rdfs:label "Wilayah domisili"@id .
 bs:ScholarshipProgram a owl:Class ; rdfs:label "Program beasiswa"@id .
 bs:ScholarshipScheme  a owl:Class ; rdfs:label "Skema/kategori beasiswa"@id ;
     rdfs:comment "Satu program dapat memiliki beberapa kategori dengan kriteria berbeda."@id .
@@ -34,9 +36,13 @@ bs:ExclusivityCriterion    a owl:Class ; rdfs:subClassOf bs:EligibilityCriterion
 bs:PersonalCriterion       a owl:Class ; rdfs:subClassOf bs:EligibilityCriterion ; rdfs:label "Kriteria pribadi"@id .
 bs:InstitutionCriterion    a owl:Class ; rdfs:subClassOf bs:EligibilityCriterion ; rdfs:label "Kriteria institusi"@id .
 bs:AchievementCriterion    a owl:Class ; rdfs:subClassOf bs:EligibilityCriterion ; rdfs:label "Kriteria prestasi"@id .
+bs:EconomicCriterion       a owl:Class ; rdfs:subClassOf bs:EligibilityCriterion ; rdfs:label "Kriteria ekonomi keluarga"@id .
+bs:DomicileCriterion       a owl:Class ; rdfs:subClassOf bs:EligibilityCriterion ; rdfs:label "Kriteria domisili"@id .
+bs:CommitmentCriterion     a owl:Class ; rdfs:subClassOf bs:EligibilityCriterion ; rdfs:label "Kriteria komitmen program"@id .
+bs:PreparationCriterion    a owl:Class ; rdfs:subClassOf bs:EligibilityCriterion ; rdfs:label "Kriteria persiapan (zona abu-abu)"@id .
 bs:CriterionPart           a owl:Class ; rdfs:label "Bagian kriteria gabungan"@id .
 
-bs:Student owl:disjointWith bs:Institution , bs:ScholarshipProgram , bs:Document .
+bs:Student owl:disjointWith bs:Institution , bs:StudyProgram , bs:Region , bs:ScholarshipProgram , bs:Document .
 bs:ScholarshipProgram owl:disjointWith bs:ScholarshipScheme .
 
 # --------------------------------------------------------- Object property
@@ -55,6 +61,8 @@ bs:requiredAt  a owl:ObjectProperty ; rdfs:domain bs:DocumentRequirement ; rdfs:
 bs:supportedBy a owl:ObjectProperty ; rdfs:range bs:OfficialSource ;
     rdfs:comment "Menghubungkan fakta ke pengumuman/panduan resmi yang menjadi dasarnya."@id .
 bs:studiesAt   a owl:ObjectProperty ; rdfs:domain bs:Student ; rdfs:range bs:Institution .
+bs:enrolledIn  a owl:ObjectProperty ; rdfs:domain bs:Student ; rdfs:range bs:StudyProgram .
+bs:domiciledIn a owl:ObjectProperty ; rdfs:domain bs:Student ; rdfs:range bs:Region .
 bs:hasDocument a owl:ObjectProperty ; rdfs:domain bs:Student ; rdfs:range bs:Document .
 
 # ----------------------------------------------------------- Data property
@@ -68,6 +76,8 @@ bs:operator    a owl:DatatypeProperty ; rdfs:range xsd:string .
 bs:threshold   a owl:DatatypeProperty ;
     rdfs:comment "Ambang kriteria; tipe bergantung pada operator (angka, rentang, daftar, periode)."@id .
 bs:isMandatory a owl:DatatypeProperty ; rdfs:range xsd:boolean .
+bs:criterionGate a owl:DatatypeProperty ; rdfs:domain bs:EligibilityCriterion ; rdfs:range xsd:string ;
+    rdfs:comment "Gerbang evaluasi kriteria: fixed, preparable, atau commitment."@id .
 bs:url         a owl:DatatypeProperty ; rdfs:domain bs:OfficialSource ; rdfs:range xsd:anyURI .
 bs:publishedOn a owl:DatatypeProperty ; rdfs:domain bs:OfficialSource ; rdfs:range xsd:string .
 bs:verification a owl:DatatypeProperty ; rdfs:domain bs:OfficialSource ; rdfs:range xsd:string .
@@ -75,4 +85,8 @@ bs:institutionType a owl:DatatypeProperty ; rdfs:domain bs:Institution ; rdfs:ra
 bs:alias       a owl:DatatypeProperty ; rdfs:domain bs:ProfileAttribute ; rdfs:range xsd:string ;
     rdfs:comment "Sinonim istilah dari berbagai pengumuman yang dinormalkan ke satu atribut."@id .
 bs:valueType   a owl:DatatypeProperty ; rdfs:domain bs:ProfileAttribute ; rdfs:range xsd:string .
+bs:profileTier a owl:DatatypeProperty ; rdfs:domain bs:ProfileAttribute ; rdfs:range xsd:string ;
+    rdfs:comment "Lapisan formulir profil: core, additional, atau program."@id .
+bs:attributeNature a owl:DatatypeProperty ; rdfs:domain bs:ProfileAttribute ; rdfs:range xsd:string ;
+    rdfs:comment "Sifat atribut profil: fixed, preparable, atau commitment."@id .
 bs:ruleText    a owl:DatatypeProperty ; rdfs:range xsd:string .
