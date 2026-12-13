@@ -18,74 +18,27 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-{% set ep = request.endpoint %}
-{% set active_scheme = request.view_args.get('scheme_id') if request.view_args else None %}
-<div id="oyApp" class="oy-app">
-  <div id="mobileOverlay" class="oy-mobile-overlay" onclick="toggleSidebar()" aria-hidden="true"></div>
-
-  <aside id="sidebar" class="oy-sidebar" aria-label="Navigasi utama">
-    <div class="oy-sidebar-top">
-      <div class="oy-brand-row">
-        <a class="oy-brand" href="{{ url_for('catalog') }}">
-          <span class="oy-brand-mark">S</span>
-          <span>ScholarSearch</span>
-        </a>
-        <button type="button" class="oy-icon-btn" onclick="toggleSidebar()" aria-label="Tutup sidebar">✕</button>
-      </div>
-
-      <div class="oy-search-wrap">
-        <span class="oy-search-icon" aria-hidden="true">⌕</span>
-        <input id="sideSearch" type="text" class="oy-search-input" placeholder="Cari…" oninput="filterSidebar(this.value)" aria-label="Cari beasiswa">
-      </div>
-
-      <nav class="oy-side-group" aria-label="Menu utama">
-        <a href="{{ url_for('catalog') }}" class="oy-side-item {{ 'active' if ep == 'catalog' }}">
-          <span class="oy-side-text">Katalog</span>
-          <span class="oy-side-tag">{{ sidebar_evals|length }}</span>
-        </a>
-        <a href="{{ url_for('profile') }}" class="oy-side-item {{ 'active' if ep == 'profile' }}">
-          <span class="oy-side-text">Profil</span>
-        </a>
-      </nav>
-
-      <div class="oy-side-group" id="sidePrograms" aria-label="Daftar skema beasiswa">
-        <div class="oy-side-label">Beasiswa</div>
-        {% for se in sidebar_evals %}
-        <a href="{{ url_for('detail', scheme_id=se.scheme_id) }}"
-           class="oy-side-item oy-side-scheme {{ 'active' if ep == 'detail' and active_scheme == se.scheme_id }}"
-           data-search="{{ (se.scheme_name ~ ' ' ~ se.provider)|lower }}">
-          <span class="oy-dot oy-dot-{{ se.eligibility.status }}" title="{{ S[se.eligibility.status] }}"></span>
-          <span class="oy-side-text">{{ se.scheme_name }}</span>
-        </a>
-        {% endfor %}
-      </div>
+<div id="oyApp" class="oy-app ss-shell">
+  <main class="oy-main">
+    <div class="ss-corner-bar">
+      <a href="{{ url_for('catalog') }}" class="ss-brand-logo" aria-label="ScholarSearch — Kembali ke Daftar Beasiswa">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="ScholarSearch" width="182" height="64">
+      </a>
+      {% if request.endpoint in ('catalog', 'detail', 'knowledge') %}
+        {% from "_macros.html" import account_button with context %}
+        {{ account_button() }}
+      {% endif %}
     </div>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="ss-flash-wrap">
+          {% for msg in messages %}<div class="oy-flash">{{ msg }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
 
-  </aside>
-
-  <div class="oy-main-col">
-    <header class="oy-topbar">
-      <div class="oy-topbar-left">
-        <button type="button" class="oy-icon-btn" onclick="toggleSidebar()" aria-label="Buka atau tutup sidebar">☰</button>
-        <span class="oy-topbar-title">{% block top_title %}Katalog{% endblock %}</span>
-      </div>
-      <div class="oy-topbar-right">
-        <a href="{{ url_for('catalog') }}" class="oy-top-link">Katalog</a>
-        <a href="{{ url_for('profile') }}" class="oy-top-link">Profil</a>
-        <a href="{{ url_for('profile') }}" class="oy-btn-primary">Edit Profil</a>
-      </div>
-    </header>
-
-    <main class="oy-main">
-      {% with messages = get_flashed_messages() %}
-        {% if messages %}
-          <div style="padding:0 20px">
-            {% for msg in messages %}<div class="oy-flash">{{ msg }}</div>{% endfor %}
-          </div>
-        {% endif %}
-      {% endwith %}
-      {% block content %}{% endblock %}
-    </main>
   <footer class="ss-site-foot">
     <div class="ss-site-foot-inner">
       <div class="ss-foot-links">
@@ -121,32 +74,10 @@
       </div>
     </div>
   </footer>
-  </div>
 </div>
 
 <script>
 (function () {
-  var sb = document.getElementById('sidebar');
-  var ov = document.getElementById('mobileOverlay');
-
-  window.toggleSidebar = function () {
-    if (!sb) return;
-    if (window.innerWidth < 1024) {
-      var open = sb.classList.toggle('open-mobile');
-      if (ov) ov.classList.toggle('is-open', open);
-    } else {
-      sb.classList.toggle('closed-desktop');
-    }
-  };
-
-  window.filterSidebar = function (q) {
-    var needle = (q || '').trim().toLowerCase();
-    document.querySelectorAll('#sidePrograms .oy-side-scheme').forEach(function (el) {
-      var hay = el.getAttribute('data-search') || '';
-      el.style.display = (!needle || hay.indexOf(needle) !== -1) ? '' : 'none';
-    });
-  };
-
   window.setLook = function (dark) {
     document.documentElement.classList.toggle('is-dark', !!dark);
     var l = document.getElementById('lookLight');

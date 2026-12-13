@@ -290,10 +290,34 @@ def test_profil_tiga_tab_dalam_satu_form(client):
     assert 'name="doc_DOK-SKTM"' in form_html
 
 
-def test_sidebar_7_skema_dan_modal_dialog_sheet(client):
+def test_tombol_profil_di_luar_kolom_konten(client):
+    for path in ("/", "/beasiswa/SCH-BB-FIN", "/pengetahuan"):
+        html = client.get(path).get_data(as_text=True)
+        assert html.count('class="ss-account"') == 1
+        assert html.count('class="ss-brand-logo"') == 1
+        assert '/static/logo.png' in html
+        assert re.search(
+            r'<main class="oy-main">\s*<div class="ss-corner-bar">\s*'
+            r'<a href="/" class="ss-brand-logo"[^>]*>.*?</a>\s*'
+            r'<a href="/profil" class="ss-account"',
+            html,
+            re.DOTALL,
+        )
+    prof_html = client.get("/profil").get_data(as_text=True)
+    assert 'class="ss-account"' not in prof_html
+    assert 'class="ss-brand-logo"' in prof_html
+    assert '/static/logo.png' in prof_html
+    assert client.get("/static/logo.png").status_code == 200
+
+
+def test_katalog_tanpa_sidebar_dan_modal_dialog_sheet(client):
     cat_html = client.get("/").get_data(as_text=True)
-    side_schemes = re.findall(r'class="oy-side-item oy-side-scheme', cat_html)
-    assert len(side_schemes) == 29
+    # Sidebar dan navbar atas sudah dihapus sesuai desain ScholarSearch tanpa navbar
+    assert 'id="sidebar"' not in cat_html
+    assert 'class="oy-topbar"' not in cat_html
+    assert 'class="ss-account"' in cat_html
+    scheme_cards = re.findall(r'<article class="oy-scheme-card"', cat_html)
+    assert len(scheme_cards) == 29
     assert '<dialog id="derivationSheet" class="oy-sheet"' in cat_html
     # Saat Neo4j mati (TESTING=True), kartu sorotan lokal tidak boleh mengklaim label Neo4j
     spotlight = re.search(r'<div class="oy-spotlight">.*?</div>\s*</div>\s*</section>', cat_html, re.DOTALL)

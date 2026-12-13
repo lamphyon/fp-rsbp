@@ -89,3 +89,30 @@
   <p class="oy-small oy-muted" style="margin:0">Knowledge graph sedang tidak dapat dihubungi, jadi bagian ini disembunyikan. Hasil kelayakan di bawah tetap dihitung oleh mesin inferensi.</p>
 </div>
 {%- endmacro %}
+
+{% macro account_button() -%}
+{% set acc_label = 'Simulasi' if is_demo_student else 'Profil Saya' %}
+<a href="{{ url_for('profile') }}" class="ss-account" title="Buka Profil Saya" aria-label="{{ acc_label }}, buka Profil Saya">
+  <svg class="ss-portrait" width="32" height="32" viewBox="0 0 48 48" aria-hidden="true">
+    <defs>
+      <linearGradient id="ssPeach" x2=".4" y2="1">
+        <stop stop-color="#ffe6c8"/>
+        <stop offset="1" stop-color="#ffb574"/>
+      </linearGradient>
+    </defs>
+    <circle cx="24" cy="24" r="24" fill="url(#ssPeach)"/>
+    <path fill="#29292d" d="M6 49q1-15 18-15t18 15"/>
+    <path fill="#d78654" d="M20 29v7q4 7 8 0v-7"/>
+    <path fill="#ffbf88" d="M13 20q-4-2-3 3 0 3 4 3 2 8 10 8t10-8q4 0 4-4 0-3-3-2V12H13Z"/>
+    <path fill="#272328" d="M13 22Q5 12 15 9q2-6 9-4 10-3 11 6 5 3 0 11l-2 1-2-9q-7 5-16 3l-1 6Z"/>
+    <circle cx="19" cy="22" r="1.25"/>
+    <circle cx="29" cy="22" r="1.25"/>
+    <path stroke="#783e26" stroke-linecap="round" stroke-width="1.4" d="M21 28q3 3 6 0" fill="none"/>
+    <path d="M17 35q7 12 14 0" stroke="#fff" stroke-width="2" fill="none"/>
+  </svg>
+  <span>{{ acc_label }}</span>
+  <svg class="ss-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 12 12 4M4.5 4H12v7.5"/>
+  </svg>
+</a>
+{%- endmacro %}
