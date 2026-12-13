@@ -1448,6 +1448,33 @@ dialog.oy-sheet::backdrop {
   padding: 0 20px;
 }
 
+.ss-catalog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ss-catalog-header {
+  flex-wrap: nowrap;
+}
+.ss-catalog-subrow {
+  margin-top: -6px;
+}
+
+.ss-h1 {
+  margin: 0;
+  font-family: var(--oy-font-display);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  color: var(--oy-ink);
+}
+.ss-catalog-title {
+  font-size: clamp(22px, 4.4vw, 34px);
+  letter-spacing: -0.045em;
+}
+
 /* Top Corner Logo & Tactile Avatar Account Pill */
 .ss-corner-bar {
   display: flex;
@@ -1566,6 +1593,38 @@ html.is-dark .ss-arrow {
   }
 }
 
+/* Catalog Card Initial Monogram */
+.ss-scheme-ident {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.ss-monogram {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.ss-tone-0 { background: #fff0dd; color: #90420a; }
+.ss-tone-1 { background: #e9f1ff; color: #25548c; }
+.ss-tone-2 { background: #eeeafa; color: #574591; }
+.ss-tone-3 { background: #e2f3ec; color: #246146; }
+.ss-tone-4 { background: #fae8e7; color: #913f3c; }
+.ss-tone-5 { background: #e8eef5; color: #3b536b; }
+html.is-dark .ss-tone-0 { background: rgba(255, 180, 90, 0.16); color: #ffb463; }
+html.is-dark .ss-tone-1 { background: rgba(100, 165, 255, 0.16); color: #7bb4ff; }
+html.is-dark .ss-tone-2 { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; }
+html.is-dark .ss-tone-3 { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; }
+html.is-dark .ss-tone-4 { background: rgba(248, 113, 113, 0.16); color: #fca5a5; }
+html.is-dark .ss-tone-5 { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+
 /* Minimal Site Footer */
 .ss-site-foot {
   border-top: 1px solid var(--oy-line);
@@ -1610,6 +1669,9 @@ html.is-dark .ss-arrow {
 }
 
 @media (max-width: 680px) {
+  .ss-h1 {
+    font-size: 30px;
+  }
   .ss-brand-logo img {
     height: 38px;
   }
@@ -1625,6 +1687,9 @@ html.is-dark .ss-arrow {
   }
   .ss-account {
     padding-right: 10px;
+  }
+  .ss-catalog-title {
+    font-size: 20px;
   }
 }
 

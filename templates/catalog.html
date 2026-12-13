@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% import "_macros.html" as m with context %}
-{% block title %}Katalog{% endblock %}
-{% block top_title %}Katalog{% endblock %}
+{% block title %}Daftar Beasiswa{% endblock %}
 {% block content %}
 {% set n_el = all_evals|selectattr('eligibility.status', 'equalto', 'ELIGIBLE')|list|length %}
 {% set n_unk = all_evals|selectattr('eligibility.status', 'equalto', 'UNDETERMINED')|list|length %}
@@ -66,14 +65,17 @@
     </div>
     {% endif %}
 
-    <div class="oy-hero-row">
+    <header class="ss-catalog-header">
       <div class="oy-hero-stack">
         <div class="oy-sub">{{ current_student.name }}{% if kampus_name %} · {{ kampus_name }}{% endif %}</div>
-        <h1 class="oy-h1">Katalog Beasiswa</h1>
-        <p class="oy-two-tone">
-          <b>{{ n_open_el }} sedang dibuka &amp; cocok</b> · <b>{{ n_el }} cocok</b> · <b>{{ n_unk }} belum pasti</b> · <b>{{ n_no }} tidak cocok</b>
-        </p>
+        <h1 class="ss-h1 ss-catalog-title">Daftar Beasiswa</h1>
       </div>
+    </header>
+
+    <div class="oy-hero-row ss-catalog-subrow">
+      <p class="oy-two-tone">
+        <b>{{ n_open_el }} sedang dibuka &amp; cocok</b> · <b>{{ n_el }} cocok</b> · <b>{{ n_unk }} belum pasti</b> · <b>{{ n_no }} tidak cocok</b>
+      </p>
       <button type="button" class="oy-more" onclick="document.getElementById('derivationSheet').showModal()">
         <span>Data turunan profil</span>
         <span class="plus">+</span>
@@ -167,17 +169,23 @@
       </div>
     </div>
 
-    {% macro scheme_card(e) -%}
+    {% macro scheme_card(e, idx=0) -%}
       {% set mand = e.criteria|selectattr('mandatory')|selectattr('gate', 'equalto', 'fixed')|rejectattr('status', 'equalto', 'NOT_APPLICABLE')|list %}
       {% set npass = mand|selectattr('status', 'equalto', 'PASS')|list|length %}
       {% set nfail = mand|selectattr('status', 'equalto', 'FAIL')|list|length %}
       {% set nunk = e.unknown|length %}
       {% set total = mand|length or 1 %}
+      {% set words = e.scheme_name.replace('Beasiswa ', '').split() %}
+      {% set monogram = ((words[0][0] ~ (words[1][0] if words|length > 1 else words[0][1:2])) if words else 'BS')|upper %}
+      {% set tone_idx = idx % 6 %}
       <article class="oy-scheme-card" data-search="{{ (e.scheme_name ~ ' ' ~ e.program_name ~ ' ' ~ e.provider)|lower }}">
         <div class="oy-scheme-head">
-          <div style="min-width:0">
-            <div class="oy-sub">{{ e.provider }}</div>
-            <a class="oy-scheme-title" href="{{ url_for('detail', scheme_id=e.scheme_id) }}">{{ e.scheme_name }}</a>
+          <div class="ss-scheme-ident">
+            <i class="ss-monogram ss-tone-{{ tone_idx }}" aria-hidden="true">{{ monogram }}</i>
+            <div style="min-width:0">
+              <div class="oy-sub">{{ e.provider }}</div>
+              <a class="oy-scheme-title" href="{{ url_for('detail', scheme_id=e.scheme_id) }}">{{ e.scheme_name }}</a>
+            </div>
           </div>
           <div class="oy-scheme-badges">
             {{ m.badge(e.eligibility.status) }}
@@ -245,7 +253,7 @@
     {% else %}
       {% if active_evals %}
       <div class="oy-grid-2" id="activeSchemesGrid">
-        {% for e in active_evals %}{{ scheme_card(e) }}{% endfor %}
+        {% for e in active_evals %}{{ scheme_card(e, loop.index0) }}{% endfor %}
       </div>
       {% elif collapsed_evals and only != 'NOT_ELIGIBLE' %}
       <div class="oy-card oy-empty-active">
@@ -261,7 +269,7 @@
           <span class="oy-small oy-muted2">{{ 'Ditampilkan' if open_collapsed else 'Lihat daftar' }}</span>
         </summary>
         <div class="oy-grid-2" id="collapsedSchemesGrid" style="margin-top:14px">
-          {% for e in collapsed_evals %}{{ scheme_card(e) }}{% endfor %}
+          {% for e in collapsed_evals %}{{ scheme_card(e, loop.index0) }}{% endfor %}
         </div>
       </details>
       {% endif %}
