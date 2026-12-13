@@ -199,11 +199,11 @@
     </section>
   </section>
 
-  <div class="oy-sticky-bar">
+  <div class="oy-sticky-bar ss-profile-foot">
     <div class="oy-sticky-actions">
-      <button type="submit" class="oy-btn-primary" style="padding:9px 24px">Simpan &amp; periksa ulang</button>
+      <button type="submit" class="ss-btn-save">Simpan &amp; periksa ulang</button>
       {% if not is_demo_student %}
-      <button type="submit" formaction="{{ url_for('profile_reset') }}" formmethod="post" formnovalidate class="oy-btn-secondary">Reset isian</button>
+      <button type="submit" formaction="{{ url_for('profile_reset') }}" formmethod="post" formnovalidate class="ss-btn-tactile">Reset isian</button>
       <button type="submit" formaction="{{ url_for('profile_delete') }}" formmethod="post" formnovalidate class="oy-btn-danger-ghost">Hapus profil</button>
       {% endif %}
     </div>

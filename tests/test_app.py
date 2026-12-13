@@ -482,6 +482,11 @@ def test_reset_dan_hapus_profil_serta_tolak_hapus_demo(client):
     html_user = client.get("/profil").get_data(as_text=True)
     assert "Reset isian" in html_user
     assert "Hapus profil" in html_user
+    form = html_user.split('id="profileForm"', 1)[1].split('</form>', 1)[0]
+    # Enter di kolom profil harus memilih Simpan, bukan Reset atau Hapus.
+    first_submit = re.search(r'<button type="submit"[^>]*>(.*?)</button>', form)
+    assert first_submit and "Simpan" in first_submit.group(1)
+    assert "formaction" not in first_submit.group(0)
 
     client.post("/profil", data={"kampus": "ITS", "semester": "4", "ipk": "3.50"})
     st_filled = client.get("/api/students").get_json()["mahasiswa-baru"]
