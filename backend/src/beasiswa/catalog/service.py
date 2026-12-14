@@ -9,6 +9,7 @@ from beasiswa.catalog.domain import (
     local_alternatives_for,
     official_url_for,
 )
+from beasiswa.catalog.presenter import registration_card
 from beasiswa.eligibility import domain as eligibility_domain
 from beasiswa.eligibility import service as eligibility_service
 from beasiswa.knowledge.models import KnowledgeBase
@@ -37,6 +38,7 @@ def catalog_view_data(
     )
     return {
         "evals": shown,
+        "cards": {ev["scheme_id"]: registration_card(ev, kb) for ev in shown},
         "all_evals": evals,
         "only": only,
         "only_open": only_open,
