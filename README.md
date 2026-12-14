@@ -72,3 +72,18 @@ fp-rsbp/
   ```bash
   .venv/bin/python scripts/sync_neo4j.py --dry-run
   ```
+- **Bersihkan profil tamu tidak aktif (>30 hari):**
+  ```bash
+  .venv/bin/python scripts/cleanup_guests.py
+  ```
+
+## Mode Tamu, Mode Demo, dan Produksi
+
+- **Guest Mode (bawaan):** Setiap sesi browser mendapat identitas tamu acak yang tersimpan terpisah di SQLite (`data/guest_profiles.sqlite3`) selama 30 hari sejak aktivitas terakhir, dilengkapi tombol **Hapus Data Saya** di halaman Profil. Data profil tamu tidak dibagikan antar-pengguna dan tidak dikirim ke Neo4j.
+- **Mode Demo (opsional):** Set `ENABLE_DEMO_MODE=1` hanya saat membutuhkan pemilih profil contoh untuk presentasi/demo lokal.
+- **Menjalankan di Produksi (Gunicorn):**
+  ```bash
+  APP_ENV=production SECRET_KEY="<kunci-acak-minimal-16-karakter>" \
+  gunicorn -c gunicorn.conf.py wsgi:app
+  ```
+  Pada mode produksi (`APP_ENV=production`), `DEBUG` dipaksa mati, cookie sesi memakai `Secure` + `HttpOnly` + `SameSite=Lax`, seluruh form mutasi dilindungi CSRF, dan header keamanan HTTP (`HSTS`, `X-Frame-Options`, `X-Content-Type-Options`, `Cache-Control: no-store`) aktif otomatis.

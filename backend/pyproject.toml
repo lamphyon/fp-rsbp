@@ -9,6 +9,7 @@ description = "ScholarSearch — Knowledge-Based System untuk evaluasi kelayakan
 requires-python = ">=3.11"
 dependencies = [
     "flask>=3.0",
+    "gunicorn>=22.0",
     "neo4j>=5.20",
     "python-dotenv>=1.0",
 ]
