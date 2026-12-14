@@ -18,10 +18,32 @@ def register_routes(app: Flask) -> None:
         gateway = app.extensions["neo4j_gateway"]
         changes_store = app.extensions["changes_store"]
         sid, student = profile_service.current_student(store)
+
+        if profile_service.needs_onboarding(sid, student) and not request.args:
+            return redirect(url_for("onboarding"))
+
         only = request.args.get("filter")
         only_open = request.args.get("open") == "1"
+        reg_status = request.args.get("status")
+        benefits = request.args.getlist("benefit")
+        tracks = request.args.getlist("track")
+        sort_by = request.args.get("sort")
+        query = request.args.get("q")
+
         ctx = catalog_service.catalog_view_data(
-            sid, student, only, only_open, kb, gateway, changes_store, _today(),
+            sid,
+            student,
+            only,
+            only_open,
+            kb,
+            gateway,
+            changes_store,
+            _today(),
+            reg_status=reg_status,
+            benefits=benefits,
+            tracks=tracks,
+            sort_by=sort_by,
+            query=query,
         )
         return render_template("catalog.html", **ctx)
 

@@ -5,10 +5,11 @@
 {% set n_el = all_evals|selectattr('eligibility.status', 'equalto', 'ELIGIBLE')|list|length %}
 {% set n_unk = all_evals|selectattr('eligibility.status', 'equalto', 'UNDETERMINED')|list|length %}
 {% set n_no = all_evals|selectattr('eligibility.status', 'equalto', 'NOT_ELIGIBLE')|list|length %}
-{% set n_open = all_evals|selectattr('period.registration_status', 'equalto', 'Dibuka')|list|length %}
-{% set n_open_el = all_evals|selectattr('period.registration_status', 'equalto', 'Dibuka')|selectattr('eligibility.status', 'equalto', 'ELIGIBLE')|list|length %}
+{% set n_open = all_evals|selectattr('verification.status', 'equalto', 'terverifikasi')|selectattr('period.registration_status', 'equalto', 'Dibuka')|list|length %}
+{% set n_open_el = all_evals|selectattr('verification.status', 'equalto', 'terverifikasi')|selectattr('period.registration_status', 'equalto', 'Dibuka')|selectattr('eligibility.status', 'equalto', 'ELIGIBLE')|list|length %}
 {% set kampus_id = current_student.get('profile', {}).get('kampus') %}
 {% set kampus_name = kb.institutions[kampus_id].name if kampus_id in kb.institutions else ('Perguruan tinggi lainnya' if kampus_id == 'LAINNYA' else none) %}
+{% set current_catalog_url = request.full_path.rstrip('?') %}
 {% set spotlight = namespace(missing=[], unknown=false, near=[]) %}
 {% for ev_item in all_evals %}
   {% if ev_item.unknown %}
@@ -40,6 +41,7 @@
         <span class="oy-muted">({{ current_student.name }})</span>
       </div>
       <form method="post" action="{{ url_for('students') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="student_id" value="__mine__">
         <input type="hidden" name="next" value="{{ url_for('profile') }}">
         <button type="submit" class="oy-btn-secondary">Buat / Gunakan Profil Saya</button>
@@ -52,15 +54,19 @@
       <div class="oy-onboarding-text">
         <div class="oy-sub">Mulai dari profilmu</div>
         <h2 class="oy-h2" style="margin-top:4px">Cek kelayakanmu di {{ all_evals|length }} skema beasiswa S1</h2>
-        <p class="oy-small oy-muted" style="margin:6px 0 0">Isi data inti kampus, semester, dan IPK untuk melihat beasiswa yang cocok, hampir cocok, serta dokumen yang perlu disiapkan.</p>
+        <p class="oy-small oy-muted" style="margin:6px 0 0">Isi 6 data inti kuliahmu dalam 30 detik untuk langsung melihat beasiswa yang cocok dan syarat yang perlu dilengkapi.</p>
       </div>
       <div class="oy-onboarding-actions">
-        <a href="{{ url_for('profile') }}" class="oy-btn-primary" style="padding:9px 18px">Isi Profil Sekarang</a>
+        <a href="{{ url_for('onboarding') }}" class="oy-btn-primary" style="padding:9px 18px">Isi Profil Cepat</a>
+        <a href="{{ url_for('profile') }}" class="oy-btn-secondary">Profil Lengkap</a>
+        {% if demo_mode %}
         <form method="post" action="{{ url_for('students') }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="student_id" value="profil-lengkap">
           <input type="hidden" name="next" value="{{ url_for('catalog') }}">
           <button type="submit" class="oy-btn-secondary">Coba Profil Contoh</button>
         </form>
+        {% endif %}
       </div>
     </div>
     {% endif %}
@@ -151,29 +157,110 @@
 
 <section class="oy-band oy-band-alt">
   <div class="oy-container">
-    <div class="oy-catalog-toolbar">
+    <form method="get" action="{{ url_for('catalog') }}" id="catalogFilterForm" class="oy-catalog-toolbar ss-filter-form">
       <div class="oy-catalog-search">
         <span class="oy-search-icon" aria-hidden="true">⌕</span>
-        <input id="catalogSearch" type="search" class="oy-input" placeholder="Cari nama beasiswa atau penyelenggara…" aria-label="Cari beasiswa di katalog">
+        <input id="catalogSearch" name="q" type="search" value="{{ search_query }}" class="oy-input" placeholder="Cari nama beasiswa atau penyelenggara…" aria-label="Cari beasiswa di katalog">
       </div>
-      <div class="oy-catalog-filter-row">
-        <div class="oy-seg oy-catalog-filters" role="group" aria-label="Saring berdasarkan hasil">
-          <a class="{{ 'active' if not only }}" href="{{ url_for('catalog', open='1' if only_open else none) }}">Semua ({{ all_evals|length }})</a>
-          <a class="{{ 'active' if only == 'ELIGIBLE' }}" href="{{ url_for('catalog', filter='ELIGIBLE', open='1' if only_open else none) }}">Cocok ({{ n_el }})</a>
-          <a class="{{ 'active' if only == 'UNDETERMINED' }}" href="{{ url_for('catalog', filter='UNDETERMINED', open='1' if only_open else none) }}">Belum pasti ({{ n_unk }})</a>
-          <a class="{{ 'active' if only == 'NOT_ELIGIBLE' }}" href="{{ url_for('catalog', filter='NOT_ELIGIBLE', open='1' if only_open else none) }}">Tidak cocok ({{ n_no }})</a>
+
+      <div class="ss-filter-desktop">
+        <div class="ss-filter-row">
+          <button type="button" id="quickOpenToggle" class="oy-toggle-pill {{ 'active' if reg_status == 'dibuka' }}" data-open-active="{{ '1' if reg_status == 'dibuka' else '0' }}">
+            Sedang dibuka ({{ n_open }})
+          </button>
+
+          <details class="ss-filter-pop" id="benefitPop">
+            <summary class="ss-filter-chip {{ 'is-active' if selected_benefits }}">
+              <span>Manfaat{% if selected_benefits %} ({{ selected_benefits|length }}){% endif %}</span>
+              <span class="ss-caret" aria-hidden="true">▾</span>
+            </summary>
+            <div class="ss-filter-menu" role="group" aria-label="Filter manfaat beasiswa">
+              {% for val, lbl in benefit_options %}
+              <label class="ss-filter-check">
+                <input type="checkbox" name="benefit" value="{{ val }}" {{ 'checked' if val in selected_benefits }}>
+                <span>{{ lbl }}</span>
+              </label>
+              {% endfor %}
+              <div class="ss-filter-menu-foot">
+                <button type="submit" class="oy-btn-primary ss-filter-apply">Terapkan</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="ss-filter-pop" id="trackPop">
+            <summary class="ss-filter-chip {{ 'is-active' if selected_tracks }}">
+              <span>Jalur{% if selected_tracks %} ({{ selected_tracks|length }}){% endif %}</span>
+              <span class="ss-caret" aria-hidden="true">▾</span>
+            </summary>
+            <div class="ss-filter-menu" role="group" aria-label="Filter jalur pendaftaran">
+              {% for val, lbl in track_options %}
+              <label class="ss-filter-check">
+                <input type="checkbox" name="track" value="{{ val }}" {{ 'checked' if val in selected_tracks }}>
+                <span>{{ lbl }}</span>
+              </label>
+              {% endfor %}
+              <div class="ss-filter-menu-foot">
+                <button type="submit" class="oy-btn-primary ss-filter-apply">Terapkan</button>
+              </div>
+            </div>
+          </details>
+
+          <select name="filter" class="ss-filter-select {{ 'is-active' if only }}" aria-label="Filter kelayakan">
+            <option value="">Semua kelayakan</option>
+            {% for val, lbl in eligibility_options %}
+            <option value="{{ val }}" {{ 'selected' if only == val }}>{{ lbl }}</option>
+            {% endfor %}
+          </select>
+
+          <select name="status" id="desktopStatusSelect" class="ss-filter-select {{ 'is-active' if reg_status }}" aria-label="Filter status pendaftaran">
+            <option value="">Semua pendaftaran</option>
+            {% for val, lbl in reg_status_options %}
+            <option value="{{ val }}" {{ 'selected' if reg_status == val }}>{{ lbl }}</option>
+            {% endfor %}
+          </select>
+
+          <select name="sort" class="ss-filter-select ss-filter-sort {{ 'is-active' if sort_by != 'relevan' }}" aria-label="Urutkan beasiswa">
+            {% for val, lbl in sort_options %}
+            <option value="{{ val }}" {{ 'selected' if sort_by == val }}>Urutkan: {{ lbl }}</option>
+            {% endfor %}
+          </select>
         </div>
-        <a class="oy-toggle-pill {{ 'active' if only_open }}" href="{{ url_for('catalog', filter=only if only else none, open=none if only_open else '1') }}">
-          Sedang dibuka ({{ n_open }})
-        </a>
       </div>
-    </div>
+
+      <div class="ss-filter-mobile-bar">
+        <button type="button" class="oy-toggle-pill {{ 'active' if reg_status == 'dibuka' }}" id="mobileOpenToggle" data-open-active="{{ '1' if reg_status == 'dibuka' else '0' }}">
+          Sedang dibuka ({{ n_open }})
+        </button>
+        <button type="button" class="ss-filter-chip {{ 'is-active' if active_filter_count > 0 }}" id="openMobileFilterBtn">
+          <span>Filter &amp; Urutkan{% if active_filter_count > 0 %} ({{ active_filter_count }}){% endif %}</span>
+        </button>
+      </div>
+
+      <div class="ss-filter-meta">
+        <span id="catalogResultCount" class="oy-small oy-muted"><b>{{ evals|length }}</b> beasiswa ditemukan</span>
+        {% if active_filter_count > 0 %}
+        <a href="{{ url_for('catalog') }}" class="oy-link oy-small">Reset filter</a>
+        {% endif %}
+      </div>
+    </form>
 
     {% macro checklist_row(r) -%}
       <li class="ss-reg-row is-{{ r.state }}">
         <span class="ss-reg-icon" role="img" aria-label="{{ 'Terpenuhi' if r.state == 'pass' else ('Tidak terpenuhi' if r.state == 'fail' else 'Perlu dilengkapi') }}">{{ '✓' if r.state == 'pass' else ('×' if r.state == 'fail' else '?') }}</span>
         <span class="ss-reg-label">{{ r.label }}</span>
-        <em class="ss-reg-val">{{ r.value }}</em>
+        {% if r.state == 'pending' and r.action_kind and not is_demo_student %}
+          <button type="button"
+                  class="ss-quick-fill-btn"
+                  data-kind="{{ r.action_kind }}"
+                  data-field="{{ r.action_field }}"
+                  data-label="{{ r.action_label or r.label }}"
+                  data-criterion="{{ r.label }}"
+                  aria-label="Isi {{ r.action_label or r.label }}">
+            + Isi
+          </button>
+        {% else %}
+          <em class="ss-reg-val">{{ r.value }}</em>
+        {% endif %}
       </li>
     {%- endmacro %}
 
@@ -247,15 +334,19 @@
       </article>
     {%- endmacro %}
 
-    {% set active_evals = evals|rejectattr('priority.collapsed')|list %}
-    {% set collapsed_evals = evals|selectattr('priority.collapsed')|list %}
+    {% set show_flat = (sort_by != 'relevan') or (only is not none) or (reg_status is not none) or selected_benefits or selected_tracks or search_query %}
+    {% set active_evals = evals if show_flat else evals|rejectattr('priority.collapsed')|list %}
+    {% set collapsed_evals = [] if show_flat else evals|selectattr('priority.collapsed')|list %}
 
     <div id="catalogSearchEmpty" class="oy-card oy-empty-active" hidden>
       Tidak ditemukan beasiswa yang cocok dengan kata kunci pencarian.
     </div>
 
     {% if not evals %}
-      <p class="oy-muted">Tidak ada beasiswa dengan hasil ini.</p>
+      <div class="oy-card oy-empty-active">
+        Tidak ada beasiswa yang cocok dengan kombinasi filter ini.
+        {% if active_filter_count > 0 %}<a href="{{ url_for('catalog') }}" class="oy-link" style="margin-left:6px">Reset filter</a>{% endif %}
+      </div>
     {% else %}
       {% if active_evals %}
       <div class="oy-grid-2" id="activeSchemesGrid">
@@ -283,6 +374,100 @@
   </div>
 </section>
 
+<dialog id="quickFillDialog" class="oy-sheet ss-quick-fill-dialog" aria-labelledby="quickFillTitle">
+  <div class="oy-sheet-inner">
+    <div class="oy-sheet-head">
+      <div>
+        <div class="oy-sub" id="quickFillEyebrow">Lengkapi profil</div>
+        <h2 id="quickFillTitle" class="oy-h2">Lengkapi data</h2>
+      </div>
+      <button type="button" class="oy-sheet-close" onclick="this.closest('dialog').close()" aria-label="Tutup">✕</button>
+    </div>
+    <p id="quickFillDesc" class="oy-small oy-muted" style="margin:0"></p>
+    <form method="post" action="{{ url_for('profile_attribute') }}" id="quickFillForm" class="ss-quick-fill-form">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="kind" id="quickFillKind" value="attribute">
+      <input type="hidden" name="field" id="quickFillField" value="">
+      <input type="hidden" name="next" id="quickFillNext" value="{{ current_catalog_url }}">
+      <div id="quickFillInputWrap" class="ss-field"></div>
+      <div class="ss-quick-fill-actions">
+        <button type="submit" class="ss-btn-save">Simpan dan Perbarui Hasil</button>
+        <button type="button" class="oy-btn-secondary" onclick="this.closest('dialog').close()">Batal</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="mobileFilterSheet" class="oy-sheet ss-filter-sheet" aria-labelledby="mobileFilterTitle">
+  <div class="oy-sheet-inner">
+    <div class="oy-sheet-head">
+      <h2 id="mobileFilterTitle" class="oy-h2">Filter &amp; Urutkan</h2>
+      <button type="button" class="oy-sheet-close" onclick="this.closest('dialog').close()" aria-label="Tutup">✕</button>
+    </div>
+    <form method="get" action="{{ url_for('catalog') }}" class="ss-mobile-filter-form" id="mobileFilterForm">
+      {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+
+      <div class="ss-mobile-filter-group">
+        <div class="oy-sub">Manfaat</div>
+        <div class="ss-mobile-check-grid">
+          {% for val, lbl in benefit_options %}
+          <label class="ss-filter-check">
+            <input type="checkbox" name="benefit" value="{{ val }}" {{ 'checked' if val in selected_benefits }}>
+            <span>{{ lbl }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="ss-mobile-filter-group">
+        <div class="oy-sub">Jalur</div>
+        <div class="ss-mobile-check-grid">
+          {% for val, lbl in track_options %}
+          <label class="ss-filter-check">
+            <input type="checkbox" name="track" value="{{ val }}" {{ 'checked' if val in selected_tracks }}>
+            <span>{{ lbl }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <label class="ss-field">
+        <span>Kelayakan</span>
+        <select name="filter">
+          <option value="">Semua kelayakan</option>
+          {% for val, lbl in eligibility_options %}
+          <option value="{{ val }}" {{ 'selected' if only == val }}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="ss-field">
+        <span>Status pendaftaran</span>
+        <select name="status">
+          <option value="">Semua pendaftaran</option>
+          {% for val, lbl in reg_status_options %}
+          <option value="{{ val }}" {{ 'selected' if reg_status == val }}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="ss-field">
+        <span>Urutkan</span>
+        <select name="sort">
+          {% for val, lbl in sort_options %}
+          <option value="{{ val }}" {{ 'selected' if sort_by == val }}>{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <div class="ss-quick-fill-actions">
+        <button type="submit" class="ss-btn-save">Terapkan Filter</button>
+        <a href="{{ url_for('catalog') }}" class="oy-btn-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</dialog>
+
 <dialog id="derivationSheet" class="oy-sheet" aria-labelledby="derivationSheetTitle">
   <div class="oy-sheet-inner">
     <div class="oy-sheet-head">
@@ -309,6 +494,8 @@
     {% endif %}
   </div>
 </dialog>
+
+<script id="quickFillMeta" type="application/json">{{ quick_fill_meta|tojson }}</script>
 {% endblock %}
 
 {% block scripts %}

@@ -72,6 +72,7 @@
           {{ m.badge(c.status) }}
         </div>
         <form class="oy-seg" method="post" action="{{ url_for('commitment') }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="scheme_id" value="{{ ev.scheme_id }}">
           <input type="hidden" name="field" value="{{ c.field }}">
           <button type="submit" name="value" value="ya" class="{{ 'active' if cur is sameas true }}">Ya</button>
@@ -179,6 +180,7 @@
         </div>
         {% for i in g['items'] %}
         <form class="oy-doc-row" method="post" action="{{ url_for('documents') }}">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="document_id" value="{{ i.document_id }}">
           <label class="oy-doc-label">
             <input type="checkbox" name="punya" value="1" {{ 'checked' if i.status == 'AVAILABLE' }} onchange="this.form.submit()">
