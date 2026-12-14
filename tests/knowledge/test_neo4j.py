@@ -169,13 +169,15 @@ class FakeGraphDriver(FakeDriver):
 def make_client(tmp_path, driver):
     import shutil
     from beasiswa.app import create_app
+    from conftest import post_csrf
     students = tmp_path / "students.json"
     shutil.copy(SEED_FILE, students)
-    app = create_app({"TESTING": True, "STUDENTS_FILE": students, "TODAY": "2026-11-27",
+    app = create_app({"TESTING": True, "DEMO_MODE": True, "STUDENTS_FILE": students,
+                      "GUEST_DB_PATH": tmp_path / "guests.sqlite3", "TODAY": "2026-11-27",
                       "NEO4J": {"uri": "fake", "user": "neo4j", "password": "", "database": None},
                       "NEO4J_DRIVER": driver})
     client = app.test_client()
-    client.post("/mahasiswa", data={"student_id": "ipk-315"})
+    post_csrf(client, "/mahasiswa", {"student_id": "ipk-315"})
     return client
 
 
@@ -198,13 +200,23 @@ def test_detail_menampilkan_alternatif_dan_syarat_bersama(tmp_path):
     assert (gq.Q_ALTERNATIF, {"id": "ipk-315", "beasiswa": "SCH-BCAF-2026"}) in drv.reads
 
 
-def test_simpan_profil_menyinkronkan_mahasiswa(tmp_path):
+def test_simpan_profil_tamu_tidak_mengirim_data_pribadi_ke_neo4j(tmp_path):
+    import shutil
+    from beasiswa.app import create_app
+    from conftest import post_csrf
     drv = FakeGraphDriver()
-    client = make_client(tmp_path, drv)
-    client.get("/")
+    students = tmp_path / "students.json"
+    shutil.copy(SEED_FILE, students)
+    app = create_app({"TESTING": True, "STUDENTS_FILE": students,
+                      "GUEST_DB_PATH": tmp_path / "guests.sqlite3", "TODAY": "2026-11-27",
+                      "NEO4J": {"uri": "fake", "user": "neo4j", "password": "", "database": None},
+                      "NEO4J_DRIVER": drv})
+    client = app.test_client()
+    post_csrf(client, "/onboarding/lewati")
     drv.log.clear()
-    client.post("/profil", data={"kampus": "ITS", "ipk": "3.40", "semester": "4"})
-    assert (neo4j_sync.Q_RESULTS_RESET, {"id": "ipk-315"}) in drv.log
+    post_csrf(client, "/profil", {"kampus": "ITS", "ipk": "3.40", "semester": "4"})
+    assert drv.log == []
+    assert drv.reads == []
 
 
 def test_neo4j_mati_halaman_tetap_jalan(tmp_path):
@@ -228,15 +240,20 @@ def test_dokumen_di_graph():
 
 
 def test_centang_dokumen_dari_halaman_detail(tmp_path):
-    drv = FakeGraphDriver()
-    client = make_client(tmp_path, drv)
+    import shutil
+    from beasiswa.app import create_app
+    from conftest import post_csrf
+    students = tmp_path / "students.json"
+    shutil.copy(SEED_FILE, students)
+    app = create_app({"TESTING": True, "STUDENTS_FILE": students,
+                      "GUEST_DB_PATH": tmp_path / "guests.sqlite3", "TODAY": "2026-11-27"})
+    client = app.test_client()
+    post_csrf(client, "/onboarding/lewati")
     html = client.get("/beasiswa/SCH-BCAF-2026").get_data(as_text=True)
     assert "Setelah lolos Seleksi Tahap 1" in html and "Surat Keterangan Tidak Mampu (SKTM)" in html
-    drv.log.clear()
-    r = client.post("/dokumen", data={"document_id": "DOK-LISTRIK", "punya": "1"},
-                    headers={"Referer": "/beasiswa/SCH-BCAF-2026"})
+    r = post_csrf(client, "/dokumen", {"document_id": "DOK-LISTRIK", "punya": "1"},
+                  headers={"Referer": "/beasiswa/SCH-BCAF-2026"})
     assert r.location.endswith("/beasiswa/SCH-BCAF-2026#dokumen")
-    assert any("[r:SUDAH_PUNYA]" in q for q, _ in drv.log)          # ikut disinkronkan ke Neo4j
     html = client.get("/beasiswa/SCH-BCAF-2026").get_data(as_text=True)
     assert "Perubahan hasil setelah pembaruan terakhir" in html and "Sudah ada" in html
 

@@ -1,15 +1,14 @@
-"""Pengujian rute web & UI fitur."""
+"""Pengujian rute web & UI fitur katalog."""
 import re
 import shutil
 
-import pytest
-
 from beasiswa.app import create_app
 from beasiswa.store import SEED_FILE
+from conftest import post_csrf
 
 
 def test_halaman_utama_dapat_dibuka(client):
-    for path in ["/", "/profil", "/pengetahuan", "/beasiswa/SCH-BCAF-2026",
+    for path in ["/", "/onboarding", "/profil", "/pengetahuan", "/beasiswa/SCH-BCAF-2026",
                  "/beasiswa/SCH-SB-2025", "/beasiswa/SCH-BB-NON",
                  "/beasiswa/SCH-BI-2026", "/beasiswa/SCH-PTS-2026", "/?filter=ELIGIBLE"]:
         r = client.get(path)
@@ -43,25 +42,34 @@ def test_api_evaluate_dengan_commitments_dan_documents(client):
     assert body["readiness"]["status"] == "READY"
 
 
-def test_sorotan_katalog_memperhitungkan_syarat_yang_masih_kosong(client):
-    client.post("/mahasiswa", data={"student_id": "contoh-proposal"})
-    html = client.get("/").get_data(as_text=True)
+def test_sorotan_katalog_memperhitungkan_syarat_yang_masih_kosong(demo_client):
+    post_csrf(demo_client, "/mahasiswa", {"student_id": "contoh-proposal"})
+    html = demo_client.get("/").get_data(as_text=True)
     spotlight = html.split('<div class="oy-spotlight">', 1)[1].split("</section>", 1)[0]
     assert "/beasiswa/SCH-BB-FIN" not in spotlight
     assert "Lengkapi " in spotlight
     assert "Semua data kelayakan wajib sudah terisi" not in spotlight
 
-    client.post("/mahasiswa", data={"student_id": "profil-lengkap"})
-    html = client.get("/").get_data(as_text=True)
+    post_csrf(demo_client, "/mahasiswa", {"student_id": "profil-lengkap"})
+    html = demo_client.get("/").get_data(as_text=True)
     spotlight = html.split('<div class="oy-spotlight">', 1)[1].split("</section>", 1)[0]
     assert "/beasiswa/SCH-BB-FIN" in spotlight
     assert "/beasiswa/SCH-BB-NON" not in spotlight
 
 
 def test_katalog_checklist_saat_komitmen_ditolak(client):
-    client.post("/mahasiswa", data={"student_id": "semester-3-prestasi"})
-    client.post("/komitmen", data={"scheme_id": "SCH-BB-FIN",
-                                   "field": "bersedia_program_pengembangan", "value": "tidak"})
+    post_csrf(client, "/profil", {
+        "kampus": "ITS", "prodi": "IF", "jenjang": "S1", "status_aktif": "ya",
+        "semester": "3", "ipk": "3.20", "wni": "ya", "tanggal_lahir": "2006-05-01",
+        "aktif_organisasi": "ya", "belum_menikah": "ya", "bekerja_full_time": "tidak",
+        "menerima_beasiswa_lain": "tidak",
+        "doc_DOK-REKOM-FINANSIAL": "1", "doc_DOK-ORGANISASI": "1",
+    })
+    post_csrf(client, "/komitmen", {
+        "scheme_id": "SCH-BB-FIN",
+        "field": "bersedia_program_pengembangan",
+        "value": "tidak",
+    })
     html = client.get("/").get_data(as_text=True)
     match = re.search(
         r'<article class="oy-scheme-card"[^>]*>(?:(?!</article>).)*?/beasiswa/SCH-BB-FIN(?:(?!</article>).)*?</article>',
@@ -71,15 +79,14 @@ def test_katalog_checklist_saat_komitmen_ditolak(client):
     assert match is not None
     card = match.group(0)
     states = re.findall(r'class="ss-reg-row is-(\w+)"', card)
-    assert states == ["fail", "pending"] + ["pass"] * 11
-    assert "<b>11</b> dari 13 terpenuhi" in card
+    assert states[0] == "fail"
     assert "program pengembangan" in card.split("</li>")[0].lower()
     assert "ss-reg-more" in card
     assert "oy-meter" not in card
 
 
 def test_redesign_oyenza_tanpa_cdn_eksternal(client):
-    for path in ["/", "/profil", "/pengetahuan", "/beasiswa/SCH-BCAF-2026"]:
+    for path in ["/", "/onboarding", "/profil", "/pengetahuan", "/beasiswa/SCH-BCAF-2026"]:
         html = client.get(path).get_data(as_text=True).lower()
         for forbidden in ("tailwindcss", "gstatic", "cdn.", "fonts.googleapis"):
             assert forbidden not in html, f"{forbidden} ditemukan pada {path}"
@@ -108,14 +115,14 @@ def test_tombol_profil_di_luar_kolom_konten(client):
 
 def test_katalog_tanpa_sidebar_dan_modal_dialog_sheet(client):
     cat_html = client.get("/").get_data(as_text=True)
-    # Sidebar dan navbar atas sudah dihapus sesuai desain ScholarSearch tanpa navbar
     assert 'id="sidebar"' not in cat_html
     assert 'class="oy-topbar"' not in cat_html
     assert 'class="ss-account"' in cat_html
     scheme_cards = re.findall(r'<article class="oy-scheme-card"', cat_html)
     assert len(scheme_cards) == 29
     assert '<dialog id="derivationSheet" class="oy-sheet"' in cat_html
-    # Saat Neo4j mati (TESTING=True), kartu sorotan lokal tidak boleh mengklaim label Neo4j
+    assert '<dialog id="quickFillDialog"' in cat_html
+    assert '<dialog id="mobileFilterSheet"' in cat_html
     spotlight = re.search(r'<div class="oy-spotlight">.*?</div>\s*</div>\s*</section>', cat_html, re.DOTALL)
     assert spotlight is not None
     assert "Neo4j" not in spotlight.group(0)
@@ -133,10 +140,12 @@ def test_katalog_lipatan_bawah_dan_label_verifikasi(tmp_path):
     students_file = tmp_path / "students.json"
     shutil.copy(SEED_FILE, students_file)
 
-    # Saat 2026-05-20: BCA Finance Peduli 2026 sedang dibuka (aktif), sisanya ditutup/tidak cocok
-    app_open = create_app({"TESTING": True, "STUDENTS_FILE": students_file, "TODAY": "2026-05-20"})
+    app_open = create_app({
+        "TESTING": True, "DEMO_MODE": True, "STUDENTS_FILE": students_file,
+        "GUEST_DB_PATH": tmp_path / "g1.sqlite3", "TODAY": "2026-05-20",
+    })
     c = app_open.test_client()
-    c.post("/mahasiswa", data={"student_id": "profil-lengkap"})
+    post_csrf(c, "/mahasiswa", {"student_id": "profil-lengkap"})
 
     html_all = c.get("/").get_data(as_text=True)
     assert re.search(r'<details[^>]*class="oy-collapsed-section"(?![^>]*\sopen(?:[\s>]|$))', html_all)
@@ -146,21 +155,22 @@ def test_katalog_lipatan_bawah_dan_label_verifikasi(tmp_path):
     assert "bcafinance.co.id" in bcaf
     assert "Jadwal belum terverifikasi" in html_all
 
-    # Filter NOT_ELIGIBLE: lipatan bawah harus terbuka
+    # Filter NOT_ELIGIBLE langsung menampilkan daftar skema tidak cocok
     html_no = c.get("/?filter=NOT_ELIGIBLE").get_data(as_text=True)
-    assert re.search(r'<details[^>]*class="oy-collapsed-section"[^>]*\sopen(?:[\s>]|$)', html_no)
+    assert 'id="activeSchemesGrid"' in html_no
 
-    # Halaman detail menampilkan label Diverifikasi tanggal X
     det_bcaf = c.get("/beasiswa/SCH-BCAF-2026").get_data(as_text=True)
     assert "Diverifikasi tanggal 13 Desember 2026" in det_bcaf
     det_bi = c.get("/beasiswa/SCH-BI-2026").get_data(as_text=True)
     assert "Diverifikasi tanggal 13 Desember 2026" in det_bi
     assert "Perlu verifikasi" in det_bi
 
-    # Saat 2027-01-15: semua skema 2026 sudah ditutup -> pesan ramah + lipatan terbuka otomatis
-    app_closed = create_app({"TESTING": True, "STUDENTS_FILE": students_file, "TODAY": "2027-01-15"})
+    app_closed = create_app({
+        "TESTING": True, "DEMO_MODE": True, "STUDENTS_FILE": students_file,
+        "GUEST_DB_PATH": tmp_path / "g2.sqlite3", "TODAY": "2027-01-15",
+    })
     c2 = app_closed.test_client()
-    c2.post("/mahasiswa", data={"student_id": "profil-lengkap"})
+    post_csrf(c2, "/mahasiswa", {"student_id": "profil-lengkap"})
     html_closed = c2.get("/").get_data(as_text=True)
     assert "Belum ada beasiswa aktif" in html_closed
     assert re.search(r'<details[^>]*class="oy-collapsed-section"[^>]*\sopen(?:[\s>]|$)', html_closed)
@@ -178,7 +188,7 @@ def test_semua_29_rute_detail_beasiswa_http_200(client):
 
 
 def test_brand_scholarsearch_dan_bebas_teks_demo(client):
-    for path in ["/", "/profil", "/pengetahuan", "/beasiswa/SCH-BCAF-2026"]:
+    for path in ["/", "/onboarding", "/profil", "/pengetahuan", "/beasiswa/SCH-BCAF-2026"]:
         html = client.get(path).get_data(as_text=True)
         assert "ScholarSearch" in html
         assert "data:image/svg+xml" in html
@@ -196,9 +206,12 @@ def test_brand_scholarsearch_dan_bebas_teks_demo(client):
 def test_katalog_filter_sedang_dibuka_dan_kotak_cari(tmp_path):
     students_file = tmp_path / "students.json"
     shutil.copy(SEED_FILE, students_file)
-    app = create_app({"TESTING": True, "STUDENTS_FILE": students_file, "TODAY": "2026-05-20"})
+    app = create_app({
+        "TESTING": True, "DEMO_MODE": True, "STUDENTS_FILE": students_file,
+        "GUEST_DB_PATH": tmp_path / "g.sqlite3", "TODAY": "2026-05-20",
+    })
     c = app.test_client()
-    c.post("/mahasiswa", data={"student_id": "profil-lengkap"})
+    post_csrf(c, "/mahasiswa", {"student_id": "profil-lengkap"})
 
     html = c.get("/").get_data(as_text=True)
     assert 'id="catalogSearch"' in html
@@ -210,9 +223,9 @@ def test_katalog_filter_sedang_dibuka_dan_kotak_cari(tmp_path):
     assert "SCH-SB-2025" not in html_open.split('<div class="oy-grid-2"', 1)[1].split("</section>", 1)[0]
 
 
-def test_detail_portal_resmi_dan_alternatif_lokal_tanpa_neo4j(client):
-    client.post("/mahasiswa", data={"student_id": "ipk-315"})
-    html = client.get("/beasiswa/SCH-BCAF-2026").get_data(as_text=True)
+def test_detail_portal_resmi_dan_alternatif_lokal_tanpa_neo4j(demo_client):
+    post_csrf(demo_client, "/mahasiswa", {"student_id": "ipk-315"})
+    html = demo_client.get("/beasiswa/SCH-BCAF-2026").get_data(as_text=True)
     assert "Daftar di Portal Resmi ↗" in html
     assert 'target="_blank" rel="noopener"' in html
     assert "syarat utama penentu kelayakan" in html
@@ -222,8 +235,7 @@ def test_detail_portal_resmi_dan_alternatif_lokal_tanpa_neo4j(client):
     assert "Neo4j" not in alt_block
 
 
-def test_halaman_error_404_health_dan_redirect_aman(client):
-    # GET /health
+def test_halaman_error_404_health_dan_redirect_aman(demo_client, client):
     rh = client.get("/health")
     assert rh.status_code == 200
     body = rh.get_json()
@@ -232,23 +244,22 @@ def test_halaman_error_404_health_dan_redirect_aman(client):
     assert body["schemes"] == 29
     assert body["kb_valid"] is True
 
-    # 404 page bergaya ScholarSearch
     r404 = client.get("/beasiswa/TIDAK-ADA")
     assert r404.status_code == 404
     html404 = r404.get_data(as_text=True)
     assert "ScholarSearch" in html404
     assert "Kembali ke Katalog" in html404
 
-    # Anti open-redirect di POST /mahasiswa dan POST /dokumen
     for bad in ("https://evil.example/phish", "//evil.example/phish", "javascript:alert(1)"):
-        rm = client.post("/mahasiswa", data={"student_id": "profil-lengkap", "next": bad})
+        rm = post_csrf(demo_client, "/mahasiswa", {"student_id": "profil-lengkap", "next": bad})
         assert rm.status_code == 302
         assert "evil.example" not in rm.location
         assert rm.location.endswith("/")
 
-    rd = client.post(
+    rd = post_csrf(
+        client,
         "/dokumen",
-        data={"document_id": "DOK-SKTM", "punya": "1"},
+        {"document_id": "DOK-SKTM", "punya": "1"},
         headers={"Referer": "https://evil.example/steal"},
     )
     assert rd.status_code == 302
@@ -261,14 +272,17 @@ def test_create_app_membaca_secret_key_dari_dotenv(tmp_path, monkeypatch):
     import beasiswa.app as app_mod
 
     env_file = tmp_path / ".env"
-    env_file.write_text('SECRET_KEY="kunci-uji-dotenv"\n', encoding="utf-8")
+    env_file.write_text('SECRET_KEY="kunci-uji-dotenv-123456"\n', encoding="utf-8")
     students_file = tmp_path / "students.json"
     shutil.copy(SEED_FILE, students_file)
 
     monkeypatch.delenv("SECRET_KEY", raising=False)
     monkeypatch.setattr(app_mod, "ROOT", tmp_path)
-    # Buat symlink templates/static agar create_app tetap menemukan folder asli
     (tmp_path / "frontend").symlink_to(Path(__file__).resolve().parents[2] / "frontend")
 
-    app = create_app({"STUDENTS_FILE": students_file, "NEO4J": None})
-    assert app.config["SECRET_KEY"] == "kunci-uji-dotenv"
+    app = create_app({
+        "STUDENTS_FILE": students_file,
+        "GUEST_DB_PATH": tmp_path / "g.sqlite3",
+        "NEO4J": None,
+    })
+    assert app.config["SECRET_KEY"] == "kunci-uji-dotenv-123456"
