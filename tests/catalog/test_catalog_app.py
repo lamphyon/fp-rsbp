@@ -58,7 +58,7 @@ def test_sorotan_katalog_memperhitungkan_syarat_yang_masih_kosong(client):
     assert "/beasiswa/SCH-BB-NON" not in spotlight
 
 
-def test_katalog_progress_bar_tidak_melebihi_100_saat_komitmen_ditolak(client):
+def test_katalog_checklist_saat_komitmen_ditolak(client):
     client.post("/mahasiswa", data={"student_id": "semester-3-prestasi"})
     client.post("/komitmen", data={"scheme_id": "SCH-BB-FIN",
                                    "field": "bersedia_program_pengembangan", "value": "tidak"})
@@ -70,14 +70,12 @@ def test_katalog_progress_bar_tidak_melebihi_100_saat_komitmen_ditolak(client):
     )
     assert match is not None
     card = match.group(0)
-    widths = [float(w) for w in re.findall(r'class="m-(?:pass|fail|unknown)" style="width:\s*([0-9.]+)%"', card)]
-    assert len(widths) == 3
-    assert sum(widths) <= 100.0
-    assert "<b>10</b> terpenuhi" in card
-    assert "<b>0</b> gagal" in card
-    assert "dari 10 syarat utama" in card
-    assert "<b>Gagal:</b>" in card
-    assert "program pengembangan" in card.lower()
+    states = re.findall(r'class="ss-reg-row is-(\w+)"', card)
+    assert states == ["fail", "pending"] + ["pass"] * 11
+    assert "<b>11</b> dari 13 terpenuhi" in card
+    assert "program pengembangan" in card.split("</li>")[0].lower()
+    assert "ss-reg-more" in card
+    assert "oy-meter" not in card
 
 
 def test_redesign_oyenza_tanpa_cdn_eksternal(client):
@@ -142,8 +140,11 @@ def test_katalog_lipatan_bawah_dan_label_verifikasi(tmp_path):
 
     html_all = c.get("/").get_data(as_text=True)
     assert re.search(r'<details[^>]*class="oy-collapsed-section"(?![^>]*\sopen(?:[\s>]|$))', html_all)
-    assert "Diverifikasi 13 Desember 2026" in html_all
-    assert "Dibuka · Tutup 32 hari lagi" in html_all
+    bcaf = html_all.split('href="/beasiswa/SCH-BCAF-2026">')[-1].split("</article>")[0]
+    assert "Pendaftaran sampai 21 Juni 2026" in bcaf
+    assert "Daftar Sekarang" in bcaf
+    assert "bcafinance.co.id" in bcaf
+    assert "Jadwal belum terverifikasi" in html_all
 
     # Filter NOT_ELIGIBLE: lipatan bawah harus terbuka
     html_no = c.get("/?filter=NOT_ELIGIBLE").get_data(as_text=True)
