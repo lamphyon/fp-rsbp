@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Daftar Beasiswa{% endblock %} · ScholarSearch</title>
   <meta name="description" content="ScholarSearch — Cek kelayakan 29 skema beasiswa S1 Indonesia berdasarkan syarat resmi dan transparan.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,5 3,12 16,19 29,12' fill='%23f27d26'/%3E%3Cpath d='M8,16v6.5c0,2.2,3.6,4.5,8,4.5s8-2.3,8-4.5V16l-8,4.3L8,16z' fill='%23e86f1c'/%3E%3Crect x='25.5' y='13.5' width='2.2' height='10.5' rx='1' fill='%23111111'/%3E%3C/svg%3E">
@@ -13,7 +14,7 @@
 <div id="oyApp" class="oy-app ss-shell">
   <main class="oy-main">
     <div class="ss-corner-bar">
-      <a href="{{ url_for('catalog') }}" class="ss-brand-logo" aria-label="ScholarSearch — Kembali ke Daftar Beasiswa">
+      <a href="{{ url_for('onboarding') if request.endpoint == 'onboarding' else url_for('catalog') }}" class="ss-brand-logo" aria-label="ScholarSearch">
         <img src="{{ url_for('static', filename='shared/assets/logo.png') }}" alt="ScholarSearch" width="182" height="64">
       </a>
       {% if request.endpoint in ('catalog', 'detail', 'knowledge') %}
@@ -34,30 +35,30 @@
   <footer class="ss-site-foot">
     <div class="ss-site-foot-inner">
       <div class="ss-foot-links">
-        <a class="ss-foot-brand" href="{{ url_for('catalog') }}" aria-label="ScholarSearch">
+        <a class="ss-foot-brand" href="{{ url_for('onboarding') if request.endpoint == 'onboarding' else url_for('catalog') }}" aria-label="ScholarSearch">
           <img src="{{ url_for('static', filename='shared/assets/logo.png') }}" alt="ScholarSearch" class="ss-foot-logo" width="182" height="64">
         </a>
         <a href="{{ url_for('knowledge') }}" class="oy-small oy-muted">Sumber &amp; Cara Kerja</a>
       </div>
 
       <div class="ss-foot-controls">
+        {% if demo_mode %}
         <form method="post" action="{{ url_for('students') }}" class="ss-profile-switch">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="next" value="{{ request.path }}">
           <select name="student_id" class="oy-input oy-input-sm" onchange="this.form.submit()" aria-label="Pilih profil mahasiswa">
             <optgroup label="Profil Saya">
-              {% for sid, st in students.items() if sid not in demo_ids %}
-              <option value="{{ sid }}" {{ 'selected' if sid == current_id }}>{{ st.name }}</option>
-              {% endfor %}
+              <option value="__mine__" {{ 'selected' if not is_demo_student }}>Profil Saya</option>
             </optgroup>
             <optgroup label="Simulasi Profil Contoh">
               {% for sid, st in students.items() if sid in demo_ids %}
               <option value="{{ sid }}" {{ 'selected' if sid == current_id }}>{{ st.name }}</option>
               {% endfor %}
             </optgroup>
-            <option value="__new__">+ Buat profil baru…</option>
           </select>
           <noscript><button type="submit" class="oy-btn-secondary">Ganti</button></noscript>
         </form>
+        {% endif %}
 
         <div class="oy-seg" role="group" aria-label="Pilih tema">
           <button type="button" id="lookLight" onclick="setLook(false)">Terang</button>

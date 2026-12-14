@@ -47,6 +47,7 @@
 
 {% block content %}
 <form method="post" id="profileForm" class="ss-profile-form">
+  <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
   <section class="ss-page ss-page-narrow">
     <header class="ss-page-header">
       <div class="ss-title">
@@ -63,7 +64,7 @@
     {% set pct = (100 * core_filled / core_total)|round|int if core_total else 0 %}
     <div class="oy-progress-box ss-progress-compact">
       <div class="oy-progress-head">
-        <span class="oy-small"><b>{{ core_filled }} dari {{ core_total }} data inti terisi</b> · <span class="oy-muted">Kolom kosong dianggap belum diketahui, bukan gagal.</span></span>
+        <span class="oy-small"><b>{{ core_filled }} dari {{ core_total }} data inti terisi</b> · <span class="oy-muted">Kolom kosong dianggap belum diketahui, bukan gagal. Profil tersimpan pribadi selama 30 hari tidak aktif.</span></span>
         <span class="oy-small oy-muted2">{{ pct }}%</span>
       </div>
       <div class="oy-progress-track" aria-hidden="true">
@@ -204,7 +205,7 @@
       <button type="submit" class="ss-btn-save">Simpan &amp; periksa ulang</button>
       {% if not is_demo_student %}
       <button type="submit" formaction="{{ url_for('profile_reset') }}" formmethod="post" formnovalidate class="ss-btn-tactile">Reset isian</button>
-      <button type="submit" formaction="{{ url_for('profile_delete') }}" formmethod="post" formnovalidate class="oy-btn-danger-ghost">Hapus profil</button>
+      <button type="submit" formaction="{{ url_for('profile_delete') }}" formmethod="post" formnovalidate class="oy-btn-danger-ghost">Hapus Data Saya</button>
       {% endif %}
     </div>
   </div>

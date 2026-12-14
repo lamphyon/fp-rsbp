@@ -224,3 +224,4 @@ __marimo__/
 
 # Proyek ini: profil mahasiswa yang berubah saat aplikasi dipakai
 data/students.json
+data/guest_profiles.sqlite3*

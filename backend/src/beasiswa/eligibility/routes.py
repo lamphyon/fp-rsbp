@@ -1,9 +1,10 @@
-"""Rute API evaluasi kelayakan."""
+"""Rute API evaluasi kelayakan dengan pembatasan kepemilikan sesi."""
 from __future__ import annotations
 
 from flask import Flask, abort, jsonify, request
 
 from beasiswa.eligibility import service as eligibility_service
+from beasiswa.profile import service as profile_service
 from beasiswa.utils.date_utils import resolve_today
 
 
@@ -14,7 +15,10 @@ def register_routes(app: Flask) -> None:
     def api_student_evals(sid: str):
         store = app.extensions["store"]
         kb = app.extensions["kb"]
-        st = store.get(sid)
+        cur_sid, cur_student = profile_service.current_student(store)
+        if not profile_service.can_access_student(sid, cur_sid):
+            abort(403)
+        st = profile_service.get_authorized_student(sid, cur_sid, cur_student, store)
         if not st:
             abort(404)
         return jsonify(eligibility_service.evaluate_student(st, kb, _today()))

@@ -15,6 +15,15 @@ DEMO_STUDENT_IDS = frozenset({
     "semester-3-prestasi",
 })
 
+ONBOARDING_FIELDS = (
+    "kampus",
+    "prodi",
+    "jenjang",
+    "semester",
+    "ipk",
+    "status_aktif",
+)
+
 CONDITIONAL_CORE_FIELDS = frozenset({
     "jenis_beasiswa_lain",
     "beasiswa_lain_mulai",
@@ -76,7 +85,64 @@ def apply_profile_form(student: dict, form: Mapping[str, Any], kb: KnowledgeBase
     updated["commitments"] = commitments
     updated["profile"] = cleaned_profile
     updated["documents"] = documents
+    updated["onboarding_done"] = True
     name = str(form.get("_name", "")).strip()
     if name:
         updated["name"] = name
+    return updated
+
+
+def apply_quick_onboarding(student: dict, form: Mapping[str, Any], kb: KnowledgeBase) -> dict:
+    """Terapkan 6 atribut awal Quick Onboarding tanpa menimpa atribut tambahan/dokumen yang ada."""
+    merged_profile = dict(student.get("profile", {}))
+    for fid in ONBOARDING_FIELDS:
+        if fid not in kb.attributes:
+            continue
+        raw = str(form.get(fid, "")).strip()
+        if raw == "":
+            merged_profile.pop(fid, None)
+        else:
+            merged_profile[fid] = raw
+
+    facts = eligibility_domain.normalize_profile(merged_profile, kb)
+    cleaned_profile = {
+        k: v for k, v in facts.items()
+        if v is not None
+        and not kb.attributes[k].get("derived")
+        and kb.attributes[k].get("tier") in ("core", "additional")
+    }
+    updated = dict(student)
+    updated["profile"] = cleaned_profile
+    updated["documents"] = dict(student.get("documents") or {})
+    updated["commitments"] = dict(student.get("commitments") or {})
+    updated["onboarding_done"] = True
+    return updated
+
+
+def apply_single_attribute(
+    student: dict,
+    field_id: str,
+    raw_value: Any,
+    kb: KnowledgeBase,
+) -> dict | None:
+    """Perbarui satu atribut profil (core/additional) secara bertahap tanpa menghapus isian lain."""
+    attr = kb.attributes.get(field_id)
+    if not attr or attr.get("derived") or attr.get("tier") not in ("core", "additional"):
+        return None
+
+    merged_profile = dict(student.get("profile", {}))
+    text = "" if raw_value is None else str(raw_value).strip()
+    if text == "":
+        merged_profile.pop(field_id, None)
+    else:
+        normalized = eligibility_domain.normalize_profile({field_id: text}, kb)
+        if field_id not in normalized or normalized[field_id] is None:
+            return None
+        merged_profile[field_id] = normalized[field_id]
+
+    updated = dict(student)
+    updated["profile"] = merged_profile
+    updated["documents"] = dict(student.get("documents") or {})
+    updated["commitments"] = dict(student.get("commitments") or {})
+    updated["onboarding_done"] = True
     return updated

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Mulai Cepat{% endblock %}
+{% block content %}
+<section class="ss-onboard-wrap">
+  <div class="ss-onboard-card">
+    <header class="ss-onboard-head">
+      <div class="oy-sub">ScholarSearch · Mulai dalam 30 detik</div>
+      <h1 class="ss-h1 ss-onboard-title">Temukan beasiswa yang cocok untukmu.</h1>
+      <p class="oy-small oy-muted ss-onboard-sub">Ceritakan sedikit tentang kuliahmu. Kolom yang belum tahu boleh dikosongkan dan dilengkapi nanti.</p>
+    </header>
+
+    <form method="post" action="{{ url_for('onboarding') }}" class="ss-onboard-form" id="quickOnboardingForm">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+      <label class="ss-field ss-onboard-full">
+        <span>Perguruan tinggi</span>
+        <select name="kampus">
+          <option value="">— pilih perguruan tinggi —</option>
+          {% for oid, item in kb.institutions.items() %}
+            <option value="{{ oid }}" {{ 'selected' if profile.get('kampus') == oid }}>{{ item.name }}</option>
+          {% endfor %}
+          <option value="LAINNYA" {{ 'selected' if profile.get('kampus') == 'LAINNYA' }}>Perguruan tinggi lain</option>
+        </select>
+      </label>
+
+      <label class="ss-field ss-onboard-full">
+        <span>Program studi</span>
+        <select name="prodi">
+          <option value="">— pilih program studi —</option>
+          {% for oid, item in kb.study_programs.items() %}
+            <option value="{{ oid }}" {{ 'selected' if profile.get('prodi') == oid }}>{{ item.name }}</option>
+          {% endfor %}
+          <option value="LAINNYA" {{ 'selected' if profile.get('prodi') == 'LAINNYA' }}>Program studi lain</option>
+        </select>
+      </label>
+
+      <div class="ss-onboard-row">
+        <label class="ss-field">
+          <span>Jenjang</span>
+          <select name="jenjang">
+            <option value="">— pilih jenjang —</option>
+            {% for o in kb.attributes['jenjang'].options %}
+              <option value="{{ o }}" {{ 'selected' if profile.get('jenjang') == o }}>{{ o }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="ss-field">
+          <span>Semester</span>
+          <input type="number" name="semester" min="{{ kb.attributes['semester'].min }}" max="{{ kb.attributes['semester'].max }}" step="1" value="{{ profile.get('semester') if profile.get('semester') is not none else '' }}" placeholder="mis. 5">
+        </label>
+      </div>
+
+      <div class="ss-onboard-row">
+        <label class="ss-field">
+          <span>IPK <em class="oy-muted2" style="font-style:normal;font-weight:400">(opsional)</em></span>
+          <input type="number" name="ipk" min="{{ kb.attributes['ipk'].min }}" max="{{ kb.attributes['ipk'].max }}" step="0.01" value="{{ '%.2f'|format(profile.get('ipk')) if profile.get('ipk') is not none else '' }}" placeholder="mis. 3.50">
+        </label>
+
+        <label class="ss-field">
+          <span>Status kuliah</span>
+          <select name="status_aktif">
+            <option value="">— pilih status —</option>
+            <option value="ya" {{ 'selected' if profile.get('status_aktif') is sameas true }}>Aktif</option>
+            <option value="tidak" {{ 'selected' if profile.get('status_aktif') is sameas false }}>Tidak aktif / cuti</option>
+          </select>
+        </label>
+      </div>
+
+      <button type="submit" class="ss-btn-save ss-onboard-submit">Temukan Beasiswa →</button>
+    </form>
+
+    <form method="post" action="{{ url_for('onboarding_skip') }}" class="ss-onboard-skip">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="ss-onboard-skip-btn">Jelajahi tanpa mengisi profil</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
