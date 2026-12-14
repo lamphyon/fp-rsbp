@@ -169,75 +169,81 @@
       </div>
     </div>
 
+    {% macro checklist_row(r) -%}
+      <li class="ss-reg-row is-{{ r.state }}">
+        <span class="ss-reg-icon" role="img" aria-label="{{ 'Terpenuhi' if r.state == 'pass' else ('Tidak terpenuhi' if r.state == 'fail' else 'Perlu dilengkapi') }}">{{ '✓' if r.state == 'pass' else ('×' if r.state == 'fail' else '?') }}</span>
+        <span class="ss-reg-label">{{ r.label }}</span>
+        <em class="ss-reg-val">{{ r.value }}</em>
+      </li>
+    {%- endmacro %}
+
     {% macro scheme_card(e, idx=0) -%}
-      {% set mand = e.criteria|selectattr('mandatory')|selectattr('gate', 'equalto', 'fixed')|rejectattr('status', 'equalto', 'NOT_APPLICABLE')|list %}
-      {% set npass = mand|selectattr('status', 'equalto', 'PASS')|list|length %}
-      {% set nfail = mand|selectattr('status', 'equalto', 'FAIL')|list|length %}
-      {% set nunk = e.unknown|length %}
-      {% set total = mand|length or 1 %}
+      {% set card = cards[e.scheme_id] %}
       {% set words = e.scheme_name.replace('Beasiswa ', '').split() %}
       {% set monogram = ((words[0][0] ~ (words[1][0] if words|length > 1 else words[0][1:2])) if words else 'BS')|upper %}
       {% set tone_idx = idx % 6 %}
-      <article class="oy-scheme-card" data-search="{{ (e.scheme_name ~ ' ' ~ e.program_name ~ ' ' ~ e.provider)|lower }}">
-        <div class="oy-scheme-head">
+      <article class="oy-scheme-card" data-detail-url="{{ url_for('detail', scheme_id=e.scheme_id) }}" data-search="{{ (e.scheme_name ~ ' ' ~ e.program_name ~ ' ' ~ e.provider)|lower }}">
+        <header class="ss-reg-head">
           <div class="ss-scheme-ident">
             <i class="ss-monogram ss-tone-{{ tone_idx }}" aria-hidden="true">{{ monogram }}</i>
-            <div style="min-width:0">
+            <div class="ss-reg-titles">
               <div class="oy-sub">{{ e.provider }}</div>
               <a class="oy-scheme-title" href="{{ url_for('detail', scheme_id=e.scheme_id) }}">{{ e.scheme_name }}</a>
             </div>
           </div>
-          <div class="oy-scheme-badges">
-            {{ m.badge(e.eligibility.status) }}
-            {% if e.eligibility.status == 'ELIGIBLE' %}{{ m.badge(e.readiness.status) }}{% endif %}
-            {% if e.priority.is_near_match %}<span class="oy-pill oy-pill-warn">Hampir cocok</span>{% endif %}
+        </header>
+
+        <div class="ss-reg-summary">
+          {% if e.benefit %}
+            <p class="ss-reg-benefit">{{ e.benefit }}</p>
+          {% endif %}
+          <div class="ss-reg-date">
+            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <rect x="2" y="4" width="16" height="14" rx="3"/>
+              <path d="M6 2v4m8-4v4M2 9h16"/>
+            </svg>
+            <span>{{ card.schedule }}</span>
           </div>
         </div>
 
-        <div class="oy-scheme-meta">
-          {% if e.period.registration_status == 'Dibuka' %}
-            <span class="oy-pill oy-pill-pass">Dibuka · {{ e.period.deadline_badge }}</span>
-          {% elif e.period.registration_status == 'Belum dibuka' %}
-            <span class="oy-pill oy-pill-neutral">Belum dibuka · {{ e.period.deadline_badge }}</span>
+        <section class="ss-reg-req">
+          <div class="ss-reg-req-head">
+            <b>Syarat Pendaftaran</b>
+            <span class="ss-reg-count"><b>{{ card.passed }}</b> dari {{ card.rows|length }} terpenuhi</span>
+          </div>
+          {% if card.rows %}
+          <ul class="ss-reg-list">
+            {% for r in card.rows[:4] %}{{ checklist_row(r) }}{% endfor %}
+          </ul>
+          {% if card.rows|length > 4 %}
+          <details class="ss-reg-more">
+            <summary>
+              <span class="ss-reg-more-open">Lihat {{ card.rows|length - 4 }} syarat lainnya</span>
+              <span class="ss-reg-more-close">Tampilkan lebih sedikit</span>
+            </summary>
+            <ul class="ss-reg-list">
+              {% for r in card.rows[4:] %}{{ checklist_row(r) }}{% endfor %}
+            </ul>
+          </details>
+          {% endif %}
+          {% endif %}
+        </section>
+
+        <footer class="ss-reg-foot">
+          <span class="ss-reg-host">{{ card.host or 'Detail skema' }}</span>
+          {% if card.url %}
+          <a class="ss-reg-cta {{ 'is-primary' if card.action == 'Daftar Sekarang' else 'is-secondary' }}"
+             href="{{ card.url }}" target="_blank" rel="noopener noreferrer">
+            <span>{{ card.action }}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
           {% else %}
-            <span class="oy-pill oy-pill-neutral">Ditutup</span>
+          <a class="ss-reg-cta is-secondary" href="{{ url_for('detail', scheme_id=e.scheme_id) }}">
+            <span>{{ card.action }}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
           {% endif %}
-          {% if e.verification.verified_at %}
-            {% if e.verification.status == 'terverifikasi' %}
-              <span class="oy-verified-tag">Diverifikasi {{ fmt_date(e.verification.verified_at) }}</span>
-            {% else %}
-              <span class="oy-verified-tag oy-verified-warn">Perlu verifikasi · dicek {{ fmt_date(e.verification.verified_at) }}</span>
-            {% endif %}
-          {% endif %}
-        </div>
-
-        <div class="oy-meter" aria-hidden="true">
-          <span class="m-pass" style="width: {{ 100 * npass / total }}%"></span>
-          <span class="m-fail" style="width: {{ 100 * nfail / total }}%"></span>
-          <span class="m-unknown" style="width: {{ 100 * nunk / total }}%"></span>
-        </div>
-
-        <div class="oy-counts">
-          <span><b>{{ npass }}</b> terpenuhi</span>
-          <span><b>{{ nfail }}</b> gagal</span>
-          <span><b>{{ nunk }}</b> belum diketahui</span>
-          <span>dari {{ mand|length }} syarat utama</span>
-        </div>
-
-        <div class="oy-scheme-foot">
-          <span class="oy-scheme-note">
-            {% if e.failed %}
-              <b>Gagal:</b> {{ e.failed[0].message }}
-            {% elif e.missing_fields %}
-              Butuh: {{ e.missing_fields|map(attribute='label')|join(', ') }}
-            {% elif e.preparation.commitments_pending %}
-              Perlu konfirmasi komitmen
-            {% else %}
-              Dokumen {{ e.documents.required_count - e.documents.missing_count }}/{{ e.documents.required_count }}
-            {% endif %}
-          </span>
-          <a class="oy-link" style="flex-shrink:0" href="{{ url_for('detail', scheme_id=e.scheme_id) }}">Rincian</a>
-        </div>
+        </footer>
       </article>
     {%- endmacro %}
 

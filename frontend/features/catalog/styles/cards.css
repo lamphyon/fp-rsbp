@@ -224,6 +224,247 @@ details.oy-collapsed-section > summary:hover {
   white-space: nowrap;
 }
 
+#activeSchemesGrid,
+#collapsedSchemesGrid {
+  align-items: start;
+}
+
+/* Registration Checklist Card */
+.oy-scheme-card {
+  scroll-margin-top: 80px;
+  gap: 0;
+}
+.oy-scheme-card[data-detail-url] {
+  cursor: pointer;
+}
+.oy-scheme-card:hover {
+  opacity: 1;
+}
+.oy-scheme-card[data-detail-url]:hover .oy-scheme-title {
+  color: var(--oy-blue);
+}
+.ss-reg-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.ss-reg-titles {
+  min-width: 0;
+}
+.ss-reg-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ss-reg-benefit {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--oy-ink);
+}
+.ss-reg-date {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--oy-gray);
+}
+.ss-reg-date svg {
+  flex: none;
+}
+.ss-reg-req {
+  border-top: 1px solid var(--oy-line);
+  padding-top: 15px;
+  margin-top: 16px;
+}
+.ss-reg-req-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 13.5px;
+}
+.ss-reg-count {
+  font-size: 12px;
+  color: var(--oy-gray);
+  font-variant-numeric: tabular-nums;
+}
+.ss-reg-count b {
+  color: var(--oy-ink);
+}
+.ss-reg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ss-reg-row {
+  display: grid;
+  grid-template-columns: 17px 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ss-reg-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--oy-bg);
+  background: var(--oy-pass);
+  align-self: start;
+  margin-top: 1px;
+}
+.ss-reg-row.is-fail .ss-reg-icon {
+  background: var(--oy-fail);
+  font-size: 14px;
+}
+.ss-reg-row.is-pending .ss-reg-icon {
+  background: var(--oy-new);
+}
+.ss-reg-label {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  color: var(--oy-ink);
+}
+.ss-reg-val {
+  font-style: normal;
+  font-size: 12.5px;
+  text-align: right;
+  color: var(--oy-gray);
+  font-variant-numeric: tabular-nums;
+}
+.ss-reg-row.is-fail .ss-reg-val {
+  color: var(--oy-fail);
+  font-weight: 600;
+}
+.ss-reg-row.is-pending .ss-reg-val {
+  color: var(--oy-new);
+  font-weight: 600;
+}
+.ss-reg-more {
+  display: flex;
+  flex-direction: column;
+}
+.ss-reg-more > summary {
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 36px;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 0 10px 0 14px;
+  border-radius: 25px;
+  background: var(--oy-alt);
+  color: var(--oy-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.ss-reg-more > summary::-webkit-details-marker {
+  display: none;
+}
+.ss-reg-more > summary::after {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--oy-ink);
+  color: var(--oy-bg);
+  font-size: 15px;
+  line-height: 1;
+}
+.ss-reg-more[open] > summary {
+  order: 2;
+}
+.ss-reg-more[open] > summary::after {
+  content: "−";
+}
+.ss-reg-more[open] .ss-reg-more-open,
+.ss-reg-more:not([open]) .ss-reg-more-close {
+  display: none;
+}
+.ss-reg-foot {
+  border-top: 1px solid var(--oy-line);
+  margin-top: auto;
+  padding-top: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ss-reg-req + .ss-reg-foot {
+  margin-top: 16px;
+}
+.ss-reg-host {
+  font-size: 12px;
+  color: var(--oy-gray);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ss-reg-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: opacity 0.14s ease;
+}
+.ss-reg-cta:hover {
+  opacity: 0.84;
+  text-decoration: none;
+}
+.ss-reg-cta.is-primary {
+  background: var(--oy-ink);
+  color: var(--oy-bg);
+}
+.ss-reg-cta.is-secondary {
+  background: var(--oy-alt);
+  color: var(--oy-ink);
+}
+@media (max-width: 620px) {
+  .oy-scheme-card {
+    padding: 17px;
+  }
+  .ss-reg-row {
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .ss-reg-val {
+    max-width: 14ch;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+  }
+}
+@media (max-width: 410px) {
+  .ss-reg-foot {
+    justify-content: center;
+  }
+  .ss-reg-cta {
+    width: 100%;
+  }
+}
+
 /* ---------------- Commitment & Missing ---------------- */
 
 .oy-commit-bar {
