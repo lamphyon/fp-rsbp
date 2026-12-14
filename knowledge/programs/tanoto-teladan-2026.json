@@ -42,6 +42,8 @@
   "schemes": [
     {
       "id": "SCH-TANOTO-2026",
+      "benefit_types": ["biaya_pendidikan", "pembinaan"],
+      "application_tracks": ["prestasi"],
       "name": "Beasiswa TELADAN Angkatan 2026",
       "description": "Mahasiswa baru S1 semester pertama di 10 PT mitra TELADAN."
     }

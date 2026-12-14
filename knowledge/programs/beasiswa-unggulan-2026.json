@@ -41,6 +41,8 @@
   "schemes": [
     {
       "id": "SCH-BU-2026",
+      "benefit_types": ["biaya_pendidikan"],
+      "application_tracks": ["prestasi"],
       "name": "Beasiswa Unggulan Masyarakat Berprestasi D4/S1 2026",
       "description": "Calon dan mahasiswa on-going D4/S1 kelas reguler dengan UKBI minimal Madya."
     }

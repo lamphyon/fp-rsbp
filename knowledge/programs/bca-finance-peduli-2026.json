@@ -18,7 +18,7 @@
     {"id": "STG-BCAF-2", "order": 2, "name": "Setelah lolos Seleksi Tahap 1", "start": null, "end": null, "description": "Lampiran dikirim hanya bila peserta lolos Seleksi Tahap 1.", "source_ids": ["SRC-BF-OFFICIAL", "SRC-BF-ITK"]}
   ],
   "schemes": [
-    {"id": "SCH-BCAF-2026", "name": "BCA Finance Peduli 2026", "description": "Satu skema untuk seluruh pendaftar."}
+    {"id": "SCH-BCAF-2026", "benefit_types": ["biaya_pendidikan", "pembinaan"], "application_tracks": ["umum"], "name": "BCA Finance Peduli 2026", "description": "Satu skema untuk seluruh pendaftar."}
   ],
   "criteria": [
     {"id": "K-BCAF-01", "label": "Jenjang S1 atau D4", "type": "AdministrativeCriterion", "field": "jenjang", "operator": "in", "value": ["S1", "D4"], "mandatory": true, "source_ids": ["SRC-BF-OFFICIAL"]},

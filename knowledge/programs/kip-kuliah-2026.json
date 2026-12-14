@@ -42,6 +42,8 @@
   "schemes": [
     {
       "id": "SCH-KIPK-2026",
+      "benefit_types": ["biaya_pendidikan", "biaya_hidup"],
+      "application_tracks": ["ekonomi"],
       "name": "KIP Kuliah 2026",
       "description": "Calon mahasiswa baru S1/D4 jalur SNBP, UTBK-SNBT, atau Mandiri."
     }

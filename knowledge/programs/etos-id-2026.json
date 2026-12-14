@@ -47,6 +47,8 @@
   "schemes": [
     {
       "id": "SCH-ETOS-2026",
+      "benefit_types": ["ukt", "biaya_hidup", "asrama", "pembinaan"],
+      "application_tracks": ["ekonomi"],
       "name": "Beasiswa ETOS ID 2026",
       "description": "Calon mahasiswa baru S1/D4 lulusan 2025/2026 di kampus mitra ETOS ID."
     }

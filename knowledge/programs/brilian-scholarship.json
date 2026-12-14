@@ -43,6 +43,8 @@
   "schemes": [
     {
       "id": "SCH-BRI-2026",
+      "benefit_types": ["biaya_pendidikan", "uang_saku", "pembinaan", "magang"],
+      "application_tracks": ["prestasi"],
       "name": "BRILiaN Scholarship Program",
       "description": "Mahasiswa S1 semester 5-8 berprestasi dari prodi terakreditasi Unggul/A."
     }

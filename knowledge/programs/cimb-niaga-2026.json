@@ -59,6 +59,8 @@
   "schemes": [
     {
       "id": "SCH-CIMB-2026",
+      "benefit_types": ["biaya_pendidikan", "pembinaan"],
+      "application_tracks": ["prestasi"],
       "name": "Beasiswa CIMB Niaga 2026",
       "description": "Mahasiswa S1 semester 5 dengan IPK>=3,25."
     }

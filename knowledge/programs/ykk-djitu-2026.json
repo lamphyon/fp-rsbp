@@ -44,6 +44,8 @@
   "schemes": [
     {
       "id": "SCH-YKK-2026",
+      "benefit_types": ["biaya_pendidikan", "pembinaan"],
+      "application_tracks": ["afirmasi", "prestasi", "daerah"],
       "name": "Beasiswa DJITU 2026",
       "description": "Perempuan calon/mahasiswi aktif D4/S1 maksimal semester 2 dari provinsi target."
     }

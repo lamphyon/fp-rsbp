@@ -49,6 +49,8 @@
   "schemes": [
     {
       "id": "SCH-KJMU-2026",
+      "benefit_types": ["biaya_pendidikan"],
+      "application_tracks": ["daerah", "ekonomi"],
       "name": "KJMU 2026",
       "description": "Mahasiswa ber-KTP DKI Jakarta dari keluarga kurang mampu di PTN/PTS mitra."
     }

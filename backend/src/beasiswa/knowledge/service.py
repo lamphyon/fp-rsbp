@@ -18,6 +18,7 @@ from beasiswa.knowledge.repository import (
     Q_PRUNE_STUDENTS,
     student_graph,
 )
+from beasiswa.profile.repository import is_guest_id
 
 _KB: KnowledgeBase | None = None
 log = logging.getLogger(__name__)
@@ -80,7 +81,7 @@ class Neo4jGateway:
         drv = self.app.extensions.get("neo4j_driver")
         if drv is None:
             drv = self.app.config.get("NEO4J_DRIVER") or connect(self.app.config["NEO4J"])
-            students = self.store.all()
+            students = self.store.all() if self.app.config.get("DEMO_MODE") else {}
             sync_all(drv, self.kb, students, self.today_fn(), self.database())
             self.synced.update(students)
             self.app.extensions["neo4j_driver"] = drv
@@ -92,7 +93,9 @@ class Neo4jGateway:
         self.synced.clear()
 
     def sync_student_safe(self, sid: str, student: dict) -> None:
-        """Kirim hasil inferensi terbaru ke Neo4j bila dikonfigurasi. Gagal tidak menghentikan aplikasi."""
+        """Kirim hasil inferensi terbaru ke Neo4j bila dikonfigurasi (data tamu tidak dikirim)."""
+        if is_guest_id(sid):
+            return
         try:
             drv = self.driver()
             if drv is None:
@@ -104,7 +107,9 @@ class Neo4jGateway:
             flash(f"Profil disimpan, tetapi sinkronisasi ke Neo4j gagal: {exc}")
 
     def query_for_student(self, sid: str, student: dict, ask: Callable[[GraphQueries], dict]):
-        """Jalankan query graph untuk halaman. None = Neo4j tidak dikonfigurasi."""
+        """Jalankan query graph untuk halaman. None = Neo4j tidak dikonfigurasi atau profil tamu."""
+        if is_guest_id(sid):
+            return None
         try:
             drv = self.driver()
             if drv is None:

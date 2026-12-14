@@ -47,6 +47,8 @@
   "schemes": [
     {
       "id": "SCH-BAZNAS-2026",
+      "benefit_types": ["biaya_pendidikan", "pembinaan"],
+      "application_tracks": ["prestasi", "afirmasi"],
       "name": "Beasiswa Cendekia BAZNAS Dalam Negeri 2026",
       "description": "Mahasiswa S1/D4 semester 5 kategori prestasi, aktivis, atau disabilitas."
     }

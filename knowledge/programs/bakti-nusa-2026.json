@@ -44,6 +44,8 @@
   "schemes": [
     {
       "id": "SCH-BAKTINUSA-2026",
+      "benefit_types": ["pembinaan"],
+      "application_tracks": [],
       "name": "BAKTI NUSA Angkatan 16 (2026)",
       "description": "Mahasiswa muslim D4/S1 semester 7 angkatan 2023 di kampus mitra."
     }

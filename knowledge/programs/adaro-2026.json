@@ -45,6 +45,8 @@
   "schemes": [
     {
       "id": "SCH-ADARO-2026",
+      "benefit_types": ["biaya_pendidikan"],
+      "application_tracks": ["prestasi"],
       "name": "Beasiswa Adaro 2026",
       "description": "Mahasiswa S1/D4 bidang teknik/MIPA/pertanian/perikanan/kehutanan/kedokteran."
     }

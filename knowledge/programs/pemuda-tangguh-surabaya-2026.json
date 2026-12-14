@@ -18,7 +18,7 @@
     {"id": "STG-PTS-2", "order": 2, "name": "Verifikasi lapangan / survei kondisi ekonomi", "start": "2026-03-05", "end": "2026-03-25", "description": "Pengecekan kondisi rumah dan data ekonomi keluarga bagi pendaftar lolos berkas.", "source_ids": ["SRC-PTS-PEMKOT"]}
   ],
   "schemes": [
-    {"id": "SCH-PTS-2026", "name": "Pemuda Tangguh Surabaya 2026", "description": "Skema mahasiswa PTN berdomisili KTP/KK Kota Surabaya."}
+    {"id": "SCH-PTS-2026", "benefit_types": ["ukt", "uang_saku"], "application_tracks": ["daerah", "ekonomi"], "name": "Pemuda Tangguh Surabaya 2026", "description": "Skema mahasiswa PTN berdomisili KTP/KK Kota Surabaya."}
   ],
   "criteria": [
     {"id": "K-PTS-01", "label": "Warga Negara Indonesia", "type": "PersonalCriterion", "field": "wni", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-PTS-PEMKOT"]},

@@ -44,6 +44,8 @@
   "schemes": [
     {
       "id": "SCH-RK-2026",
+      "benefit_types": ["pembinaan", "asrama"],
+      "application_tracks": [],
       "name": "Rumah Kepemimpinan Angkatan XIII",
       "description": "Mahasiswa S1/D4 angkatan 2024/2025 pada regional yang dibuka."
     }

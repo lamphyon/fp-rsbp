@@ -18,7 +18,7 @@
     {"id": "STG-BI-2", "order": 2, "name": "Seleksi wawancara Bank Indonesia", "start": "2026-03-25", "end": "2026-04-10", "description": "Wawancara bagi kandidat yang lolos seleksi berkas kampus.", "source_ids": ["SRC-BI-OFFICIAL"]}
   ],
   "schemes": [
-    {"id": "SCH-BI-2026", "name": "Beasiswa Bank Indonesia (GenBI) 2026", "description": "Skema S1 Reguler bagi mahasiswa PTN mitra yang telah menempuh minimal 40 SKS."}
+    {"id": "SCH-BI-2026", "benefit_types": ["biaya_pendidikan", "pembinaan"], "application_tracks": ["prestasi"], "name": "Beasiswa Bank Indonesia (GenBI) 2026", "description": "Skema S1 Reguler bagi mahasiswa PTN mitra yang telah menempuh minimal 40 SKS."}
   ],
   "criteria": [
     {"id": "K-BI-01", "label": "Warga Negara Indonesia", "type": "PersonalCriterion", "field": "wni", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-BI-OFFICIAL"]},

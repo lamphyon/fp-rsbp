@@ -43,6 +43,8 @@
   "schemes": [
     {
       "id": "SCH-BIM-2026",
+      "benefit_types": ["biaya_pendidikan"],
+      "application_tracks": ["prestasi"],
       "name": "BIM Bergelar S1 Dalam Negeri 2026",
       "description": "Lulusan SMA sederajat berprestasi nasional/internasional yang diterima di PT dalam negeri."
     }

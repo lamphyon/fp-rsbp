@@ -42,6 +42,8 @@
   "schemes": [
     {
       "id": "SCH-GRAB-2026",
+      "benefit_types": ["ukt", "biaya_hidup"],
+      "application_tracks": ["umum", "prestasi"],
       "name": "GrabScholar Jenjang S1 2026",
       "description": "Mahasiswa S1 STEM, Bisnis, dan Sustainability tahun ajaran 2026/2027."
     }

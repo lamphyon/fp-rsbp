@@ -14,8 +14,8 @@ def register_routes(app: Flask) -> None:
 
     def knowledge():
         kb = app.extensions["kb"]
-        store = app.extensions["store"]
-        graph = graph_stats(build_graph(kb, store.all(), _today()))
+        # Hanya muat graf pengetahuan statis tanpa data pribadi mahasiswa tamu.
+        graph = graph_stats(build_graph(kb, {}, _today()))
         return render_template(
             "knowledge.html",
             stats=kb.stats(),
@@ -27,11 +27,10 @@ def register_routes(app: Flask) -> None:
 
     def api_kb():
         kb = app.extensions["kb"]
-        store = app.extensions["store"]
         return jsonify({
             "stats": kb.stats(),
             "validation_errors": kb.validate(),
-            "graph": graph_stats(build_graph(kb, store.all(), _today())),
+            "graph": graph_stats(build_graph(kb, {}, _today())),
         })
 
     def health():

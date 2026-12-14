@@ -45,6 +45,8 @@
   "schemes": [
     {
       "id": "SCH-KSE-2026",
+      "benefit_types": ["biaya_pendidikan", "pembinaan"],
+      "application_tracks": ["umum"],
       "name": "Beasiswa KSE 2026/2027",
       "description": "Mahasiswa S1/D4 semester 2-6 di kampus mitra."
     }

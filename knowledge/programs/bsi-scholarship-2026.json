@@ -44,11 +44,15 @@
   "schemes": [
     {
       "id": "SCH-BSI-INSP",
+      "benefit_types": ["biaya_pendidikan", "ukt", "uang_saku", "pembinaan"],
+      "application_tracks": ["ekonomi"],
       "name": "BSI Scholarship Inspirasi 2026",
       "description": "Mahasiswa semester 2/tahun kedua dari keluarga prasejahtera."
     },
     {
       "id": "SCH-BSI-UNG",
+      "benefit_types": ["biaya_pendidikan", "ukt", "uang_saku", "pembinaan"],
+      "application_tracks": ["ekonomi"],
       "name": "BSI Scholarship Unggulan 2026",
       "description": "Mahasiswa baru jalur SNBP/SNBT pada 10 PTN dengan keterbatasan ekonomi."
     }

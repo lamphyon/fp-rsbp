@@ -58,6 +58,8 @@
   "schemes": [
     {
       "id": "SCH-JFLS-2026",
+      "benefit_types": ["biaya_pendidikan"],
+      "application_tracks": ["daerah", "prestasi"],
       "name": "JFLS 2026",
       "description": "Masyarakat Jawa Barat mahasiswa S1/D4 berprestasi akademik atau non-akademik."
     }

@@ -44,6 +44,24 @@ ATTRIBUTE_GROUPS = {
 }
 CATALOG_COLLECTIONS = {"institutions", "study_programs", "regions"}
 COMPUTE_OPS = {"div_int"}
+BENEFIT_TYPES = (
+    "biaya_pendidikan",
+    "ukt",
+    "uang_saku",
+    "biaya_hidup",
+    "pembinaan",
+    "asrama",
+    "magang",
+)
+APPLICATION_TRACKS = (
+    "prestasi",
+    "ekonomi",
+    "daerah",
+    "umum",
+    "afirmasi",
+)
+BENEFIT_TYPE_SET = frozenset(BENEFIT_TYPES)
+APPLICATION_TRACK_SET = frozenset(APPLICATION_TRACKS)
 
 OPERATORS = {
     "gte", "lte", "between", "eq", "in", "in_known_list",
@@ -64,6 +82,8 @@ class Scheme:
     program: dict
     criteria: list[dict] = field(default_factory=list)
     document_requirements: list[dict] = field(default_factory=list)
+    benefit_types: list[str] = field(default_factory=list)
+    application_tracks: list[str] = field(default_factory=list)
 
     @property
     def period(self) -> dict:
@@ -97,7 +117,16 @@ class KnowledgeBase:
         self.schemes: dict[str, Scheme] = {}
         for program in self.programs:
             for sch in program["schemes"]:
-                scheme = Scheme(sch["id"], sch["name"], sch.get("description", ""), program)
+                raw_benefits = sch.get("benefit_types")
+                raw_tracks = sch.get("application_tracks")
+                scheme = Scheme(
+                    sch["id"],
+                    sch["name"],
+                    sch.get("description", ""),
+                    program,
+                    benefit_types=list(raw_benefits) if isinstance(raw_benefits, list) else [],
+                    application_tracks=list(raw_tracks) if isinstance(raw_tracks, list) else [],
+                )
                 scheme.criteria = [
                     c for c in program["criteria"]
                     if "schemes" not in c or sch["id"] in c["schemes"]
@@ -199,6 +228,14 @@ class KnowledgeBase:
             scheme_ids = {s["id"] for s in program["schemes"]}
             for s in program["schemes"]:
                 unique("ScholarshipScheme", s["id"])
+                if "benefit_types" in s:
+                    bt = s["benefit_types"]
+                    if not isinstance(bt, list) or any(x not in BENEFIT_TYPE_SET for x in bt):
+                        errors.append(f"{s['id']}: benefit_types tidak valid {bt!r}")
+                if "application_tracks" in s:
+                    at = s["application_tracks"]
+                    if not isinstance(at, list) or any(x not in APPLICATION_TRACK_SET for x in at):
+                        errors.append(f"{s['id']}: application_tracks tidak valid {at!r}")
 
             stage_ids = set()
             for st in program.get("stages", []):

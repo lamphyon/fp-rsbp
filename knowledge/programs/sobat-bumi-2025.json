@@ -17,7 +17,7 @@
     {"id": "STG-SB-1", "order": 1, "name": "Pendaftaran daring (pertaminafoundation.org)", "start": "2025-02-04", "end": "2025-03-04", "description": "Tahap seleksi berikutnya tidak dicantumkan pada pengumuman yang dibaca.", "source_ids": ["SRC-SB-ITB"]}
   ],
   "schemes": [
-    {"id": "SCH-SB-2025", "name": "Sobat Bumi 2025", "description": "Satu skema untuk mahasiswa kampus mitra."}
+    {"id": "SCH-SB-2025", "benefit_types": [], "application_tracks": ["umum"], "name": "Sobat Bumi 2025", "description": "Satu skema untuk mahasiswa kampus mitra."}
   ],
   "criteria": [
     {"id": "K-SB-01", "label": "Warga Negara Indonesia", "type": "PersonalCriterion", "field": "wni", "operator": "is_true", "mandatory": true, "source_ids": ["SRC-SB-ITB"]},
