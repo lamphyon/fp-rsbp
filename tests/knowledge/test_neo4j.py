@@ -255,7 +255,9 @@ def test_centang_dokumen_dari_halaman_detail(tmp_path):
                   headers={"Referer": "/beasiswa/SCH-BCAF-2026"})
     assert r.location.endswith("/beasiswa/SCH-BCAF-2026#dokumen")
     html = client.get("/beasiswa/SCH-BCAF-2026").get_data(as_text=True)
-    assert "Perubahan hasil setelah pembaruan terakhir" in html and "Sudah ada" in html
+    assert "Perubahan hasil setelah pembaruan terakhir" not in html
+    assert "oy-changes" not in html
+    assert "Sudah ada" in html or "Ada" in html
 
 
 def test_syarat_napza_bca_finance_dan_sobat_bumi_satu_node():

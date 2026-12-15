@@ -15,7 +15,7 @@ def _current_sid(client) -> str:
     return next(iter(data))
 
 
-def test_simpan_profil_menghitung_ulang_dan_menampilkan_perubahan(client):
+def test_simpan_profil_menghitung_ulang_tanpa_kotak_perubahan(client):
     r = client.get("/beasiswa/SCH-BCAF-2026")
     assert "Belum dapat dipastikan" in r.get_data(as_text=True)
     form = {"kampus": "ITS", "jenjang": "S1", "status_aktif": "ya", "semester": "4", "ipk": "3.30",
@@ -23,7 +23,8 @@ def test_simpan_profil_menghitung_ulang_dan_menampilkan_perubahan(client):
             "bebas_pidana_napza": "ya", "menerima_beasiswa_lain": "tidak"}
     r = post_csrf(client, "/profil", form, follow_redirects=True)
     html = r.get_data(as_text=True)
-    assert "Perubahan hasil setelah pembaruan terakhir" in html
+    assert "Perubahan hasil setelah pembaruan terakhir" not in html
+    assert "oy-changes" not in html
     sid = _current_sid(client)
     evals = client.get(f"/api/students/{sid}/evaluations").get_json()
     bcaf = next(e for e in evals if e["scheme_id"] == "SCH-BCAF-2026")
@@ -184,7 +185,7 @@ def test_post_komitmen_semua_kriteria_commitment_di_kb_tidak_400(client):
     assert checked >= 6
 
 
-def test_isolasi_recent_changes_antar_sesi(tmp_path):
+def test_onboarding_dan_pembaruan_tidak_menampilkan_kotak_perubahan(tmp_path):
     students_file = tmp_path / "students.json"
     shutil.copy(SEED_FILE, students_file)
     app = create_app({
@@ -195,9 +196,18 @@ def test_isolasi_recent_changes_antar_sesi(tmp_path):
     })
     client_a = app.test_client()
     client_b = app.test_client()
-    post_csrf(client_a, "/onboarding/lewati")
-    post_csrf(client_b, "/onboarding/lewati")
 
+    r_onb = post_csrf(
+        client_a,
+        "/onboarding",
+        {"kampus": "ITS", "jenjang": "S1", "semester": "4", "ipk": "3.50", "status_aktif": "ya"},
+        follow_redirects=True,
+    )
+    html_onb = r_onb.get_data(as_text=True)
+    assert "Perubahan hasil setelah pembaruan terakhir" not in html_onb
+    assert "oy-changes" not in html_onb
+
+    post_csrf(client_b, "/onboarding/lewati")
     r = post_csrf(client_a, "/profil", {"kampus": "ITS", "ipk": "2.50", "semester": "4"})
     assert r.status_code == 302
 
@@ -205,7 +215,8 @@ def test_isolasi_recent_changes_antar_sesi(tmp_path):
     assert "Perubahan hasil setelah pembaruan terakhir" not in html_b
 
     html_a = client_a.get("/").get_data(as_text=True)
-    assert "Perubahan hasil setelah pembaruan terakhir" in html_a
+    assert "Perubahan hasil setelah pembaruan terakhir" not in html_a
+    assert "oy-changes" not in html_a
 
 
 def test_reset_dan_hapus_profil_serta_tolak_hapus_demo(client, demo_client):

@@ -304,14 +304,18 @@ def test_get_tanpa_cookie_tidak_membuat_baris(tmp_path):
     assert store.get(sid)["onboarding_done"]
 
 
-def test_perubahan_lintas_worker_sekali_baca(tmp_path):
+def test_onboarding_lintas_worker_tanpa_kotak_perubahan(tmp_path):
     a = _make_app(tmp_path).test_client()
     b = _make_app(tmp_path).test_client()
     post_csrf(a, "/onboarding", {"semester": "5", "ipk": "3.8", "kampus": "ITS"})
     cookie = a.get_cookie("session").value
     b.set_cookie("session", cookie)
-    assert b'id="perubahan"' in b.get("/").data
+    html_b = b.get("/").data
+    assert b'id="perubahan"' not in html_b
+    assert b"Perubahan hasil setelah pembaruan terakhir" not in html_b
     assert b'id="perubahan"' not in a.get("/").data
+    sid = next(iter(b.get("/api/students").get_json()))
+    assert b.get("/api/students").get_json()[sid]["profile"]["kampus"] == "ITS"
 
 
 def test_kembali_ke_milik_sendiri_dari_demo(tmp_path):
