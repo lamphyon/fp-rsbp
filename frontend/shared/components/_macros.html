@@ -36,43 +36,6 @@
 <span class="oy-pill oy-pill-{{ PILL_KIND.get(status, 'neutral') }} {{ extra }}" title="{{ S.get(status, status) }}">{{ label if label is not none else SHORT_STATUS.get(status, S.get(status, status)) }}</span>
 {%- endmacro %}
 
-{% macro changes_box(changes) -%}
-{% if changes %}
-<div class="oy-changes" id="perubahan">
-  <h3 class="oy-h3">Perubahan hasil setelah pembaruan terakhir</h3>
-  <ul>
-    {% for c in changes %}
-    <li>
-      <a href="{{ url_for('detail', scheme_id=c.scheme_id) }}"><b>{{ c.scheme_name }}</b></a>:
-      {% if c.before != c.after %}
-        {{ badge(c.before) }} → {{ badge(c.after) }}
-      {% else %}
-        kesimpulan tetap {{ badge(c.after) }}
-      {% endif %}
-      {% if c.readiness_before and c.readiness_after and c.readiness_before != c.readiness_after %}
-        · kesiapan: {{ badge(c.readiness_before) }} → {{ badge(c.readiness_after) }}
-      {% endif %}
-      {% if c.criteria or c.documents or c.commitments %}
-      <ul>
-        {% for k in c.criteria %}
-        <li>{{ k.label }}: {{ S[k.before] if k.before else '—' }} → <b>{{ S[k.after] }}</b></li>
-        {% endfor %}
-        {% for d in c.documents %}
-        <li>Dokumen “{{ d.name }}” ({{ d.kapan|lower }}): {{ S[d.before] if d.before else '—' }} → <b>{{ S[d.after] }}</b></li>
-        {% endfor %}
-      </ul>
-      {% endif %}
-    </li>
-    {% else %}
-    <li>Tidak ada perubahan hasil.</li>
-    {% endfor %}
-  </ul>
-</div>
-{% elif changes is not none %}
-<div class="oy-changes"><span class="oy-small oy-muted">Pembaruan disimpan; tidak ada hasil pemeriksaan yang berubah.</span></div>
-{% endif %}
-{%- endmacro %}
-
 {% macro source_link(sid, show_verified_at=false) -%}
 {% set s = kb.sources[sid] %}
 {% if s.url %}<a href="{{ s.url }}" target="_blank" rel="noopener" title="{{ s.title }}">{{ s.publisher }}</a>{% else %}<span title="{{ s.note }}">{{ s.publisher }}</span>{% endif %}

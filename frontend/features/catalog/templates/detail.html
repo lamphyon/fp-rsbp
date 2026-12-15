@@ -20,8 +20,6 @@
       </div>
     </header>
 
-    {{ m.changes_box(changes if changes else none) }}
-
     <div class="oy-hero-row">
       <div class="oy-hero-stack">
         <div class="oy-small oy-muted">{{ ev.provider }} · {{ ev.period.name }} ({{ ev.period.registration_status|lower }}{% if ev.period.deadline_badge != 'Ditutup' %} · {{ ev.period.deadline_badge }}{% endif %})</div>

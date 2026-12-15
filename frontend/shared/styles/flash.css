@@ -1,4 +1,4 @@
-/* ---------------- Flash & Changes ---------------- */
+/* ---------------- Flash ---------------- */
 
 .oy-flash {
   max-width: 920px;
@@ -9,19 +9,5 @@
   color: var(--oy-pass);
   font-size: 13px;
   font-weight: 500;
-}
-
-.oy-changes {
-  background: var(--oy-alt);
-  border-radius: 20px;
-  padding: 16px 20px;
-}
-.oy-changes ul {
-  margin: 8px 0 0;
-  padding-left: 18px;
-  font-size: 12.5px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
