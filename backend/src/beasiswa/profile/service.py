@@ -1,14 +1,11 @@
-"""Layanan manajemen profil mahasiswa, Guest Mode SQLite, perubahan evaluasi, dokumen, dan komitmen."""
+"""Layanan manajemen profil mahasiswa, Guest Mode SQLite, dokumen, dan komitmen."""
 from __future__ import annotations
 
-import uuid
-from datetime import date
 from typing import Mapping
 
 from flask import current_app, session
 
 from beasiswa.eligibility import domain as eligibility_domain
-from beasiswa.eligibility import service as eligibility_service
 from beasiswa.knowledge.models import KnowledgeBase
 from beasiswa.knowledge.service import Neo4jGateway
 from beasiswa.profile.domain import (
@@ -20,23 +17,6 @@ from beasiswa.profile.domain import (
     facts_of,
 )
 from beasiswa.profile.repository import GuestProfileStore, StudentStore, is_guest_id
-
-
-class ChangesStore:
-    """Penyimpan diff evaluasi terakhir per token session yang terikat ke pemilik profil."""
-
-    def remember(self, before: list[dict], after: list[dict], owner_sid: str) -> list[dict]:
-        changes = eligibility_domain.diff_evaluations(before, after)
-        token = uuid.uuid4().hex
-        get_guest_store().save_changes(owner_sid, token, changes)
-        session["changes_id"] = token
-        return changes
-
-    def pop(self, owner_sid: str) -> list[dict] | None:
-        token = session.pop("changes_id", None)
-        if not token:
-            return None
-        return get_guest_store().pop_changes(owner_sid, token)
 
 
 def is_demo_mode() -> bool:
@@ -165,17 +145,13 @@ def save_profile_submission(
     kb: KnowledgeBase,
     store: StudentStore,
     gateway: Neo4jGateway,
-    changes_store: ChangesStore,
-    today: date,
 ) -> bool:
     if sid in DEMO_STUDENT_IDS:
         return False
-    before = eligibility_service.evaluate_student(student, kb, today)
     updated = apply_profile_form(student, form, kb)
     _persist_student(sid, updated, store)
     if not is_guest_id(sid):
         gateway.sync_student_safe(sid, updated)
-    changes_store.remember(before, eligibility_service.evaluate_student(updated, kb, today), owner_sid=sid)
     return True
 
 
@@ -185,15 +161,11 @@ def save_quick_onboarding(
     form: Mapping,
     kb: KnowledgeBase,
     store: StudentStore,
-    changes_store: ChangesStore,
-    today: date,
 ) -> bool:
     if sid in DEMO_STUDENT_IDS:
         return False
-    before = eligibility_service.evaluate_student(student, kb, today)
     updated = apply_quick_onboarding(student, form, kb)
     _persist_student(sid, updated, store)
-    changes_store.remember(before, eligibility_service.evaluate_student(updated, kb, today), owner_sid=sid)
     return True
 
 
@@ -213,32 +185,24 @@ def save_single_attribute(
     raw_value: str,
     kb: KnowledgeBase,
     store: StudentStore,
-    changes_store: ChangesStore,
-    today: date,
 ) -> bool:
     if sid in DEMO_STUDENT_IDS:
         return False
-    before = eligibility_service.evaluate_student(student, kb, today)
     updated = apply_single_attribute(student, field_id, raw_value, kb)
     if updated is None:
         return False
     _persist_student(sid, updated, store)
-    changes_store.remember(before, eligibility_service.evaluate_student(updated, kb, today), owner_sid=sid)
     return True
 
 
 def reset_personal_profile(
     sid: str,
     student: dict,
-    kb: KnowledgeBase,
     store: StudentStore,
     gateway: Neo4jGateway,
-    changes_store: ChangesStore,
-    today: date,
 ) -> bool:
     if sid in DEMO_STUDENT_IDS:
         return False
-    before = eligibility_service.evaluate_student(student, kb, today)
     updated = dict(student)
     updated["profile"] = {}
     updated["documents"] = {}
@@ -246,14 +210,12 @@ def reset_personal_profile(
     _persist_student(sid, updated, store)
     if not is_guest_id(sid):
         gateway.sync_student_safe(sid, updated)
-    changes_store.remember(before, eligibility_service.evaluate_student(updated, kb, today), owner_sid=sid)
     return True
 
 
 def delete_personal_profile(
     sid: str,
     store: StudentStore,
-    changes_store: ChangesStore,
     guest_store: GuestProfileStore | None = None,
 ) -> bool:
     if sid in DEMO_STUDENT_IDS:
@@ -263,7 +225,6 @@ def delete_personal_profile(
         gs.delete(sid)
     else:
         store.delete(sid)
-    changes_store.pop(owner_sid=sid)
     session.pop("guest_id", None)
     session.pop("guest_draft", None)
     session.pop("student_id", None)
@@ -278,12 +239,9 @@ def toggle_document(
     kb: KnowledgeBase,
     store: StudentStore,
     gateway: Neo4jGateway,
-    changes_store: ChangesStore,
-    today: date,
 ) -> bool:
     if sid in DEMO_STUDENT_IDS or doc_id not in kb.documents:
         return False
-    before = eligibility_service.evaluate_student(student, kb, today)
     updated = dict(student)
     docs = dict(updated.get("documents") or {})
     if has_doc:
@@ -295,7 +253,6 @@ def toggle_document(
     _persist_student(sid, updated, store)
     if not is_guest_id(sid):
         gateway.sync_student_safe(sid, updated)
-    changes_store.remember(before, eligibility_service.evaluate_student(updated, kb, today), owner_sid=sid)
     return True
 
 
@@ -307,15 +264,12 @@ def save_commitment(
     kb: KnowledgeBase,
     store: StudentStore,
     gateway: Neo4jGateway,
-    changes_store: ChangesStore,
-    today: date,
 ) -> bool:
     if sid in DEMO_STUDENT_IDS:
         return False
     attr = kb.attributes.get(field)
     if not attr or attr.get("tier") != "program":
         return False
-    before = eligibility_service.evaluate_student(student, kb, today)
     updated = dict(student)
     prof = dict(updated.get("profile") or {})
     prof.pop(field, None)
@@ -333,5 +287,4 @@ def save_commitment(
     _persist_student(sid, updated, store)
     if not is_guest_id(sid):
         gateway.sync_student_safe(sid, updated)
-    changes_store.remember(before, eligibility_service.evaluate_student(updated, kb, today), owner_sid=sid)
     return True

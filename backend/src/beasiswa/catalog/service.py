@@ -22,7 +22,6 @@ from beasiswa.eligibility import service as eligibility_service
 from beasiswa.knowledge.models import APPLICATION_TRACKS, BENEFIT_TYPES, KnowledgeBase
 from beasiswa.knowledge.service import Neo4jGateway
 from beasiswa.profile.domain import facts_of
-from beasiswa.profile.service import ChangesStore
 
 
 def catalog_view_data(
@@ -32,7 +31,6 @@ def catalog_view_data(
     only_open: bool,
     kb: KnowledgeBase,
     gateway: Neo4jGateway,
-    changes_store: ChangesStore,
     today: date,
     *,
     reg_status: str | None = None,
@@ -62,7 +60,6 @@ def catalog_view_data(
         sort_by=flt["sort"],
         query=flt["q"],
     )
-    changes = changes_store.pop(owner_sid=sid)
     graph = gateway.query_for_student(sid, student, lambda gq: gq.catalog(sid))
     _, derivations = eligibility_domain.derive(
         eligibility_domain.normalize_profile(facts_of(student), kb),
@@ -94,7 +91,6 @@ def catalog_view_data(
         "reg_status_options": REGISTRATION_STATUS_OPTIONS,
         "sort_options": SORT_OPTIONS,
         "quick_fill_meta": quick_fill_catalog_meta(kb),
-        "changes": changes,
         "graph": graph,
         "derivations": derivations,
     }
@@ -106,11 +102,9 @@ def detail_view_data(
     scheme_id: str,
     kb: KnowledgeBase,
     gateway: Neo4jGateway,
-    changes_store: ChangesStore,
     today: date,
 ) -> dict:
     ev = eligibility_service.evaluate_student_scheme(scheme_id, student, kb, today)
-    changes = [c for c in (changes_store.pop(owner_sid=sid) or []) if c["scheme_id"] == scheme_id]
     eligible = ev["eligibility"]["status"] == eligibility_domain.ELIGIBLE
     graph = gateway.query_for_student(sid, student, lambda gq: gq.detail(sid, scheme_id, eligible))
     official_url = official_url_for(ev, kb)
@@ -121,7 +115,6 @@ def detail_view_data(
     )
     return {
         "ev": ev,
-        "changes": changes,
         "graph": graph,
         "commitments": effective_commitments(student, kb),
         "official_url": official_url,

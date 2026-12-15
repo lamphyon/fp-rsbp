@@ -16,7 +16,6 @@ def register_routes(app: Flask) -> None:
         kb = app.extensions["kb"]
         store = app.extensions["store"]
         gateway = app.extensions["neo4j_gateway"]
-        changes_store = app.extensions["changes_store"]
         sid, student = profile_service.current_student(store)
 
         if profile_service.needs_onboarding(sid, student) and not request.args:
@@ -37,7 +36,6 @@ def register_routes(app: Flask) -> None:
             only_open,
             kb,
             gateway,
-            changes_store,
             _today(),
             reg_status=reg_status,
             benefits=benefits,
@@ -53,10 +51,9 @@ def register_routes(app: Flask) -> None:
             abort(404)
         store = app.extensions["store"]
         gateway = app.extensions["neo4j_gateway"]
-        changes_store = app.extensions["changes_store"]
         sid, student = profile_service.current_student(store)
         ctx = catalog_service.detail_view_data(
-            sid, student, scheme_id, kb, gateway, changes_store, _today(),
+            sid, student, scheme_id, kb, gateway, _today(),
         )
         return render_template("detail.html", **ctx)
 
@@ -64,12 +61,11 @@ def register_routes(app: Flask) -> None:
         kb = app.extensions["kb"]
         store = app.extensions["store"]
         gateway = app.extensions["neo4j_gateway"]
-        changes_store = app.extensions["changes_store"]
         sid, student = profile_service.current_student(store)
         field = request.form.get("field", "").strip()
         raw_val = request.form.get("value", "").strip()
         ok = profile_service.save_commitment(
-            sid, student, field, raw_val, kb, store, gateway, changes_store, _today(),
+            sid, student, field, raw_val, kb, store, gateway,
         )
         if not ok:
             abort(400)

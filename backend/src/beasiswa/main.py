@@ -103,13 +103,11 @@ def create_app(config: dict | None = None, *, root: Path | None = None) -> Flask
     guest_store.purge_expired()
     today_fn = lambda: resolve_today(app.config.get("TODAY"))
     gateway = Neo4jGateway(app, kb, store, today_fn)
-    changes_store = profile_service.ChangesStore()
 
     app.extensions["kb"] = kb
     app.extensions["store"] = store
     app.extensions["guest_store"] = guest_store
     app.extensions["neo4j_gateway"] = gateway
-    app.extensions["changes_store"] = changes_store
 
     # Kompatibilitas URL /static/logo.png agar referensi aset lama tetap mengembalikan 200.
     assets_dir = frontend_dir / "shared" / "assets"
